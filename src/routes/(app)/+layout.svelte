@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { QueryClientProvider } from '@tanstack/svelte-query';
 	import { onMount } from 'svelte';
+	import { beforeNavigate } from '$app/navigation';
+	import { isServedByNewApp } from '#lib/core/routing/crossApp.ts';
 	import { ModeWatcher } from 'mode-watcher';
 	import { bootAuth } from '#lib/core/auth/auth.ts';
 	import { m } from '#lib/core/i18n/locale.ts';
@@ -15,6 +17,16 @@
 	let { children }: LayoutProps = $props();
 
 	let status = $state<'booting' | 'ready' | 'signed-out'>('booting');
+
+	// In production nginx serves only the moved prefixes from this app; anything else must be a
+	// full load so nginx can hand it to the old app. Dev has no old app next to it.
+	beforeNavigate(({ to, cancel, type }) => {
+		if (import.meta.env.DEV || type === 'leave' || !to || to.url.origin !== location.origin) return;
+		if (!isServedByNewApp(to.url.pathname)) {
+			cancel();
+			location.assign(to.url.href);
+		}
+	});
 
 	onMount(() => {
 		const unregister = [registerTaskEvents(), registerCalendarEvents()];

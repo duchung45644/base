@@ -61,3 +61,30 @@ test('choosing Vietnamese translates the app and survives a reload', async ({ pa
 	await page.reload();
 	await expect(card(page, 'Công việc')).toBeVisible();
 });
+
+test('a server error is reported; an expected 404 and the token are not', async ({ page }) => {
+	// The fake backend lives in the page's service worker, so read it from the page.
+	// Only error events matter here; the SDK also sends session (release health) envelopes.
+	const readEnvelopes = async () =>
+		(
+			await page.evaluate(
+				async () => (await fetch('/__mock/sentry-events')).json() as Promise<string[]>
+			)
+		).filter((envelope) => envelope.includes('"type":"event"'));
+
+	await taskBox(page, 'Locked task (update fails)').click();
+	await expect(page.getByRole('alert')).toBeVisible();
+	await page.waitForTimeout(500);
+	expect(await readEnvelopes()).toHaveLength(0);
+
+	await pick(page, 'Workspace', 'globex');
+	await taskBox(page, 'Broken task (server error)').click();
+	await expect(page.getByRole('alert')).toHaveText('Something went wrong. Please try again.');
+	await expect.poll(async () => (await readEnvelopes()).length).toBe(1);
+
+	const [envelope] = await readEnvelopes();
+	expect(envelope).toContain('"environment":"e2e"');
+	expect(envelope).toContain('INTERNAL');
+	expect(envelope).toContain('"workspace":"globex"');
+	expect(envelope).not.toMatch(/token=|Bearer|eyJ/);
+});

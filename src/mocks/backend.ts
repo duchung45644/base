@@ -13,6 +13,10 @@ const USER_ID = 'user-1';
 export const WORKSPACES = ['acme', 'globex'] as const;
 /** A task whose update the fake server refuses, to exercise optimistic rollback. */
 const LOCKED_TASK_ID = 'acme-3';
+/** A task whose update crashes the fake server (500), to exercise error reporting. */
+const BROKEN_TASK_ID = 'globex-2';
+/** Sentry envelopes the app sent, in order — read by e2e through /__mock/sentry-events. */
+const sentryEnvelopes: string[] = [];
 
 const tasksByWorkspace: Record<string, Task[]> = {
 	acme: [
@@ -20,7 +24,10 @@ const tasksByWorkspace: Record<string, Task[]> = {
 		{ id: 'acme-2', title: 'Review the structure', done: true, dueDate: '2026-11-28' },
 		{ id: LOCKED_TASK_ID, title: 'Locked task (update fails)', done: false, dueDate: '2026-11-30' }
 	],
-	globex: [{ id: 'globex-1', title: 'Globex onboarding', done: false, dueDate: '2026-12-01' }]
+	globex: [
+		{ id: 'globex-1', title: 'Globex onboarding', done: false, dueDate: '2026-12-01' },
+		{ id: BROKEN_TASK_ID, title: 'Broken task (server error)', done: false, dueDate: '2026-12-02' }
+	]
 };
 
 let currentWorkspace: string = WORKSPACES[0];
@@ -75,7 +82,9 @@ export const handlers = [
 					{ error: 'TASK_NOT_FOUND', message: 'Locked in the mock' },
 					{ status: 404 }
 				)
-			: undefined
+			: params.taskId === BROKEN_TASK_ID
+				? HttpResponse.json({ error: 'INTERNAL', message: 'Crashed in the mock' }, { status: 500 })
+				: undefined
 	),
 	getUpdateTaskMockHandler(async ({ request, params }) => {
 		const workspace = workspaceOf(request) ?? '';
@@ -102,6 +111,13 @@ export const handlers = [
 		}
 		return new HttpResponse(null, { status: 204 });
 	}),
+
+	// Stands in for Sentry's ingest endpoint (e2e builds use VITE_SENTRY_DSN on this origin).
+	http.post('*/api/:projectId/envelope/', async ({ request }) => {
+		sentryEnvelopes.push(await request.text());
+		return HttpResponse.json({});
+	}),
+	http.get('*/__mock/sentry-events', () => HttpResponse.json(sentryEnvelopes)),
 
 	realtime.addEventListener('connection', () => {})
 ];

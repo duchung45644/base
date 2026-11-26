@@ -12,5 +12,6 @@
 	"calendar_agenda_fetched_at": "Cập nhật lúc {time}",
 	"error_unauthenticated": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
 	"error_task_not_found": "Không tìm thấy công việc này, có thể nó đã bị xoá.",
-	"error_unknown": "Đã có lỗi xảy ra. Vui lòng thử lại."
+	"error_unknown": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+	"shell_back_to_classic": "Quay về giao diện cũ"
 }

@@ -60,6 +60,33 @@ Backend errors arrive as a machine code; `core/errors` maps each code of the spe
 a message, typed so a new code without a message fails `tsc`. The chosen language is stored
 under the same key as the old app (`eios_locale`), so it follows the user across both apps.
 
+## Error reporting (Sentry)
+
+Off unless `VITE_SENTRY_DSN` is set at build time (`VITE_APP_ENV` = staging | production tags
+the events). Sent: uncaught errors, SvelteKit's `unknown` errors, failed queries and mutations.
+Not sent: an `ApiError` below 500 — the backend answering as designed. Collected: nothing by
+default (no cookies, headers, bodies or query strings — the realtime URL carries a token); the
+user is identified by id and workspace id only. The e2e suite points the DSN at the fake backend
+and checks all of this. Source-map upload is not set up yet (needs a Sentry auth token in CI).
+
+## Running next to the old app
+
+Both apps share one domain and one URL space. nginx answers an HTML request with the new app
+only when the browser opted in (cookie `eios_ui=next`) **and** the path is listed in
+`deploy/next-prefixes.txt`; API requests are never affected.
+
+- Opt in: open `/__ui/next`. Back: `/__ui/classic`, or the button in the header.
+- Move a module: add its prefix to `deploy/next-prefixes.txt`, run `npm run gen:routes`, deploy
+  this app, install `deploy/nginx/eios-next-prefixes.map`, reload nginx.
+- Roll everyone back: empty the list, regenerate, reload nginx — no app deploy needed.
+- The Eios server block is patched by `deploy/nginx/apply-to-eios-conf.sh` (HTML branches only)
+  and includes `eios-next-server.conf`; `eios-next-http.conf` goes in the http context.
+- `npm run test:nginx` runs a real nginx on the real Eios conf (`EIOS_CONF`, default
+  `../Eios/infra/nginx/eios.conf.production`; `NGINX_BIN` if nginx is not on PATH) and checks 17
+  cases: who answers which path, cookies, caching.
+- Inside the app, a link to a path that is not listed is a full page load, so nginx can hand it
+  to the old app (`core/routing/crossApp.ts`).
+
 ## Principle
 
 The frontend does the frontend's job. When the backend is missing a field, a type or an error

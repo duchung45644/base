@@ -22,9 +22,12 @@
 		"lint:rules": "node scripts/check-lint-rules.mjs",
 		"check:generated": "bash scripts/check-generated.sh",
 		"check:budget": "node scripts/check-bundle-budget.mjs",
-		"verify": "npm run check && npm run lint && npm run lint:rules && npm run format:check && npm run check:messages && npm test && npm run check:generated && npm run build && npm run check:budget",
+		"verify": "npm run check && npm run lint && npm run lint:rules && npm run format:check && npm run check:messages && npm test && npm run check:generated && npm run build:like-prod && npm run check:budget",
 		"i18n": "node scripts/compile-i18n.mjs",
-		"check:messages": "node scripts/check-messages.mjs"
+		"check:messages": "node scripts/check-messages.mjs",
+		"gen:routes": "node scripts/gen-next-routes.mjs",
+		"test:nginx": "bash deploy/nginx/test-nginx.sh ${EIOS_CONF:-../Eios/infra/nginx/eios.conf.production}",
+		"build:like-prod": "VITE_SENTRY_DSN=http://budget@example.invalid/1 VITE_APP_ENV=budget vite build"
 	},
 	"devDependencies": {
 		"@eslint/js": "10.0.1",
@@ -60,6 +63,7 @@
 	"dependencies": {
 		"@internationalized/date": "3.12.4",
 		"@lucide/svelte": "1.80.0",
+		"@sentry/svelte": "11.18.0",
 		"@tanstack/svelte-query": "6.4.7",
 		"bits-ui": "2.22.0",
 		"clsx": "2.1.1",

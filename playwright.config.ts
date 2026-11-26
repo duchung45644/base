@@ -8,6 +8,8 @@ export default defineConfig({
 	webServer: {
 		command: 'npm run dev -- --port 5199 --strictPort',
 		port: 5199,
-		reuseExistingServer: false
+		reuseExistingServer: false,
+		// Error reporting on, pointed at the fake backend, which records what would be sent.
+		env: { VITE_SENTRY_DSN: 'http://e2epublickey@localhost:5199/1', VITE_APP_ENV: 'e2e' }
 	}
 });

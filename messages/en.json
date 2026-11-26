@@ -12,5 +12,6 @@
 	"calendar_agenda_fetched_at": "Updated at {time}",
 	"error_unauthenticated": "Your session has expired. Please sign in again.",
 	"error_task_not_found": "This task was not found; it may have been deleted.",
-	"error_unknown": "Something went wrong. Please try again."
+	"error_unknown": "Something went wrong. Please try again.",
+	"shell_back_to_classic": "Back to the classic app"
 }
