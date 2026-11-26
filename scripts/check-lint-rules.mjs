@@ -29,8 +29,8 @@ const PROBES = [
 	{
 		name: 'ui calls the API',
 		rule: 'boundaries/dependencies',
-		file: 'src/lib/ui/probe/probe.ts',
-		code: "import '../../api/transport/http.ts';\n"
+		file: 'packages/ui/src/probe/probe.ts',
+		code: "import '../../../../src/lib/api/transport/http.ts';\n"
 	},
 	{
 		name: 'route reaches inside a feature',
@@ -49,6 +49,12 @@ const PROBES = [
 		rule: 'boundaries/dependencies',
 		file: 'src/lib/features/task/components/Probe.svelte',
 		code: '<script lang="ts">\n\timport \'../../../core/session/session.svelte.ts\';\n</script>\n'
+	},
+	{
+		name: 'the ui library imports the app',
+		rule: 'no-restricted-imports',
+		file: 'packages/ui/src/probe/probe.ts',
+		code: "import { m } from '#lib/core/i18n/locale.ts';\nexport const probe = m;\n"
 	},
 	{
 		name: 'static import of the fake backend',
@@ -153,7 +159,7 @@ for (const probe of PROBES) {
 	}
 }
 
-for (const dir of ['src/lib/core/probe', 'src/lib/ui/probe', 'src/routes/probe'])
+for (const dir of ['src/lib/core/probe', 'packages/ui/src/probe', 'src/routes/probe'])
 	rmSync(dir, { recursive: true, force: true });
 
 if (failed) {
