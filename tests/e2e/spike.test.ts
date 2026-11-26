@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const tasks = (page: Page) => page.getByRole('region', { name: 'Tasks' }).or(page.locator('section').nth(0));
+const tasks = (page: Page) =>
+	page.getByRole('region', { name: 'Tasks' }).or(page.locator('section').nth(0));
 const calendar = (page: Page) => page.locator('section').nth(1);
 
 test.beforeEach(async ({ page }) => {
@@ -10,12 +11,16 @@ test.beforeEach(async ({ page }) => {
 
 test('a local change refreshes another feature through the event bus', async ({ page }) => {
 	await expect(calendar(page).getByText('Write the spike')).toBeVisible();
-	await tasks(page).getByLabel(/Write the spike/).check();
+	await tasks(page)
+		.getByLabel(/Write the spike/)
+		.check();
 	// Calendar lists only open tasks, so it must refetch after task.updated.
 	await expect(calendar(page).getByText('Write the spike')).toBeHidden();
 });
 
-test('a refused update rolls back the optimistic change and shows the error code', async ({ page }) => {
+test('a refused update rolls back the optimistic change and shows the error code', async ({
+	page
+}) => {
 	const locked = tasks(page).getByLabel(/Locked task/);
 	await locked.check();
 	await expect(locked).not.toBeChecked();

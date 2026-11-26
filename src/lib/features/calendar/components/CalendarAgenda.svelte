@@ -1,21 +1,21 @@
 <script lang="ts">
-	import { createCalendarEventsQuery } from '../api/queries.ts';
+	import { CalendarAgendaState } from '../state/calendarAgendaState.svelte.ts';
 
-	const events = createCalendarEventsQuery();
+	const view = new CalendarAgendaState();
 </script>
 
-<section>
-	<h2>Calendar</h2>
-	{#if events.isPending}
+<section class="rounded-lg border border-border bg-surface-raised p-4">
+	<h2 class="mb-2 text-lg font-semibold">Calendar</h2>
+	{#if view.events.isPending}
 		<p>Loading…</p>
-	{:else if events.isError}
-		<p role="alert">{events.error.message}</p>
+	{:else if view.events.isError}
+		<p role="alert" class="text-danger">{view.events.error.message}</p>
 	{:else}
-		<ul>
-			{#each events.data as event (event.id)}
+		<ul class="space-y-1">
+			{#each view.events.data as event (event.id)}
 				<li>{event.date} — {event.label}</li>
 			{/each}
 		</ul>
-		<p><small>Fetched {events.dataUpdatedAt ? new Date(events.dataUpdatedAt).toLocaleTimeString() : ''}</small></p>
+		<p class="mt-2 text-xs text-fg-muted">Fetched {view.fetchedAt}</p>
 	{/if}
 </section>

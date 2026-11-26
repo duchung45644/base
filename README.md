@@ -6,10 +6,35 @@ the backend is built.
 
 ```bash
 npm install
-npm run dev      # dev server with HMR
-npm run check    # svelte-check (type check)
-npm run build    # static build into build/
+git config core.hooksPath .githooks   # once per clone: pre-push runs the same gate as CI
+npm run dev                           # dev server with HMR and the fake backend (src/mocks)
 ```
+
+| Script                            | What it does                                                       |
+| --------------------------------- | ------------------------------------------------------------------ |
+| `npm run check`                   | svelte-check (types)                                               |
+| `npm run lint`                    | ESLint: architecture boundaries, banned APIs, colours, size limits |
+| `npm run lint:rules`              | Proves each lint rule still catches its violation (probe files)    |
+| `npm run format` / `format:check` | Prettier (with Svelte and Tailwind class sorting)                  |
+| `npm test`                        | Vitest unit tests                                                  |
+| `npm run test:e2e`                | Playwright against the dev server and the fake backend             |
+| `npm run gen:api`                 | Regenerate `src/lib/api/generated` from `openapi/`                 |
+| `npm run check:generated`         | Fails when generated code does not match `openapi/`                |
+| `npm run check:budget`            | First-load JS budget, and no dev-only mock code in `build/`        |
+| `npm run verify`                  | All of the above except e2e — the CI gate                          |
+
+## Rules are code
+
+Lint rules, Prettier config, `tokens.css`, the `scripts/check-*` files, CI and hooks change
+only in commits whose subject starts with `standards:` (checked in CI). `eslint-disable`
+comments are refused (`noInlineConfig`): a rule is followed, or changed in the open.
+
+## Styling
+
+Tailwind v4 with the default palette switched off. The only colours are the semantic tokens in
+`src/lib/ui/tokens.css` (`bg-surface`, `text-fg`, `text-fg-muted`, `border-border`, `bg-accent`,
+`text-danger`…), each with a dark-mode value. A class like `bg-red-500` produces nothing, and a
+raw value (`#fff`, `rgb(…)`, `bg-[#fff]`) is a lint error. No `<style>` blocks.
 
 ## Principle
 

@@ -1,8 +1,13 @@
 import { configureHttp, httpRequestWithCookie } from '../../api/transport/http.ts';
-import { connectRealtime, disconnectRealtime, onRealtimeEvent } from '../../api/transport/realtime.ts';
+import {
+	connectRealtime,
+	disconnectRealtime,
+	onRealtimeEvent
+} from '../../api/transport/realtime.ts';
 import { emitUntypedDomainEvent } from '../events/bus.ts';
 import { queryClient } from '../query/queryClient.ts';
-import { onScopeChange, session, setAccessToken } from '../session/session.svelte.ts';
+import { onScopeChange, setAccessToken } from '../session/scope.ts';
+import { session } from '../session/session.svelte.ts';
 
 // Backend contract endpoints. Auth belongs to core, not to a feature, so it uses the
 // transport directly rather than a generated client.

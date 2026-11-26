@@ -1,73 +1,110 @@
 {
-  "openapi": "3.1.0",
-  "info": { "title": "Spike API", "version": "0.0.1", "description": "Throwaway spec for the stack spike: a task list and a calendar that depends on it." },
-  "paths": {
-    "/api/tasks": {
-      "get": {
-        "operationId": "listTasks",
-        "responses": {
-          "200": { "description": "Tasks of the workspace in the access token", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Task" } } } } },
-          "401": { "$ref": "#/components/responses/Error" }
-        }
-      }
-    },
-    "/api/tasks/{taskId}": {
-      "patch": {
-        "operationId": "updateTask",
-        "parameters": [{ "name": "taskId", "in": "path", "required": true, "schema": { "type": "string" } }],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateTaskRequest" } } } },
-        "responses": {
-          "200": { "description": "Updated task", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Task" } } } },
-          "404": { "$ref": "#/components/responses/Error" }
-        }
-      }
-    },
-    "/api/calendar/events": {
-      "get": {
-        "operationId": "listCalendarEvents",
-        "responses": {
-          "200": { "description": "Calendar events, one per task due date", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/CalendarEvent" } } } } }
-        }
-      }
-    }
-  },
-  "components": {
-    "schemas": {
-      "Task": {
-        "type": "object",
-        "required": ["id", "title", "done", "dueDate"],
-        "properties": {
-          "id": { "type": "string" },
-          "title": { "type": "string" },
-          "done": { "type": "boolean" },
-          "dueDate": { "type": "string", "format": "date" }
-        }
-      },
-      "UpdateTaskRequest": {
-        "type": "object",
-        "properties": { "done": { "type": "boolean" }, "dueDate": { "type": "string", "format": "date" } }
-      },
-      "CalendarEvent": {
-        "type": "object",
-        "required": ["id", "taskId", "date", "label"],
-        "properties": {
-          "id": { "type": "string" },
-          "taskId": { "type": "string" },
-          "date": { "type": "string", "format": "date" },
-          "label": { "type": "string" }
-        }
-      },
-      "ApiError": {
-        "type": "object",
-        "required": ["error", "message"],
-        "properties": {
-          "error": { "type": "string", "enum": ["UNAUTHENTICATED", "TASK_NOT_FOUND"] },
-          "message": { "type": "string" }
-        }
-      }
-    },
-    "responses": {
-      "Error": { "description": "Machine-coded error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } } }
-    }
-  }
+	"openapi": "3.1.0",
+	"info": {
+		"title": "Spike API",
+		"version": "0.0.1",
+		"description": "Throwaway spec for the stack spike: a task list and a calendar that depends on it."
+	},
+	"paths": {
+		"/api/tasks": {
+			"get": {
+				"operationId": "listTasks",
+				"responses": {
+					"200": {
+						"description": "Tasks of the workspace in the access token",
+						"content": {
+							"application/json": {
+								"schema": { "type": "array", "items": { "$ref": "#/components/schemas/Task" } }
+							}
+						}
+					},
+					"401": { "$ref": "#/components/responses/Error" }
+				}
+			}
+		},
+		"/api/tasks/{taskId}": {
+			"patch": {
+				"operationId": "updateTask",
+				"parameters": [
+					{ "name": "taskId", "in": "path", "required": true, "schema": { "type": "string" } }
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/UpdateTaskRequest" } }
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Updated task",
+						"content": { "application/json": { "schema": { "$ref": "#/components/schemas/Task" } } }
+					},
+					"404": { "$ref": "#/components/responses/Error" }
+				}
+			}
+		},
+		"/api/calendar/events": {
+			"get": {
+				"operationId": "listCalendarEvents",
+				"responses": {
+					"200": {
+						"description": "Calendar events, one per task due date",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": { "$ref": "#/components/schemas/CalendarEvent" }
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"components": {
+		"schemas": {
+			"Task": {
+				"type": "object",
+				"required": ["id", "title", "done", "dueDate"],
+				"properties": {
+					"id": { "type": "string" },
+					"title": { "type": "string" },
+					"done": { "type": "boolean" },
+					"dueDate": { "type": "string", "format": "date" }
+				}
+			},
+			"UpdateTaskRequest": {
+				"type": "object",
+				"properties": {
+					"done": { "type": "boolean" },
+					"dueDate": { "type": "string", "format": "date" }
+				}
+			},
+			"CalendarEvent": {
+				"type": "object",
+				"required": ["id", "taskId", "date", "label"],
+				"properties": {
+					"id": { "type": "string" },
+					"taskId": { "type": "string" },
+					"date": { "type": "string", "format": "date" },
+					"label": { "type": "string" }
+				}
+			},
+			"ApiError": {
+				"type": "object",
+				"required": ["error", "message"],
+				"properties": {
+					"error": { "type": "string", "enum": ["UNAUTHENTICATED", "TASK_NOT_FOUND"] },
+					"message": { "type": "string" }
+				}
+			}
+		},
+		"responses": {
+			"Error": {
+				"description": "Machine-coded error",
+				"content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
+			}
+		}
+	}
 }

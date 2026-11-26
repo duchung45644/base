@@ -1,6 +1,6 @@
 import { createMutation } from '@tanstack/svelte-query';
 import { updateTask } from '../../../api/generated/spike/client.ts';
-import type { Task } from '../../../api/generated/spike/model/index.ts';
+import type { Task } from '../model/task.ts';
 import { emitDomainEvent } from '../../../core/events/bus.ts';
 import { queryClient } from '../../../core/query/queryClient.ts';
 import { taskKeys } from './keys.ts';

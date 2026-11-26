@@ -11,18 +11,26 @@ type Handler<K extends keyof DomainEvents> = (payload: DomainEvents[K]) => void;
 
 const handlers = new Map<keyof DomainEvents, Set<Handler<never>>>();
 
-export function onDomainEvent<K extends keyof DomainEvents>(type: K, handler: Handler<K>): () => void {
+export function onDomainEvent<K extends keyof DomainEvents>(
+	type: K,
+	handler: Handler<K>
+): () => void {
 	const set = handlers.get(type) ?? new Set();
 	set.add(handler as Handler<never>);
 	handlers.set(type, set);
 	return () => set.delete(handler as Handler<never>);
 }
 
-export function emitDomainEvent<K extends keyof DomainEvents>(type: K, payload: DomainEvents[K]): void {
+export function emitDomainEvent<K extends keyof DomainEvents>(
+	type: K,
+	payload: DomainEvents[K]
+): void {
 	handlers.get(type)?.forEach((handler) => (handler as Handler<K>)(payload));
 }
 
 /** For events arriving from the realtime stream, whose type is only known at runtime. */
 export function emitUntypedDomainEvent(type: string, payload: unknown): void {
-	handlers.get(type as keyof DomainEvents)?.forEach((handler) => (handler as (p: unknown) => void)(payload));
+	handlers
+		.get(type as keyof DomainEvents)
+		?.forEach((handler) => (handler as (p: unknown) => void)(payload));
 }

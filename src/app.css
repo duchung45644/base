@@ -1,0 +1,8 @@
+@import 'tailwindcss';
+@import './lib/ui/tokens.css';
+
+@layer base {
+	body {
+		@apply bg-surface text-fg antialiased;
+	}
+}

@@ -33,15 +33,24 @@ describe('httpRequest', () => {
 	it('ends the session when refresh fails', async () => {
 		respondOnlyTo('never');
 		const onAuthFail = vi.fn();
-		configureHttp({ getToken: () => 'stale', refresh: vi.fn().mockResolvedValue(null), onAuthFail });
+		configureHttp({
+			getToken: () => 'stale',
+			refresh: vi.fn().mockResolvedValue(null),
+			onAuthFail
+		});
 
-		await expect(httpRequest(`${BASE}/thing`)).rejects.toMatchObject({ status: 401, code: 'UNAUTHENTICATED' });
+		await expect(httpRequest(`${BASE}/thing`)).rejects.toMatchObject({
+			status: 401,
+			code: 'UNAUTHENTICATED'
+		});
 		expect(onAuthFail).toHaveBeenCalledTimes(1);
 	});
 
 	it('turns an error body into ApiError with the machine code', async () => {
 		server.use(
-			http.get(`${BASE}/thing`, () => HttpResponse.json({ error: 'TASK_NOT_FOUND', message: 'x' }, { status: 404 }))
+			http.get(`${BASE}/thing`, () =>
+				HttpResponse.json({ error: 'TASK_NOT_FOUND', message: 'x' }, { status: 404 })
+			)
 		);
 		configureHttp({ getToken: () => 't', refresh: vi.fn(), onAuthFail: vi.fn() });
 
@@ -54,6 +63,9 @@ describe('httpRequest', () => {
 		server.use(http.get(`${BASE}/thing`, () => new HttpResponse('oops', { status: 500 })));
 		configureHttp({ getToken: () => 't', refresh: vi.fn(), onAuthFail: vi.fn() });
 
-		await expect(httpRequest(`${BASE}/thing`)).rejects.toMatchObject({ status: 500, code: 'UNKNOWN' });
+		await expect(httpRequest(`${BASE}/thing`)).rejects.toMatchObject({
+			status: 500,
+			code: 'UNKNOWN'
+		});
 	});
 });

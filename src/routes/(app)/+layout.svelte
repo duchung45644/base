@@ -34,10 +34,11 @@
 	{:else if status === 'signed-out'}
 		<p>Signed out.</p>
 	{:else}
-		<header>
-			<label>
+		<header class="flex items-center justify-end border-b border-border px-4 py-2">
+			<label class="flex items-center gap-2 text-sm">
 				Workspace
 				<select
+					class="rounded border border-border bg-surface px-2 py-1"
 					value={session.claims?.workspaceId}
 					onchange={(e) => switchWorkspace(e.currentTarget.value)}
 				>
@@ -45,8 +46,10 @@
 				</select>
 			</label>
 		</header>
-		{#key session.claims?.workspaceId}
-			{@render children()}
-		{/key}
+		<main class="mx-auto grid max-w-3xl gap-4 p-4 md:grid-cols-2">
+			{#key session.claims?.workspaceId}
+				{@render children()}
+			{/key}
+		</main>
 	{/if}
 </QueryClientProvider>

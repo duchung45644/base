@@ -37,7 +37,9 @@ function workspaceOf(request: Request): string | null {
 	const token = request.headers.get('Authorization')?.replace('Bearer ', '');
 	const payload = token?.split('.')[1];
 	if (!payload) return null;
-	const claims = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as { workspaceId: string };
+	const claims = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as {
+		workspaceId: string;
+	};
 	return claims.workspaceId;
 }
 
@@ -51,7 +53,9 @@ function pushTaskUpdated(workspaceId: string, id: string): void {
 }
 
 export const handlers = [
-	http.post('*/api/auth/refresh', () => HttpResponse.json({ accessToken: tokenFor(currentWorkspace) })),
+	http.post('*/api/auth/refresh', () =>
+		HttpResponse.json({ accessToken: tokenFor(currentWorkspace) })
+	),
 
 	http.post('*/api/auth/switch-workspace', async ({ request }) => {
 		const { workspaceId } = (await request.json()) as { workspaceId: string };
@@ -67,7 +71,10 @@ export const handlers = [
 
 	http.patch('*/api/tasks/:taskId', ({ params }) =>
 		params.taskId === LOCKED_TASK_ID
-			? HttpResponse.json({ error: 'TASK_NOT_FOUND', message: 'Locked in the mock' }, { status: 404 })
+			? HttpResponse.json(
+					{ error: 'TASK_NOT_FOUND', message: 'Locked in the mock' },
+					{ status: 404 }
+				)
 			: undefined
 	),
 	getUpdateTaskMockHandler(async ({ request, params }) => {
