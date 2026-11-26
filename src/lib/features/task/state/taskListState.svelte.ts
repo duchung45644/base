@@ -1,3 +1,4 @@
+import { formatErrorMessage } from '../../../core/errors/errorMessage.ts';
 import type { Task } from '../model/task.ts';
 import { createToggleTaskMutation } from '../api/mutations.ts';
 import { createTaskListQuery } from '../api/queries.ts';
@@ -16,6 +17,10 @@ export class TaskListState {
 		const all = this.tasks.data ?? [];
 		return this.hideDone ? all.filter((t) => !t.done) : all;
 	});
+
+	/** Words for the last failed toggle, in the user's language; null when nothing failed. */
+	toggleError = $derived(this.toggle.isError ? formatErrorMessage(this.toggle.error) : null);
+	listError = $derived(this.tasks.isError ? formatErrorMessage(this.tasks.error) : null);
 
 	toggleDone(task: Task): void {
 		this.toggle.mutate(task);

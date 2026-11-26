@@ -1,0 +1,16 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"app_starting": "Đang khởi động…",
+	"app_signed_out": "Bạn đã đăng xuất.",
+	"common_loading": "Đang tải…",
+	"shell_workspace": "Không gian làm việc",
+	"shell_language": "Ngôn ngữ",
+	"task_list_title": "Công việc",
+	"task_list_hide_done": "Ẩn việc đã xong",
+	"task_list_toggle_done": "Đánh dấu hoàn thành: {title}",
+	"calendar_agenda_title": "Lịch",
+	"calendar_agenda_fetched_at": "Cập nhật lúc {time}",
+	"error_unauthenticated": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+	"error_task_not_found": "Không tìm thấy công việc này, có thể nó đã bị xoá.",
+	"error_unknown": "Đã có lỗi xảy ra. Vui lòng thử lại."
+}

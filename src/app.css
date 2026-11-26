@@ -1,8 +1,12 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
 @import './lib/ui/tokens.css';
 
 @layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
 	body {
-		@apply bg-surface text-fg antialiased;
+		@apply bg-background text-foreground antialiased;
 	}
 }

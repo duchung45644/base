@@ -10,18 +10,20 @@ git config core.hooksPath .githooks   # once per clone: pre-push runs the same g
 npm run dev                           # dev server with HMR and the fake backend (src/mocks)
 ```
 
-| Script                            | What it does                                                       |
-| --------------------------------- | ------------------------------------------------------------------ |
-| `npm run check`                   | svelte-check (types)                                               |
-| `npm run lint`                    | ESLint: architecture boundaries, banned APIs, colours, size limits |
-| `npm run lint:rules`              | Proves each lint rule still catches its violation (probe files)    |
-| `npm run format` / `format:check` | Prettier (with Svelte and Tailwind class sorting)                  |
-| `npm test`                        | Vitest unit tests                                                  |
-| `npm run test:e2e`                | Playwright against the dev server and the fake backend             |
-| `npm run gen:api`                 | Regenerate `src/lib/api/generated` from `openapi/`                 |
-| `npm run check:generated`         | Fails when generated code does not match `openapi/`                |
-| `npm run check:budget`            | First-load JS budget, and no dev-only mock code in `build/`        |
-| `npm run verify`                  | All of the above except e2e — the CI gate                          |
+| Script                            | What it does                                                         |
+| --------------------------------- | -------------------------------------------------------------------- |
+| `npm run check`                   | svelte-check (types)                                                 |
+| `npm run lint`                    | ESLint: architecture boundaries, banned APIs, colours, size limits   |
+| `npm run lint:rules`              | Proves each lint rule still catches its violation (probe files)      |
+| `npm run format` / `format:check` | Prettier (with Svelte and Tailwind class sorting)                    |
+| `npm test`                        | Vitest unit tests                                                    |
+| `npm run test:e2e`                | Playwright against the dev server and the fake backend               |
+| `npm run gen:api`                 | Regenerate `src/lib/api/generated` from `openapi/`                   |
+| `npm run check:generated`         | Fails when generated code does not match `openapi/`                  |
+| `npm run check:budget`            | First-load JS budget, and no dev-only mock code in `build/`          |
+| `npm run i18n`                    | Compile `messages/` into `src/lib/core/i18n/paraglide` (git-ignored) |
+| `npm run check:messages`          | Every locale file has exactly the keys of `vi`                       |
+| `npm run verify`                  | All of the above except e2e — the CI gate                            |
 
 ## Rules are code
 
@@ -32,9 +34,31 @@ comments are refused (`noInlineConfig`): a rule is followed, or changed in the o
 ## Styling
 
 Tailwind v4 with the default palette switched off. The only colours are the semantic tokens in
-`src/lib/ui/tokens.css` (`bg-surface`, `text-fg`, `text-fg-muted`, `border-border`, `bg-accent`,
-`text-danger`…), each with a dark-mode value. A class like `bg-red-500` produces nothing, and a
-raw value (`#fff`, `rgb(…)`, `bg-[#fff]`) is a lint error. No `<style>` blocks.
+`src/lib/ui/tokens.css`, named as shadcn names them (`bg-background`, `text-foreground`,
+`text-muted-foreground`, `bg-primary`, `text-destructive`, `border-border`…), each with a
+dark-mode value. A class like `bg-red-500` produces nothing, and a raw value (`#fff`, `rgb(…)`,
+`bg-[#fff]`) is a lint error. No `<style>` blocks. Dark mode: `.dark` on `<html>`, set by
+`mode-watcher` from the system preference.
+
+## UI components
+
+`src/lib/ui/<name>/` holds shadcn-svelte components (style "vega", Lucide icons), built on
+bits-ui. Look there first; add a missing one with
+`npx shadcn-svelte@1.8.2 add <name> -y --no-deps-install`, then pin any dependency it adds to an
+exact version. They are our code once added — edit them freely, but they never call the API or
+know about features.
+
+## Text and languages
+
+Every word the user reads is a message in `messages/vi.json` (base) and `messages/en.json`,
+compiled by Paraglide. Keys are English and say where the text lives: `task_list_hide_done`,
+`error_task_not_found`. Components read `m` from `#lib/core/i18n/locale.ts` — the only part of
+`core/` a component may import. The old app's keys (`UI_TEXT_1128`) are not copied: when a
+module moves here, its texts get named keys and the wording is copied over.
+
+Backend errors arrive as a machine code; `core/errors` maps each code of the spec's error enum to
+a message, typed so a new code without a message fails `tsc`. The chosen language is stored
+under the same key as the old app (`eios_locale`), so it follows the user across both apps.
 
 ## Principle
 

@@ -1,0 +1,16 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"app_starting": "Starting…",
+	"app_signed_out": "You are signed out.",
+	"common_loading": "Loading…",
+	"shell_workspace": "Workspace",
+	"shell_language": "Language",
+	"task_list_title": "Tasks",
+	"task_list_hide_done": "Hide done",
+	"task_list_toggle_done": "Mark done: {title}",
+	"calendar_agenda_title": "Calendar",
+	"calendar_agenda_fetched_at": "Updated at {time}",
+	"error_unauthenticated": "Your session has expired. Please sign in again.",
+	"error_task_not_found": "This task was not found; it may have been deleted.",
+	"error_unknown": "Something went wrong. Please try again."
+}

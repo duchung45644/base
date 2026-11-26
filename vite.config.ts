@@ -1,4 +1,6 @@
 /// <reference types="vitest/config" />
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
+import { paraglideOptions } from './i18n.config.js';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
@@ -7,6 +9,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
 	plugins: [
+		paraglideVitePlugin(paraglideOptions),
 		// Serves the mock worker in dev only, so it never ships in build/.
 		{ ...msw({ mode: 'worker-only' }), apply: 'serve' },
 		tailwindcss(),
