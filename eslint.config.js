@@ -25,7 +25,7 @@ const ELEMENTS = [
 	{ type: 'assets', pattern: 'src/lib/assets/**', partialMatch: false },
 	{ type: 'generated', pattern: 'src/lib/api/generated/**', partialMatch: false },
 	{ type: 'transport', pattern: 'src/lib/api/transport/**', partialMatch: false },
-	{ type: 'core', pattern: 'src/lib/core/**', partialMatch: false },
+	{ type: 'core', pattern: 'src/lib/core/*', partialMatch: false, capture: ['module'] },
 	{ type: 'ui', pattern: 'src/lib/ui/**', partialMatch: false },
 	{ type: 'shared', pattern: 'src/lib/shared/**', partialMatch: false },
 	{ type: 'widget', pattern: 'src/lib/widgets/*/**', partialMatch: false, capture: ['name'] },
@@ -89,6 +89,12 @@ const POLICIES = [
 			allow: to('ui', 'shared', ...(kind === 'feature' ? ['entity-index'] : []))
 		},
 		{
+			// Every visible word comes from messages/, so components may read core/i18n — and only
+			// that part of core: auth, session and queries stay behind state/.
+			from: { element: { type: `${kind}-components` } },
+			allow: { to: { element: { type: 'core', captured: { module: 'i18n' } } } }
+		},
+		{
 			from: { element: { type: `${kind}-state` } },
 			allow: sameUnit(`${kind}-state`, `${kind}-api`, `${kind}-model`)
 		},
@@ -106,6 +112,11 @@ const POLICIES = [
 	]),
 
 	{ from: { element: { type: 'core' } }, allow: to('core', 'transport', 'shared') },
+	{
+		// core/errors needs the spec's error-code union to type its message table; types only.
+		from: { element: { type: 'core' } },
+		allow: { to: { element: { type: 'generated' } }, dependency: { kind: 'type' } }
+	},
 	{ from: { element: { type: 'transport' } }, allow: to('transport', 'shared') },
 	{ from: { element: { type: 'generated' } }, allow: to('generated', 'transport') },
 	{ from: { element: { type: 'ui' } }, allow: to('ui', 'shared') },
@@ -131,7 +142,8 @@ export default ts.config(
 			'node_modules/',
 			'test-results/',
 			'playwright-report/',
-			'src/lib/api/generated/' // generated from openapi/; CI checks it matches the spec instead
+			'src/lib/api/generated/', // generated from openapi/; CI checks it matches the spec instead
+			'src/lib/core/i18n/paraglide/' // compiled from messages/ by Paraglide; git-ignored
 		]
 	},
 	{
@@ -275,6 +287,12 @@ export default ts.config(
 		// DomainEvents starts empty and is filled by declaration merging in each feature.
 		files: ['src/lib/core/events/bus.ts'],
 		rules: { '@typescript-eslint/no-empty-object-type': 'off' }
+	},
+	{
+		// Design-system parts (Button, DropdownMenu.Item…) render an href their caller passes in;
+		// resolve() is the caller's job, where the route is known.
+		files: ['src/lib/ui/**'],
+		rules: { 'svelte/no-navigation-without-resolve': 'off' }
 	},
 	{
 		// Wrappers of imperative libraries may meet loosely typed APIs; colours still come from tokens.

@@ -39,6 +39,18 @@ const PROBES = [
 		code: "import '../../lib/features/task/api/keys.ts';\n"
 	},
 	{
+		name: 'core imports a value from generated code',
+		rule: 'boundaries/dependencies',
+		file: 'src/lib/core/probe/probe.ts',
+		code: "export { listTasks } from '../../api/generated/spike/client.ts';\n"
+	},
+	{
+		name: 'component reaches core beyond i18n',
+		rule: 'boundaries/dependencies',
+		file: 'src/lib/features/task/components/Probe.svelte',
+		code: '<script lang="ts">\n\timport \'../../../core/session/session.svelte.ts\';\n</script>\n'
+	},
+	{
 		name: 'static import of the fake backend',
 		rule: 'boundaries/dependencies',
 		file: 'src/routes/probe/+page.ts',
