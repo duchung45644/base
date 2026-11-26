@@ -2,7 +2,7 @@
 	import { switchWorkspace } from '#lib/core/auth/auth.ts';
 	import { getLocale, locales, m, setLocale, type Locale } from '#lib/core/i18n/locale.ts';
 	import { session } from '#lib/core/session/session.svelte.ts';
-	import * as Select from '#lib/ui/select/index.ts';
+	import * as Select from '@eiol/ui/select';
 
 	// Spike only: the list of workspaces would come from the backend.
 	const WORKSPACES = ['acme', 'globex'];

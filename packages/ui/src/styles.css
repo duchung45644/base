@@ -1,0 +1,4 @@
+/* Everything the design system needs in the app's stylesheet: animations and tokens.
+   Import after Tailwind:  @import 'tailwindcss'; @import '@eiol/ui/styles.css'; */
+@import 'tw-animate-css';
+@import './tokens.css';

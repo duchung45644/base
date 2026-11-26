@@ -1,6 +1,6 @@
-# Eios Web
+# EIOL Web
 
-The Eios single-page app, rebuilt in Svelte 5 + SvelteKit (SPA mode) as a standalone app — it
+The EIOL single-page app, rebuilt in Svelte 5 + SvelteKit (SPA mode) as a standalone app — it
 does not run beside the old React app or share its session. It talks to the new backend only
 through the API contract below and knows nothing of how the backend is built.
 
@@ -34,7 +34,7 @@ comments are refused (`noInlineConfig`): a rule is followed, or changed in the o
 ## Styling
 
 Tailwind v4 with the default palette switched off. The only colours are the semantic tokens in
-`src/lib/ui/tokens.css`, named as shadcn names them (`bg-background`, `text-foreground`,
+`packages/ui/src/tokens.css`, named as shadcn names them (`bg-background`, `text-foreground`,
 `text-muted-foreground`, `bg-primary`, `text-destructive`, `border-border`…), each with a
 dark-mode value. A class like `bg-red-500` produces nothing, and a raw value (`#fff`, `rgb(…)`,
 `bg-[#fff]`) is a lint error. No `<style>` blocks. Dark mode: `.dark` on `<html>`, set by
@@ -42,11 +42,10 @@ dark-mode value. A class like `bg-red-500` produces nothing, and a raw value (`#
 
 ## UI components
 
-`src/lib/ui/<name>/` holds shadcn-svelte components (style "vega", Lucide icons), built on
-bits-ui. Look there first; add a missing one with
-`npx shadcn-svelte@1.8.2 add <name> -y --no-deps-install`, then pin any dependency it adds to an
-exact version. They are our code once added — edit them freely, but they never call the API or
-know about features.
+The design system is a library in this repo, `packages/ui` (`@eiol/ui`) — see its README. It
+holds shadcn-svelte components (style "vega", Lucide icons), built on
+bits-ui, plus confirm(), FormDialog and DataTable. Look there first; add a missing shadcn part
+with `npm run ui:add -- <name>`. The library never imports the app (lint-enforced).
 
 ## Text and languages
 

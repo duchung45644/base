@@ -1,11 +1,11 @@
 <script lang="ts">
 	import '../app.css';
-	import { ModeWatcher } from 'mode-watcher';
+	import { ModeWatcher } from '@eiol/ui/theme';
 	import favicon from '#lib/assets/favicon.svg';
 	import { m } from '#lib/core/i18n/locale.ts';
-	import { ConfirmHost } from '#lib/ui/confirm/index.ts';
-	import { Toaster } from '#lib/ui/sonner/index.ts';
-	import { setUiText } from '#lib/ui/text/index.ts';
+	import { ConfirmHost } from '@eiol/ui/confirm';
+	import { Toaster } from '@eiol/ui/sonner';
+	import { setUiText } from '@eiol/ui/text';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();

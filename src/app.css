@@ -1,6 +1,7 @@
 @import 'tailwindcss';
-@import 'tw-animate-css';
-@import './lib/ui/tokens.css';
+@import '@eiol/ui/styles.css';
+/* The design system lives in packages/ui; Tailwind must read its classes too. */
+@source '../packages/ui/src';
 
 @layer base {
 	* {

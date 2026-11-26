@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { toast } from 'svelte-sonner';
-	import { Button } from '#lib/ui/button/index.ts';
-	import { confirm } from '#lib/ui/confirm/index.ts';
-	import { FormDialog } from '#lib/ui/form-dialog/index.ts';
-	import { Input } from '#lib/ui/input/index.ts';
-	import { Label } from '#lib/ui/label/index.ts';
+	import { toast } from '@eiol/ui/sonner';
+	import { Button } from '@eiol/ui/button';
+	import { confirm } from '@eiol/ui/confirm';
+	import { FormDialog } from '@eiol/ui/form-dialog';
+	import { Input } from '@eiol/ui/input';
+	import { Label } from '@eiol/ui/label';
 
 	let lastAnswer = $state('—');
 	let formOpen = $state(false);

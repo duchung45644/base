@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { m } from '#lib/core/i18n/locale.ts';
-	import * as Card from '#lib/ui/card/index.ts';
+	import * as Card from '@eiol/ui/card';
 </script>
 
 <!-- Placeholder until the new backend's auth endpoints exist (contract item 6). -->

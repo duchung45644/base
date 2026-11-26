@@ -1,10 +1,10 @@
 <script lang="ts">
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
-	import { toast } from 'svelte-sonner';
-	import { Badge } from '#lib/ui/badge/index.ts';
-	import { confirm } from '#lib/ui/confirm/index.ts';
-	import { DataTable, type DataColumn, type SortRule } from '#lib/ui/data-table/index.ts';
+	import { toast } from '@eiol/ui/sonner';
+	import { Badge } from '@eiol/ui/badge';
+	import { confirm } from '@eiol/ui/confirm';
+	import { DataTable, type DataColumn, type SortRule } from '@eiol/ui/data-table';
 	import { buildDemoItems, type DemoItem } from './tableDemoData.ts';
 
 	let items = $state(buildDemoItems(2000));

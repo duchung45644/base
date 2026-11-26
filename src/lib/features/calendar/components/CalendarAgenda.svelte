@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { m } from '#lib/core/i18n/locale.ts';
-	import * as Card from '#lib/ui/card/index.ts';
+	import * as Card from '@eiol/ui/card';
 	import { CalendarAgendaState } from '../state/calendarAgendaState.svelte.ts';
 
 	const view = new CalendarAgendaState();

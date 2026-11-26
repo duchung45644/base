@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { m } from '#lib/core/i18n/locale.ts';
-	import * as Card from '#lib/ui/card/index.ts';
-	import { Checkbox } from '#lib/ui/checkbox/index.ts';
-	import { Label } from '#lib/ui/label/index.ts';
+	import * as Card from '@eiol/ui/card';
+	import { Checkbox } from '@eiol/ui/checkbox';
+	import { Label } from '@eiol/ui/label';
 	import { TaskListState } from '../state/taskListState.svelte.ts';
 
 	const view = new TaskListState();
