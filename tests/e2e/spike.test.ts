@@ -13,7 +13,7 @@ async function pick(page: Page, trigger: string, option: string): Promise<void> 
 }
 
 test.beforeEach(async ({ page }) => {
-	await page.goto('/');
+	await page.goto('/tasks');
 	await expect(tasks(page).getByText('Write the spike')).toBeVisible();
 });
 

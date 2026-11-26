@@ -84,6 +84,10 @@ only when the browser opted in (cookie `eios_ui=next`) **and** the path is liste
 - `npm run test:nginx` runs a real nginx on the real Eios conf (`EIOS_CONF`, default
   `../Eios/infra/nginx/eios.conf.production`; `NGINX_BIN` if nginx is not on PATH) and checks 17
   cases: who answers which path, cookies, caching.
+- `npm run test:two-apps` serves the old app's dist and this build behind a real nginx with the
+  staging conf patched (`deploy/local/two-apps.sh`; without `--check` it keeps serving on
+  http://127.0.0.1:18090 to click through) and runs `tests/two-apps` in a browser: who answers,
+  no missing bundle, caching, opting back out. Backends are a 401 stub.
 - Inside the app, a link to a path that is not listed is a full page load, so nginx can hand it
   to the old app (`core/routing/crossApp.ts`).
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs a real nginx on the real Eios server conf (patched by apply-to-eios-conf.sh) and checks
+# Runs a real nginx on a real Eios server conf (production or staging) (patched by apply-to-eios-conf.sh) and checks
 # which app answers each request. Upstreams are replaced by a stub that answers "api".
 #   test-nginx.sh <eios.conf.production>      (NGINX_BIN=path/to/nginx if not on PATH)
 set -euo pipefail
@@ -27,8 +27,7 @@ cp "$HERE/eios-next-http.conf" "$T/"
 	sed -E \
 		-e "s#listen 80;#listen $PORT;#" \
 		-e "s#proxy_pass http://[^;/]+(/?)[^;]*;#proxy_pass http://127.0.0.1:$STUB;#" \
-		-e "s#root /var/www/html/Eios/frontend/dist;#root $T/old;#" \
-		-e "s#root /var/www/html/Eios/frontend;#root $T/old;#" \
+		-e "s#root (/var/www/html/Eios/frontend(/dist)?|/usr/share/nginx/html);#root $T/old;#" \
 		-e "/access_log .*oauth_dbg;/d" > "$T/eios.conf"
 
 cat > "$T/nginx.conf" <<CONF

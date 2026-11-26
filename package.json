@@ -27,7 +27,8 @@
 		"check:messages": "node scripts/check-messages.mjs",
 		"gen:routes": "node scripts/gen-next-routes.mjs",
 		"test:nginx": "bash deploy/nginx/test-nginx.sh ${EIOS_CONF:-../Eios/infra/nginx/eios.conf.production}",
-		"build:like-prod": "VITE_SENTRY_DSN=http://budget@example.invalid/1 VITE_APP_ENV=budget vite build"
+		"build:like-prod": "VITE_SENTRY_DSN=http://budget@example.invalid/1 VITE_APP_ENV=budget vite build",
+		"test:two-apps": "bash deploy/local/two-apps.sh --check"
 	},
 	"devDependencies": {
 		"@eslint/js": "10.0.1",

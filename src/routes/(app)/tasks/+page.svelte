@@ -5,7 +5,7 @@
 
 	// Dev only, loaded on demand so the fake backend never reaches the production bundle.
 	async function simulateRemoteChange(): Promise<void> {
-		const mocks = await import('../../mocks/browser.ts');
+		const mocks = await import('../../../mocks/browser.ts');
 		mocks.simulateRemoteChange();
 	}
 </script>
