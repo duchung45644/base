@@ -2,7 +2,7 @@
 	import { QueryClientProvider } from '@tanstack/svelte-query';
 	import { onMount } from 'svelte';
 	import { beforeNavigate } from '$app/navigation';
-	import { isServedByNewApp } from '#lib/core/routing/crossApp.ts';
+	import { isServedByNewApp, LOGIN_PATH } from '#lib/core/routing/crossApp.ts';
 	import { ModeWatcher } from 'mode-watcher';
 	import { bootAuth } from '#lib/core/auth/auth.ts';
 	import { m } from '#lib/core/i18n/locale.ts';
@@ -16,7 +16,12 @@
 
 	let { children }: LayoutProps = $props();
 
-	let status = $state<'booting' | 'ready' | 'signed-out'>('booting');
+	let status = $state<'booting' | 'ready'>('booting');
+
+	// No session: a full load of the sign-in page, never a dead end on this screen.
+	function goToLogin(): void {
+		location.assign(LOGIN_PATH);
+	}
 
 	// In production nginx serves only the moved prefixes from this app; anything else must be a
 	// full load so nginx can hand it to the old app. Dev has no old app next to it.
@@ -35,7 +40,8 @@
 				const { startMockBackend } = await import('../../mocks/browser.ts');
 				await startMockBackend();
 			}
-			status = (await bootAuth(() => (status = 'signed-out'))) ? 'ready' : 'signed-out';
+			if (await bootAuth(goToLogin)) status = 'ready';
+			else goToLogin();
 		})();
 		return () => unregister.forEach((stop) => stop());
 	});
@@ -46,8 +52,6 @@
 <QueryClientProvider client={queryClient}>
 	{#if status === 'booting'}
 		<p class="p-4 text-muted-foreground">{m.app_starting()}</p>
-	{:else if status === 'signed-out'}
-		<p class="p-4">{m.app_signed_out()}</p>
 	{:else}
 		<AppHeader />
 		<main class="mx-auto grid max-w-3xl gap-4 p-4 md:grid-cols-2">

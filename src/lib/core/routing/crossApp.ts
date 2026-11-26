@@ -3,6 +3,12 @@
 // to a path the new app does not serve must become a full page load.
 import { NEXT_PREFIXES } from './nextPrefixes.ts';
 
+/**
+ * Where a user without a session signs in. Until sign-in moves here it is the old app's page
+ * (nginx serves it, since /login is not in the list); then /login joins the list, no code change.
+ */
+export const LOGIN_PATH = '/login';
+
 /** Path that, opened in a browser, takes the user back to the old app for good. */
 export const CLASSIC_UI_PATH = '/__ui/classic';
 

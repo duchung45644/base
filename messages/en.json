@@ -1,7 +1,6 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 	"app_starting": "Starting…",
-	"app_signed_out": "You are signed out.",
 	"common_loading": "Loading…",
 	"shell_workspace": "Workspace",
 	"shell_language": "Language",

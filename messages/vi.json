@@ -1,7 +1,6 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 	"app_starting": "Đang khởi động…",
-	"app_signed_out": "Bạn đã đăng xuất.",
 	"common_loading": "Đang tải…",
 	"shell_workspace": "Không gian làm việc",
 	"shell_language": "Ngôn ngữ",

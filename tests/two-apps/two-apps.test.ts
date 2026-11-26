@@ -6,10 +6,11 @@ const isOldApp = (page: Page) =>
 		.locator('#root')
 		.count()
 		.then((n) => n === 1);
-const isNewApp = (page: Page) =>
-	page.evaluate(
-		() => document.querySelector('script')?.textContent?.includes('__sveltekit') ?? false
-	);
+/** Which app nginx answered with, read from the HTML itself (the new app may leave at once). */
+const servesNewApp = async (page: Page, path: string) => {
+	const response = await page.goto(path);
+	return (await response?.text())?.includes('__sveltekit') ?? false;
+};
 
 /** Same-origin requests that came back 404/5xx — a missing bundle shows up here. */
 function collectBrokenAssets(page: Page): string[] {
@@ -23,9 +24,8 @@ function collectBrokenAssets(page: Page): string[] {
 }
 
 test('without the cookie every page is the old app', async ({ page }) => {
-	await page.goto('/tasks');
+	expect(await servesNewApp(page, '/tasks')).toBe(false);
 	expect(await isOldApp(page)).toBe(true);
-	expect(await isNewApp(page)).toBe(false);
 });
 
 test('opting in serves the new app on a moved prefix, with all its assets', async ({ page }) => {
@@ -34,11 +34,18 @@ test('opting in serves the new app on a moved prefix, with all its assets', asyn
 	expect(new URL(page.url()).pathname).toBe('/');
 	expect(await isOldApp(page)).toBe(true); // "/" has not moved
 
-	await page.goto('/tasks');
-	expect(await isNewApp(page)).toBe(true);
-	// Backend is a 401 stub: the new app boots, finds no session, says so in the user's language.
-	await expect(page.getByText('You are signed out.')).toBeVisible();
+	expect(await servesNewApp(page, '/tasks')).toBe(true);
 	expect(broken).toEqual([]);
+});
+
+test('without a session the new app sends the user to sign in (the old app page)', async ({
+	page
+}) => {
+	await page.goto('/__ui/next');
+	await page.goto('/tasks');
+	// Backend is a 401 stub: the new app boots, finds no session and leaves for /login.
+	await page.waitForURL('**/login');
+	expect(await isOldApp(page)).toBe(true);
 });
 
 test('opted in, a path that has not moved is still the old app', async ({ page }) => {
@@ -64,8 +71,7 @@ test('going back to classic clears the cookie and the old app answers again', as
 	context
 }) => {
 	await page.goto('/__ui/next');
-	await page.goto('/tasks');
-	expect(await isNewApp(page)).toBe(true);
+	expect(await servesNewApp(page, '/tasks')).toBe(true);
 
 	await page.goto('/__ui/classic');
 	expect((await context.cookies()).find((c) => c.name === 'eios_ui')).toBeUndefined();
