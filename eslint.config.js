@@ -284,6 +284,12 @@ export default ts.config(
 		}
 	},
 	{
+		// @tanstack/svelte-virtual hands back a Svelte store; DataTable reads it with get(), the
+		// one place a store is allowed. Everything else stays on runes.
+		files: ['src/lib/ui/data-table/DataTable.svelte'],
+		rules: { 'no-restricted-imports': 'off' }
+	},
+	{
 		// DomainEvents starts empty and is filled by declaration merging in each feature.
 		files: ['src/lib/core/events/bus.ts'],
 		rules: { '@typescript-eslint/no-empty-object-type': 'off' }
