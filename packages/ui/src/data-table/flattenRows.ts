@@ -31,6 +31,9 @@ export type FlatItem<TRow> =
 			collapsed: boolean;
 			/** Every loaded row in the group, descendants included: what its checkbox selects. */
 			rowIds: string[];
+			/** Position among the groups, 1-based, for aria-posinset / aria-setsize. */
+			position: number;
+			siblingCount: number;
 	  }
 	| {
 			kind: 'row';
@@ -80,7 +83,11 @@ export function collectTree<TRow>(
 }
 
 export const groupItemId = (key: string) => `group:${key}`;
-export const loadingItemId = (parentId: string) => `loading:${parentId}`;
+const LOADING_PREFIX = 'loading:';
+export const loadingItemId = (parentId: string) => `${LOADING_PREFIX}${parentId}`;
+/** The row a loading placeholder id stands for; undefined for any other id. */
+export const loadingParentId = (id: string) =>
+	id.startsWith(LOADING_PREFIX) ? id.slice(LOADING_PREFIX.length) : undefined;
 
 function orderGroups(firstSeen: string[], groupOrder: string[] | undefined): string[] {
 	if (!groupOrder) return firstSeen;
@@ -141,7 +148,8 @@ export function flattenRows<TRow>(input: FlattenInput<TRow>): FlatItem<TRow>[] {
 		return [id, ...(childrenOf.get(id) ?? []).flatMap(descendantIds)];
 	};
 
-	return orderGroups([...byKey.keys()], input.groupOrder).flatMap((key) => {
+	const keys = orderGroups([...byKey.keys()], input.groupOrder);
+	return keys.flatMap((key, index) => {
 		const bucket = byKey.get(key);
 		if (!bucket) return [];
 		const { group, rows } = bucket;
@@ -154,7 +162,9 @@ export function flattenRows<TRow>(input: FlattenInput<TRow>): FlatItem<TRow>[] {
 			count: rows.length,
 			total: input.groupTotals?.[key],
 			collapsed,
-			rowIds: rows.flatMap(descendantIds)
+			rowIds: rows.flatMap(descendantIds),
+			position: index + 1,
+			siblingCount: keys.length
 		};
 		return collapsed ? [header] : [header, ...emitSubtree(rows, 0, undefined)];
 	});

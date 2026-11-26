@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FlatItem } from './flattenRows.ts';
-import { resolveTreeKey } from './treeKeys.ts';
+import { findVisibleOwner, resolveTreeKey } from './treeKeys.ts';
 
 const row = (
 	id: string,
@@ -18,7 +18,7 @@ const row = (
 	position: 1,
 	siblingCount: 1
 });
-const group = (key: string, collapsed: boolean): FlatItem<string> => ({
+const group = (key: string, collapsed: boolean, rowIds: string[] = []): FlatItem<string> => ({
 	kind: 'group',
 	id: `group:${key}`,
 	key,
@@ -26,7 +26,9 @@ const group = (key: string, collapsed: boolean): FlatItem<string> => ({
 	count: 1,
 	total: undefined,
 	collapsed,
-	rowIds: []
+	rowIds,
+	position: 1,
+	siblingCount: 1
 });
 
 describe('resolveTreeKey', () => {
@@ -55,5 +57,34 @@ describe('resolveTreeKey', () => {
 		expect(resolveTreeKey(items, 0, 'collapse')).toEqual({ kind: 'toggleGroup', key: 'todo' });
 		expect(resolveTreeKey(items, 0, 'expand')).toEqual({ kind: 'move', to: 1 });
 		expect(resolveTreeKey(items, 4, 'collapse')).toEqual({ kind: 'none' });
+	});
+});
+
+describe('findVisibleOwner', () => {
+	const parentOf = new Map([
+		['c1', 'p'],
+		['g1', 'c1']
+	]);
+
+	it('returns the item itself when it is visible', () => {
+		expect(findVisibleOwner([row('p', undefined), row('c1', 'p')], 'c1', parentOf)).toBe(1);
+	});
+
+	it('steps to the nearest visible ancestor when a collapse hid the item', () => {
+		const items = [row('p', undefined, true, false), row('q', undefined)];
+		expect(findVisibleOwner(items, 'g1', parentOf)).toBe(0);
+	});
+
+	it('steps to the group header when the whole group is collapsed', () => {
+		const items = [group('a', true, ['p', 'c1']), group('b', false, ['q']), row('q', undefined)];
+		expect(findVisibleOwner(items, 'c1', parentOf)).toBe(0);
+	});
+
+	it('maps a finished loading placeholder to its row', () => {
+		expect(findVisibleOwner([row('p', undefined)], 'loading:p', parentOf)).toBe(0);
+	});
+
+	it('returns -1 for a row that is gone', () => {
+		expect(findVisibleOwner([row('q', undefined)], 'zz', parentOf)).toBe(-1);
 	});
 });

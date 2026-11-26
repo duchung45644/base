@@ -9,8 +9,10 @@
 	import type { BulkAction, DataColumn, RowAction, SortRule } from './dataTable.types.ts';
 	import DataTableGroupRow from './DataTableGroupRow.svelte';
 	import DataTableHeader from './DataTableHeader.svelte';
+	import DataTableLoadingRow from './DataTableLoadingRow.svelte';
 	import DataTableRow from './DataTableRow.svelte';
 	import { collectTree, flattenRows, type FlatItem, type RowGroup } from './flattenRows.ts';
+	import { GridFocus } from './gridFocus.svelte.ts';
 	import { mapTableKey } from './keyboard.ts';
 	import { RowExpansion } from './rowExpansion.svelte.ts';
 	import { resolveTreeKey } from './treeKeys.ts';
@@ -18,8 +20,7 @@
 		buildGridTemplate,
 		ROW_HEIGHT_PX,
 		SELECTION_COLUMN_PX,
-		ACTIONS_COLUMN_PX,
-		INDENT_PX
+		ACTIONS_COLUMN_PX
 	} from './layout.ts';
 
 	interface Props {
@@ -45,7 +46,11 @@
 		hiddenColumnIds?: string[];
 		empty?: Snippet;
 		class?: string;
-		/** Groups the top-level rows: a column id (its value is key and label) or a function. */
+		/**
+		 * Groups the top-level rows: a column id (its value is key and label) or a function.
+		 * With a column id, rows without a value share one group with an empty label — pass a
+		 * function to give that group a name (and to translate labels).
+		 */
 		groupBy?: string | ((row: TRow) => RowGroup);
 		/** Group keys in display order; unlisted groups follow in order of first appearance. */
 		groupOrder?: string[];
@@ -147,6 +152,10 @@
 		})
 	);
 	const selectedSet = $derived(new Set(selectedIds));
+	// Select-all covers the rows on screen, the same as a Shift range: never rows hidden
+	// inside a closed parent or group.
+	const visibleRowIds = $derived(items.flatMap((item) => (item.kind === 'row' ? [item.id] : [])));
+	const visibleSelected = $derived(visibleRowIds.filter((id) => selectedSet.has(id)).length);
 	const failedSet = $derived(new Set(expansion.failedIds));
 	const withActions = $derived(rowActions.length > 0);
 	const sizes = $derived(table.getVisibleLeafColumns().map((column) => column.getSize()));
@@ -160,8 +169,11 @@
 	// Prefix keeps row element ids unique when two tables share a page.
 	const domPrefix = `dt-${Math.random().toString(36).slice(2, 8)}`;
 	let scrollElement = $state<HTMLDivElement>();
-	let activeIndex = $state(0);
-	let anchorIndex = $state(0);
+	const focus = new GridFocus<TRow>(
+		() => items,
+		() => tree.parentOf
+	);
+	const activeIndex = $derived(focus.activeIndex);
 
 	// The virtual adapter is a Svelte store and does not follow getters: push changes in.
 	const virtualizer = createVirtualizer<HTMLDivElement, HTMLDivElement>({
@@ -180,17 +192,15 @@
 		});
 	});
 
-	$effect(() => {
-		if (activeIndex > items.length - 1) activeIndex = Math.max(0, items.length - 1);
-	});
+	$effect(() => focus.follow());
 
 	function rowDomId(index: number): string | undefined {
 		const item = items[index];
 		return item ? `${domPrefix}-${item.id}` : undefined;
 	}
 
-	function moveTo(index: number): void {
-		activeIndex = index;
+	function moveTo(index: number, anchor: boolean): void {
+		focus.set(index, anchor);
 		get(virtualizer).scrollToIndex(index, { align: 'auto' });
 	}
 
@@ -214,18 +224,21 @@
 		}
 		event.preventDefault();
 		if (item?.kind === 'group' && (action.kind === 'toggle' || action.kind === 'open')) {
-			expansion.toggleGroup(item.key);
+			// Space selects (grid convention) when rows are selectable; Enter and arrows fold.
+			if (action.kind === 'toggle' && selectable) {
+				const selected = item.rowIds.filter((id) => selectedSet.has(id)).length;
+				selectGroup(item.rowIds, selected < item.rowIds.length);
+			} else expansion.toggleGroup(item.key);
 			return;
 		}
 		const active = item?.kind === 'row' ? modelRowsById.get(item.id) : undefined;
 		switch (action.kind) {
 			case 'move':
-				anchorIndex = action.to;
-				moveTo(action.to);
+				moveTo(action.to, true);
 				break;
 			case 'extend':
-				if (selectable) selectRange(anchorIndex, action.to);
-				moveTo(action.to);
+				if (selectable) selectRange(focus.anchorIndex, action.to);
+				moveTo(action.to, false);
 				break;
 			case 'toggle':
 				if (selectable && active) active.toggleSelected();
@@ -234,7 +247,7 @@
 				if (active) onopen?.(active.original);
 				break;
 			case 'selectAll':
-				if (selectable) table.toggleAllRowsSelected(true);
+				if (selectable) selectGroup(visibleRowIds, true);
 				break;
 			case 'clearSelection':
 				selectedIds = [];
@@ -256,8 +269,7 @@
 				expansion.toggleGroup(effect.key);
 				break;
 			case 'move':
-				anchorIndex = effect.to;
-				moveTo(effect.to);
+				moveTo(effect.to, true);
 				break;
 		}
 	}
@@ -266,11 +278,6 @@
 		const ids = new Set(rowIds);
 		const rest = selectedIds.filter((id) => !ids.has(id));
 		selectedIds = selected ? [...rest, ...rowIds] : rest;
-	}
-
-	function activate(index: number): void {
-		activeIndex = index;
-		anchorIndex = index;
 	}
 </script>
 
@@ -285,14 +292,21 @@
 		bind:this={scrollElement}
 		role={treeMode || grouped ? 'treegrid' : 'grid'}
 		aria-label={label}
-		aria-rowcount={items.length}
+		aria-rowcount={items.length + 1}
 		aria-multiselectable={selectable || undefined}
 		aria-activedescendant={rowDomId(activeIndex)}
 		tabindex="0"
 		class="relative min-h-0 flex-1 overflow-auto rounded-lg border border-border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
 		onkeydown={handleKeydown}
 	>
-		<DataTableHeader {table} {selectable} {withActions} />
+		<DataTableHeader
+			{table}
+			{selectable}
+			{withActions}
+			selectedCount={visibleSelected}
+			rowCount={visibleRowIds.length}
+			onselectall={(selected) => selectGroup(visibleRowIds, selected)}
+		/>
 
 		{#if items.length === 0}
 			<div class="flex min-h-32 items-center justify-center p-6 text-sm text-muted-foreground">
@@ -304,6 +318,7 @@
 					{@const item = items[virtualItem.index]}
 					{@const domId = `${domPrefix}-${item?.id}`}
 					{@const active = virtualItem.index === activeIndex}
+					{@const rowIndex = virtualItem.index + 2}
 					{#if item?.kind === 'group'}
 						<DataTableGroupRow
 							{domId}
@@ -311,35 +326,27 @@
 							count={item.count}
 							total={item.total}
 							collapsed={item.collapsed}
+							position={item.position}
+							groupCount={item.siblingCount}
+							{rowIndex}
 							{selectable}
 							selectedCount={item.rowIds.filter((id) => selectedSet.has(id)).length}
 							rowCount={item.rowIds.length}
 							{active}
 							top={virtualItem.start}
-							onactivate={() => activate(virtualItem.index)}
+							onactivate={() => focus.set(virtualItem.index, true)}
 							ontoggle={() => expansion.toggleGroup(item.key)}
 							onselect={(selected) => selectGroup(item.rowIds, selected)}
 						/>
 					{:else if item?.kind === 'loading'}
-						<div
-							id={domId}
-							role="row"
-							aria-level={item.depth + (grouped ? 2 : 1)}
-							class="absolute left-0 flex items-center border-b border-border text-sm text-muted-foreground"
-							style:width="var(--dt-width)"
-							style:height="{ROW_HEIGHT_PX}px"
-							style:transform="translateY({virtualItem.start}px)"
-						>
-							<div
-								role="gridcell"
-								class="px-3"
-								style:padding-left="{(selectable ? SELECTION_COLUMN_PX : 0) +
-									item.depth * INDENT_PX +
-									12}px"
-							>
-								{uiText.current.loading}
-							</div>
-						</div>
+						<DataTableLoadingRow
+							{domId}
+							level={item.depth + (grouped ? 2 : 1)}
+							{rowIndex}
+							depth={item.depth}
+							{selectable}
+							top={virtualItem.start}
+						/>
 					{:else if item}
 						{@const row = modelRowsById.get(item.id)}
 						{#if row}
@@ -350,6 +357,7 @@
 								{selectable}
 								actions={rowActions}
 								{active}
+								{rowIndex}
 								top={virtualItem.start}
 								tree={treeMode || grouped
 									? {
@@ -364,7 +372,7 @@
 										}
 									: undefined}
 								ontoggle={() => expansion.toggle(item.row)}
-								onactivate={() => activate(virtualItem.index)}
+								onactivate={() => focus.set(virtualItem.index, true)}
 								onopen={() => onopen?.(row.original)}
 							/>
 						{/if}

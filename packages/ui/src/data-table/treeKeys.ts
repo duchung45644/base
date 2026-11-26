@@ -1,6 +1,6 @@
 // What ArrowRight / ArrowLeft do on a tree or group row (WAI-ARIA treegrid pattern). Pure, so
 // each rule is unit-tested without a browser.
-import type { FlatItem } from './flattenRows.ts';
+import { loadingParentId, type FlatItem } from './flattenRows.ts';
 
 export type TreeKeyEffect =
 	| { kind: 'expandRow'; id: string }
@@ -53,4 +53,30 @@ function moveToOwner<TRow>(
 		}
 	}
 	return NONE;
+}
+
+/**
+ * Index of the item to show as active for `id`: the item itself, or when a collapse hid it,
+ * the nearest visible owner (parent row, then the group header), as the treegrid pattern asks.
+ * -1 when neither the item nor any owner is listed (the row was removed).
+ */
+export function findVisibleOwner<TRow>(
+	items: FlatItem<TRow>[],
+	id: string,
+	parentOf: ReadonlyMap<string, string>
+): number {
+	const indexById = new Map(items.map((item, index) => [item.id, index]));
+	// A loading placeholder is owned by the row whose children it stands for.
+	let current: string | undefined = indexById.has(id) ? id : (loadingParentId(id) ?? id);
+	while (current !== undefined) {
+		const index = indexById.get(current);
+		if (index !== undefined) return index;
+		const parentId = parentOf.get(current);
+		if (parentId === undefined) {
+			const top = current;
+			return items.findIndex((item) => item.kind === 'group' && item.rowIds.includes(top));
+		}
+		current = parentId;
+	}
+	return -1;
 }

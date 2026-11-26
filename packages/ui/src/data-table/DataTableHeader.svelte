@@ -12,17 +12,22 @@
 		table: DataTableModel<TRow>;
 		selectable: boolean;
 		withActions: boolean;
+		/** Selected rows among the visible ones: select-all covers only what is on screen. */
+		selectedCount: number;
+		rowCount: number;
+		onselectall: (selected: boolean) => void;
 	}
 
-	let { table, selectable, withActions }: Props = $props();
+	let { table, selectable, withActions, selectedCount, rowCount, onselectall }: Props = $props();
 
 	const headers = $derived(table.getHeaderGroups()[0]?.headers ?? []);
-	const allSelected = $derived(table.getIsAllRowsSelected());
-	const someSelected = $derived(table.getIsSomeRowsSelected());
+	const allSelected = $derived(rowCount > 0 && selectedCount === rowCount);
+	const someSelected = $derived(selectedCount > 0);
 </script>
 
 <div
 	role="row"
+	aria-rowindex={1}
 	class="sticky top-0 z-10 grid border-b border-border bg-muted/60 text-xs font-medium text-muted-foreground backdrop-blur"
 	style:grid-template-columns="var(--dt-columns)"
 	style:width="var(--dt-width)"
@@ -36,7 +41,7 @@
 				aria-label={uiText.current.selectAll}
 				checked={allSelected}
 				indeterminate={someSelected && !allSelected}
-				onCheckedChange={() => table.toggleAllRowsSelected(!allSelected)}
+				onCheckedChange={() => onselectall(!allSelected)}
 			/>
 		</div>
 	{/if}

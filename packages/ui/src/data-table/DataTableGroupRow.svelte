@@ -10,6 +10,11 @@
 		count: number;
 		total: number | undefined;
 		collapsed: boolean;
+		/** Place among the groups, for aria-posinset / aria-setsize. */
+		position: number;
+		groupCount: number;
+		/** aria-rowindex: 1-based, the header row is 1. */
+		rowIndex: number;
 		selectable: boolean;
 		/** How many of the group's rows are selected, out of `rowCount`. */
 		selectedCount: number;
@@ -27,6 +32,9 @@
 		count,
 		total,
 		collapsed,
+		position,
+		groupCount,
+		rowIndex,
 		selectable,
 		selectedCount,
 		rowCount,
@@ -40,7 +48,8 @@
 	const allSelected = $derived(rowCount > 0 && selectedCount === rowCount);
 </script>
 
-<!-- A group header spans the whole row; the grid's key handler toggles it (Enter, Space, arrows). -->
+<!-- A group header spans the whole row; the grid's key handler folds it (Enter, arrows) and
+     Space selects its rows when the table is selectable. -->
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <div
 	id={domId}
@@ -48,6 +57,9 @@
 	tabindex={-1}
 	aria-level={1}
 	aria-expanded={!collapsed}
+	aria-setsize={groupCount}
+	aria-posinset={position}
+	aria-rowindex={rowIndex}
 	data-group-row="true"
 	data-active={active}
 	class="absolute left-0 flex cursor-pointer items-center border-b border-border bg-muted/40 text-sm font-medium hover:bg-muted data-[active=true]:bg-accent"
@@ -80,7 +92,7 @@
 			class="size-4 shrink-0 text-muted-foreground transition-transform {collapsed
 				? ''
 				: 'rotate-90'}"
-			aria-label={collapsed ? uiText.current.expand : uiText.current.collapse}
+			aria-hidden="true"
 		/>
 		<span class="truncate">{label}</span>
 		<span class="text-xs text-muted-foreground" data-testid="group-count">

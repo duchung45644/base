@@ -18,6 +18,8 @@
 		selectable: boolean;
 		actions: RowAction<TRow>[];
 		active: boolean;
+		/** aria-rowindex: 1-based, the header row is 1; rows are virtualised. */
+		rowIndex: number;
 		top: number;
 		onactivate: () => void;
 		onopen: () => void;
@@ -33,6 +35,7 @@
 		selectable,
 		actions,
 		active,
+		rowIndex,
 		top,
 		onactivate,
 		onopen,
@@ -52,6 +55,7 @@
 	role="row"
 	tabindex={-1}
 	aria-selected={selectable ? selected : undefined}
+	aria-rowindex={rowIndex}
 	aria-level={tree?.level}
 	aria-expanded={tree?.expandable ? tree.expanded : undefined}
 	aria-setsize={tree?.siblingCount}

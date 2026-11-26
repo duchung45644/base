@@ -20,9 +20,11 @@ test.beforeEach(async ({ page }) => {
 
 test('2,000 rows render only what is on screen', async ({ page }) => {
 	expect(await bodyRows(page).count()).toBeLessThan(60);
-	await expect(grid(page)).toHaveAttribute('aria-rowcount', '2000');
+	// The header row counts too; virtualised rows carry their own index.
+	await expect(grid(page)).toHaveAttribute('aria-rowcount', '2001');
 	await grid(page).evaluate((el) => (el.scrollTop = el.scrollHeight));
 	await expect(rowNamed(page, 'Work item 2000')).toBeVisible();
+	await expect(rowNamed(page, 'Work item 2000')).toHaveAttribute('aria-rowindex', '2001');
 });
 
 test('a header click sorts; a second click reverses', async ({ page }) => {
@@ -195,5 +197,43 @@ test.describe('groups and tree rows', () => {
 		await expect(groupRow(page, 'todo')).toHaveAttribute('data-active', 'true');
 		await page.keyboard.press('ArrowLeft');
 		await expect(groupRow(page, 'todo')).toHaveAttribute('aria-expanded', 'false');
+	});
+
+	test('closing a parent moves the active row onto it, not onto a neighbour', async ({ page }) => {
+		const parent = treeRow(page, 'Work item 0004');
+		await parent.getByRole('button', { name: 'Expand' }).click();
+		const child = treeRow(page, 'Work item 0004.2');
+		await child.getByText('Work item 0004.2', { exact: true }).click();
+		await expect(child).toHaveAttribute('data-active', 'true');
+
+		await parent.getByRole('button', { name: 'Collapse' }).click();
+		await expect(parent).toHaveAttribute('data-active', 'true');
+		await expect(treeGrid(page)).toHaveAttribute('aria-activedescendant', /-item-4$/);
+	});
+
+	test('select-all leaves out rows inside a closed parent', async ({ page }) => {
+		const parent = treeRow(page, 'Work item 0004');
+		await parent.getByRole('button', { name: 'Expand' }).click();
+		await expect(treeRow(page, 'Work item 0004.1')).toBeVisible();
+		await parent.getByRole('button', { name: 'Collapse' }).click();
+		await parent.getByText('Work item 0004', { exact: true }).click();
+
+		await page.keyboard.press('ControlOrMeta+a');
+		await expect(page.getByTestId('tree-selected')).toHaveText('60');
+	});
+
+	test('Space on a group header selects its rows; Enter folds it', async ({ page }) => {
+		const todo = groupRow(page, 'todo');
+		await expect(todo).toHaveAttribute('aria-posinset', '1');
+		await expect(todo).toHaveAttribute('aria-setsize', '3');
+		await expect(todo).toHaveAttribute('aria-rowindex', '2');
+		await expect(treeGrid(page)).toHaveAttribute('aria-rowcount', '64');
+
+		await todo.click({ position: { x: 300, y: 10 } });
+		await page.keyboard.press('Enter');
+		await expect(todo).toHaveAttribute('aria-expanded', 'true');
+		await page.keyboard.press('Space');
+		await expect(page.getByTestId('tree-selected')).toHaveText('20');
+		await expect(todo).toHaveAttribute('aria-expanded', 'true');
 	});
 });
