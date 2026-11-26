@@ -1,0 +1,70 @@
+// The only place that calls fetch. It knows nothing of core/auth: core injects the token
+// source at boot through configureHttp(), so this layer never imports upward.
+
+export interface HttpConfig {
+	getToken: () => string | null;
+	/** Gets a new access token (the refresh token travels in an httpOnly cookie). Null = session over. */
+	refresh: () => Promise<string | null>;
+	onAuthFail: () => void;
+}
+
+/** Every non-2xx response becomes this. `code` is the backend's machine code, never display text. */
+export class ApiError extends Error {
+	constructor(
+		readonly status: number,
+		readonly code: string
+	) {
+		super(`${status} ${code}`);
+		this.name = 'ApiError';
+	}
+}
+
+let config: HttpConfig | null = null;
+
+export function configureHttp(next: HttpConfig): void {
+	config = next;
+}
+
+async function send(url: string, init: RequestInit, token: string | null): Promise<Response> {
+	const headers = new Headers(init.headers);
+	if (token) headers.set('Authorization', `Bearer ${token}`);
+	return fetch(url, { ...init, headers, credentials: 'include' });
+}
+
+async function parseError(response: Response): Promise<ApiError> {
+	const body: unknown = await response.json().catch(() => null);
+	const code =
+		typeof body === 'object' && body !== null && 'error' in body && typeof body.error === 'string'
+			? body.error
+			: 'UNKNOWN';
+	return new ApiError(response.status, code);
+}
+
+/** Orval mutator: generated functions call this with the spec's url and request init. */
+export async function httpRequest<T>(url: string, init: RequestInit = {}): Promise<T> {
+	if (!config) throw new Error('configureHttp() was not called before the first request');
+
+	let response = await send(url, init, config.getToken());
+	if (response.status === 401) {
+		const fresh = await config.refresh();
+		if (!fresh) {
+			config.onAuthFail();
+			throw await parseError(response);
+		}
+		response = await send(url, init, fresh);
+	}
+	if (!response.ok) throw await parseError(response);
+
+	// The generic is the spec's success body; the spec is the contract, so it is trusted here.
+	return (response.status === 204 ? undefined : await response.json()) as T;
+}
+
+/**
+ * For the auth endpoints themselves (refresh, workspace switch): no bearer token, no refresh
+ * retry — the refresh token travels in its httpOnly cookie.
+ */
+export async function httpRequestWithCookie<T>(url: string, init: RequestInit = {}): Promise<T> {
+	const response = await send(url, init, null);
+	if (!response.ok) throw await parseError(response);
+	return (await response.json()) as T;
+}
