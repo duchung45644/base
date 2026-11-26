@@ -13,5 +13,13 @@
 	"error_task_not_found": "Không tìm thấy công việc này, có thể nó đã bị xoá.",
 	"error_unknown": "Đã có lỗi xảy ra. Vui lòng thử lại.",
 	"auth_login_title": "Đăng nhập",
-	"auth_login_pending": "Đăng nhập sẽ có khi backend mới sẵn sàng."
+	"auth_login_pending": "Đăng nhập sẽ có khi backend mới sẵn sàng.",
+	"common_close": "Đóng",
+	"common_cancel": "Huỷ",
+	"common_confirm": "Xác nhận",
+	"common_save": "Lưu",
+	"common_discard_changes_title": "Bỏ các thay đổi?",
+	"common_discard_changes_description": "Những gì bạn vừa nhập sẽ mất.",
+	"common_discard": "Bỏ thay đổi",
+	"common_keep_editing": "Tiếp tục sửa"
 }

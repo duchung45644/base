@@ -3,14 +3,12 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { ModeWatcher } from 'mode-watcher';
 	import { bootAuth } from '#lib/core/auth/auth.ts';
 	import { m } from '#lib/core/i18n/locale.ts';
 	import { queryClient } from '#lib/core/query/queryClient.ts';
 	import { session } from '#lib/core/session/session.svelte.ts';
 	import { registerCalendarEvents } from '#lib/features/calendar/index.ts';
 	import { registerTaskEvents } from '#lib/features/task/index.ts';
-	import { Toaster } from '#lib/ui/sonner/index.ts';
 	import { AppHeader } from '#lib/widgets/app-header/index.ts';
 	import type { LayoutProps } from './$types';
 
@@ -37,8 +35,6 @@
 	});
 </script>
 
-<ModeWatcher />
-<Toaster />
 <QueryClientProvider client={queryClient}>
 	{#if status === 'booting'}
 		<p class="p-4 text-muted-foreground">{m.app_starting()}</p>

@@ -1,0 +1,33 @@
+// Words the design system shows on its own (Close, Cancel, Discard…). ui/ may not import
+// core/i18n, so the app hands them over once at start (routes/+layout.svelte) and every ui
+// component reads them here. English fallbacks only cover tests that mount a part alone.
+
+export interface UiText {
+	close: string;
+	cancel: string;
+	confirm: string;
+	save: string;
+	discardChangesTitle: string;
+	discardChangesDescription: string;
+	discard: string;
+	keepEditing: string;
+}
+
+class UiTextStore {
+	current = $state<UiText>({
+		close: 'Close',
+		cancel: 'Cancel',
+		confirm: 'Confirm',
+		save: 'Save',
+		discardChangesTitle: 'Discard changes?',
+		discardChangesDescription: 'What you entered will be lost.',
+		discard: 'Discard',
+		keepEditing: 'Keep editing'
+	});
+}
+
+export const uiText = new UiTextStore();
+
+export function setUiText(text: UiText): void {
+	uiText.current = text;
+}
