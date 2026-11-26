@@ -6,7 +6,6 @@ export const paraglideOptions = {
 	outdir: './src/lib/core/i18n/paraglide',
 	emitTsDeclarations: true,
 	// Client-only (SPA): the user's choice, then the browser language, then Vietnamese.
-	// Same storage key as the old React app, so the language follows the user across both.
 	strategy: ['localStorage', 'preferredLanguage', 'baseLocale'],
-	localStorageKey: 'eios_locale'
+	localStorageKey: 'locale'
 };

@@ -25,10 +25,7 @@
 		"verify": "npm run check && npm run lint && npm run lint:rules && npm run format:check && npm run check:messages && npm test && npm run check:generated && npm run build:like-prod && npm run check:budget",
 		"i18n": "node scripts/compile-i18n.mjs",
 		"check:messages": "node scripts/check-messages.mjs",
-		"gen:routes": "node scripts/gen-next-routes.mjs",
-		"test:nginx": "bash deploy/nginx/test-nginx.sh ${EIOS_CONF:-../Eios/infra/nginx/eios.conf.production}",
-		"build:like-prod": "VITE_SENTRY_DSN=http://budget@example.invalid/1 VITE_APP_ENV=budget vite build",
-		"test:two-apps": "bash deploy/local/two-apps.sh --check"
+		"build:like-prod": "VITE_SENTRY_DSN=http://budget@example.invalid/1 VITE_APP_ENV=budget vite build"
 	},
 	"devDependencies": {
 		"@eslint/js": "10.0.1",

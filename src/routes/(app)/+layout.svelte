@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { QueryClientProvider } from '@tanstack/svelte-query';
 	import { onMount } from 'svelte';
-	import { beforeNavigate } from '$app/navigation';
-	import { isServedByNewApp, LOGIN_PATH } from '#lib/core/routing/crossApp.ts';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { ModeWatcher } from 'mode-watcher';
 	import { bootAuth } from '#lib/core/auth/auth.ts';
 	import { m } from '#lib/core/i18n/locale.ts';
@@ -18,20 +18,10 @@
 
 	let status = $state<'booting' | 'ready'>('booting');
 
-	// No session: a full load of the sign-in page, never a dead end on this screen.
+	// No session: the sign-in page, never a dead end on this screen.
 	function goToLogin(): void {
-		location.assign(LOGIN_PATH);
+		void goto(resolve('/(auth)/login'), { replaceState: true });
 	}
-
-	// In production nginx serves only the moved prefixes from this app; anything else must be a
-	// full load so nginx can hand it to the old app. Dev has no old app next to it.
-	beforeNavigate(({ to, cancel, type }) => {
-		if (import.meta.env.DEV || type === 'leave' || !to || to.url.origin !== location.origin) return;
-		if (!isServedByNewApp(to.url.pathname)) {
-			cancel();
-			location.assign(to.url.href);
-		}
-	});
 
 	onMount(() => {
 		const unregister = [registerTaskEvents(), registerCalendarEvents()];

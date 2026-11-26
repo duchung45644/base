@@ -1,6 +1,0 @@
-# Path prefixes served by the new app (this repo) to users who opted in (cookie eios_ui=next).
-# One per line, leading slash, no trailing slash. A prefix matches itself and everything under
-# it: /tasks matches /tasks and /tasks/123, not /tasksfoo.
-#
-# This file is the single source. `npm run gen:routes` turns it into the nginx map and the list
-# SvelteKit uses to hard-navigate back to the old app. Empty = nobody sees the new app yet.

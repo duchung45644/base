@@ -12,5 +12,6 @@
 	"error_unauthenticated": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
 	"error_task_not_found": "Không tìm thấy công việc này, có thể nó đã bị xoá.",
 	"error_unknown": "Đã có lỗi xảy ra. Vui lòng thử lại.",
-	"shell_back_to_classic": "Quay về giao diện cũ"
+	"auth_login_title": "Đăng nhập",
+	"auth_login_pending": "Đăng nhập sẽ có khi backend mới sẵn sàng."
 }
