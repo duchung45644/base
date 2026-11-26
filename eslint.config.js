@@ -173,8 +173,8 @@ export default ts.config(
 		settings: {
 			'boundaries/elements': ELEMENTS,
 			'boundaries/include': ['src/**/*'],
-			// SvelteKit's shell files (app.html, app.css, app.d.ts) sit outside the layers.
-			'boundaries/ignore': ['src/app.*'],
+			// SvelteKit's shell files (app.*, hooks.*) and type declarations sit outside the layers.
+			'boundaries/ignore': ['src/app.*', 'src/hooks.*', 'src/vite-env.d.ts'],
 			'import-x/resolver-next': [createTypeScriptImportResolver({ alwaysTryTypes: true })],
 			'boundaries/dependency-nodes': ['import', 'dynamic-import', 'export']
 		},
