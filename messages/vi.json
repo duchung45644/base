@@ -21,5 +21,12 @@
 	"common_discard_changes_title": "Bỏ các thay đổi?",
 	"common_discard_changes_description": "Những gì bạn vừa nhập sẽ mất.",
 	"common_discard": "Bỏ thay đổi",
-	"common_keep_editing": "Tiếp tục sửa"
+	"common_keep_editing": "Tiếp tục sửa",
+	"common_columns": "Cột",
+	"common_select_all": "Chọn tất cả",
+	"common_select_row": "Chọn dòng",
+	"common_row_actions": "Thao tác",
+	"common_no_rows": "Chưa có gì ở đây",
+	"common_clear_selection": "Bỏ chọn",
+	"common_selected_count": "Đã chọn {count}"
 }

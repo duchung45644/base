@@ -1,0 +1,25 @@
+// Sample rows for the workbench table: enough of them to prove the virtual scroll.
+export interface DemoItem extends Record<string, unknown> {
+	id: string;
+	title: string;
+	status: 'todo' | 'doing' | 'done';
+	assignee: string;
+	due: Date;
+	estimate: number;
+}
+
+const STATUSES = ['todo', 'doing', 'done'] as const;
+const PEOPLE = ['An', 'Bình', 'Chi', 'Dũng', 'Hà', 'Khoa'];
+const DAY_MS = 24 * 60 * 60 * 1000;
+const START = Date.UTC(2026, 10, 1);
+
+export function buildDemoItems(count: number): DemoItem[] {
+	return Array.from({ length: count }, (_, i) => ({
+		id: `item-${i + 1}`,
+		title: `Work item ${String(i + 1).padStart(4, '0')}`,
+		status: STATUSES[i % STATUSES.length],
+		assignee: PEOPLE[(i * 7) % PEOPLE.length],
+		due: new Date(START + ((i * 13) % 60) * DAY_MS),
+		estimate: ((i * 5) % 16) + 1
+	}));
+}

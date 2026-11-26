@@ -11,6 +11,14 @@ export interface UiText {
 	discardChangesDescription: string;
 	discard: string;
 	keepEditing: string;
+	columns: string;
+	selectAll: string;
+	selectRow: string;
+	rowActions: string;
+	noRows: string;
+	clearSelection: string;
+	/** "3 selected" — a function, since the number sits inside the sentence. */
+	selectedCount: (count: number) => string;
 }
 
 class UiTextStore {
@@ -22,7 +30,14 @@ class UiTextStore {
 		discardChangesTitle: 'Discard changes?',
 		discardChangesDescription: 'What you entered will be lost.',
 		discard: 'Discard',
-		keepEditing: 'Keep editing'
+		keepEditing: 'Keep editing',
+		columns: 'Columns',
+		selectAll: 'Select all',
+		selectRow: 'Select row',
+		rowActions: 'Row actions',
+		noRows: 'Nothing here yet',
+		clearSelection: 'Clear selection',
+		selectedCount: (count) => `${count} selected`
 	});
 }
 

@@ -1,0 +1,54 @@
+// What a key does in the table body. Pure, so every rule is unit-tested without a browser.
+
+export type TableKeyAction =
+	| { kind: 'move'; to: number }
+	| { kind: 'extend'; to: number }
+	| { kind: 'toggle' }
+	| { kind: 'open' }
+	| { kind: 'selectAll' }
+	| { kind: 'clearSelection' }
+	| { kind: 'none' };
+
+export interface KeyInput {
+	key: string;
+	shiftKey: boolean;
+	ctrlKey: boolean;
+	metaKey: boolean;
+}
+
+/** One page of rows for PageUp/PageDown; the viewport shows about this many. */
+const PAGE_ROWS = 10;
+
+export function mapTableKey(event: KeyInput, active: number, rowCount: number): TableKeyAction {
+	if (rowCount === 0) return { kind: 'none' };
+	const last = rowCount - 1;
+	const clamp = (index: number) => Math.min(last, Math.max(0, index));
+	const step = (to: number): TableKeyAction =>
+		event.shiftKey ? { kind: 'extend', to: clamp(to) } : { kind: 'move', to: clamp(to) };
+
+	switch (event.key) {
+		case 'ArrowDown':
+			return step(active + 1);
+		case 'ArrowUp':
+			return step(active - 1);
+		case 'PageDown':
+			return step(active + PAGE_ROWS);
+		case 'PageUp':
+			return step(active - PAGE_ROWS);
+		case 'Home':
+			return step(0);
+		case 'End':
+			return step(last);
+		case ' ':
+			return { kind: 'toggle' };
+		case 'Enter':
+			return { kind: 'open' };
+		case 'Escape':
+			return { kind: 'clearSelection' };
+		case 'a':
+		case 'A':
+			return event.ctrlKey || event.metaKey ? { kind: 'selectAll' } : { kind: 'none' };
+		default:
+			return { kind: 'none' };
+	}
+}

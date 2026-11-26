@@ -21,5 +21,12 @@
 	"common_discard_changes_title": "Discard changes?",
 	"common_discard_changes_description": "What you entered will be lost.",
 	"common_discard": "Discard",
-	"common_keep_editing": "Keep editing"
+	"common_keep_editing": "Keep editing",
+	"common_columns": "Columns",
+	"common_select_all": "Select all",
+	"common_select_row": "Select row",
+	"common_row_actions": "Row actions",
+	"common_no_rows": "Nothing here yet",
+	"common_clear_selection": "Clear selection",
+	"common_selected_count": "{count} selected"
 }

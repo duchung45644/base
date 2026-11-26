@@ -19,7 +19,14 @@
 		discardChangesTitle: m.common_discard_changes_title(),
 		discardChangesDescription: m.common_discard_changes_description(),
 		discard: m.common_discard(),
-		keepEditing: m.common_keep_editing()
+		keepEditing: m.common_keep_editing(),
+		columns: m.common_columns(),
+		selectAll: m.common_select_all(),
+		selectRow: m.common_select_row(),
+		rowActions: m.common_row_actions(),
+		noRows: m.common_no_rows(),
+		clearSelection: m.common_clear_selection(),
+		selectedCount: (count) => m.common_selected_count({ count })
 	});
 </script>
 
