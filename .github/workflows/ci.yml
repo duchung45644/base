@@ -1,0 +1,36 @@
+# The gate every PR must pass before merge. Runs on the self-hosted runner on the staging box
+# (no GitHub minutes). Branch protection needs a paid plan, so "merge only when green" is the
+# reviewer's rule — this job is what they read.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [staging, production]
+
+jobs:
+  verify:
+    runs-on: [self-hosted]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Rule files change only in standards commits
+        if: github.event_name == 'pull_request'
+        run: bash scripts/check-standards-commit.sh "origin/${{ github.base_ref }}"
+
+      - name: Types, lint, lint self-check, format, unit tests, generated drift, build, bundle budget
+        run: npm run verify
+
+      - name: E2E against the mock backend
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e

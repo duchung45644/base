@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Runs the same gate as CI before anything leaves this machine. CI is the real gate; this
+# only saves a round trip. Enable once per clone:  git config core.hooksPath .githooks
+set -euo pipefail
+
+while read -r local_ref _local_sha remote_ref _remote_sha; do
+	# Environment branches are updated by merge/PR only (README, "Release").
+	case "$remote_ref" in
+		refs/heads/production) echo "pre-push: never push production directly — open a PR." >&2; exit 1 ;;
+	esac
+	[ "$local_ref" = "(delete)" ] && continue
+done
+
+base=$(git merge-base HEAD origin/production 2>/dev/null || git rev-list --max-parents=0 HEAD | tail -1)
+bash scripts/check-standards-commit.sh "$base"
+npm run --silent verify

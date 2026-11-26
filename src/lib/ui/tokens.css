@@ -1,0 +1,64 @@
+/*
+ * Design tokens — the only place a colour value may be written.
+ * Tailwind's default palette is switched off (`--color-*: initial`), so `bg-red-500` does not
+ * exist: components can only use the semantic names below, and dark mode comes for free.
+ */
+
+:root {
+	--surface: oklch(99% 0 0);
+	--surface-raised: oklch(96.5% 0.003 250);
+	--fg: oklch(22% 0.01 250);
+	--fg-muted: oklch(50% 0.01 250);
+	--border: oklch(90% 0.005 250);
+	--accent: oklch(55% 0.17 260);
+	--accent-fg: oklch(99% 0 0);
+	--danger: oklch(55% 0.2 25);
+	--success: oklch(58% 0.14 150);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		--surface: oklch(18% 0.01 250);
+		--surface-raised: oklch(23% 0.01 250);
+		--fg: oklch(94% 0.005 250);
+		--fg-muted: oklch(70% 0.01 250);
+		--border: oklch(32% 0.01 250);
+		--accent: oklch(70% 0.14 260);
+		--accent-fg: oklch(18% 0.01 250);
+		--danger: oklch(68% 0.17 25);
+		--success: oklch(70% 0.13 150);
+	}
+}
+
+:root[data-theme='dark'] {
+	--surface: oklch(18% 0.01 250);
+	--surface-raised: oklch(23% 0.01 250);
+	--fg: oklch(94% 0.005 250);
+	--fg-muted: oklch(70% 0.01 250);
+	--border: oklch(32% 0.01 250);
+	--accent: oklch(70% 0.14 260);
+	--accent-fg: oklch(18% 0.01 250);
+	--danger: oklch(68% 0.17 25);
+	--success: oklch(70% 0.13 150);
+}
+
+@theme inline {
+	--color-*: initial;
+	--color-transparent: transparent;
+	--color-current: currentColor;
+	--color-surface: var(--surface);
+	--color-surface-raised: var(--surface-raised);
+	--color-fg: var(--fg);
+	--color-fg-muted: var(--fg-muted);
+	--color-border: var(--border);
+	--color-accent: var(--accent);
+	--color-accent-fg: var(--accent-fg);
+	--color-danger: var(--danger);
+	--color-success: var(--success);
+
+	--breakpoint-*: initial;
+	--breakpoint-sm: 40rem;
+	--breakpoint-md: 48rem;
+	--breakpoint-lg: 64rem;
+	--breakpoint-xl: 80rem;
+}
