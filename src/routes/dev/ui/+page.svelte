@@ -1,6 +1,7 @@
 <script lang="ts">
 	import DialogsSection from './sections/DialogsSection.svelte';
 	import TableSection from './sections/TableSection.svelte';
+	import TreeTableSection from './sections/TreeTableSection.svelte';
 </script>
 
 <!-- Dev-only workbench: its labels are for developers, so they are not in messages/. -->
@@ -8,4 +9,5 @@
 	<h1 class="text-2xl font-semibold">UI workbench</h1>
 	<DialogsSection />
 	<TableSection />
+	<TreeTableSection />
 </main>

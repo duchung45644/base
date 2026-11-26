@@ -28,5 +28,9 @@
 	"common_row_actions": "Row actions",
 	"common_no_rows": "Nothing here yet",
 	"common_clear_selection": "Clear selection",
-	"common_selected_count": "{count} selected"
+	"common_selected_count": "{count} selected",
+	"common_expand": "Expand",
+	"common_collapse": "Collapse",
+	"common_load_failed": "Could not load. Open again to retry.",
+	"common_select_group": "Select all in {group}"
 }

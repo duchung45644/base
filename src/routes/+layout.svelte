@@ -26,7 +26,12 @@
 		rowActions: m.common_row_actions(),
 		noRows: m.common_no_rows(),
 		clearSelection: m.common_clear_selection(),
-		selectedCount: (count) => m.common_selected_count({ count })
+		selectedCount: (count) => m.common_selected_count({ count }),
+		expand: m.common_expand(),
+		collapse: m.common_collapse(),
+		loading: m.common_loading(),
+		loadFailed: m.common_load_failed(),
+		selectGroup: (group) => m.common_select_group({ group })
 	});
 </script>
 

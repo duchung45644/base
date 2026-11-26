@@ -1,0 +1,90 @@
+<script lang="ts">
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import { Checkbox } from '../checkbox/index.ts';
+	import { uiText } from '../text/uiText.svelte.ts';
+	import { ROW_HEIGHT_PX } from './layout.ts';
+
+	interface Props {
+		domId: string;
+		label: string;
+		count: number;
+		total: number | undefined;
+		collapsed: boolean;
+		selectable: boolean;
+		/** How many of the group's rows are selected, out of `rowCount`. */
+		selectedCount: number;
+		rowCount: number;
+		active: boolean;
+		top: number;
+		onactivate: () => void;
+		ontoggle: () => void;
+		onselect: (selected: boolean) => void;
+	}
+
+	let {
+		domId,
+		label,
+		count,
+		total,
+		collapsed,
+		selectable,
+		selectedCount,
+		rowCount,
+		active,
+		top,
+		onactivate,
+		ontoggle,
+		onselect
+	}: Props = $props();
+
+	const allSelected = $derived(rowCount > 0 && selectedCount === rowCount);
+</script>
+
+<!-- A group header spans the whole row; the grid's key handler toggles it (Enter, Space, arrows). -->
+<!-- svelte-ignore a11y_click_events_have_key_events -->
+<div
+	id={domId}
+	role="row"
+	tabindex={-1}
+	aria-level={1}
+	aria-expanded={!collapsed}
+	data-group-row="true"
+	data-active={active}
+	class="absolute left-0 flex cursor-pointer items-center border-b border-border bg-muted/40 text-sm font-medium hover:bg-muted data-[active=true]:bg-accent"
+	style:width="var(--dt-width)"
+	style:height="{ROW_HEIGHT_PX}px"
+	style:transform="translateY({top}px)"
+	onpointerdown={onactivate}
+	onclick={ontoggle}
+>
+	{#if selectable}
+		<div
+			role="gridcell"
+			class="sticky left-0 z-1 flex w-10 shrink-0 items-center justify-center bg-inherit"
+		>
+			<Checkbox
+				aria-label={uiText.current.selectGroup(label)}
+				checked={allSelected}
+				indeterminate={selectedCount > 0 && !allSelected}
+				tabindex={-1}
+				onclick={(event: MouseEvent) => event.stopPropagation()}
+				onCheckedChange={() => onselect(!allSelected)}
+			/>
+		</div>
+	{/if}
+	<div
+		role="gridcell"
+		class="sticky flex min-w-0 {selectable ? 'left-10' : 'left-0'} items-center gap-2 px-3"
+	>
+		<ChevronRight
+			class="size-4 shrink-0 text-muted-foreground transition-transform {collapsed
+				? ''
+				: 'rotate-90'}"
+			aria-label={collapsed ? uiText.current.expand : uiText.current.collapse}
+		/>
+		<span class="truncate">{label}</span>
+		<span class="text-xs text-muted-foreground" data-testid="group-count">
+			{total !== undefined && total !== count ? `${count}/${total}` : count}
+		</span>
+	</div>
+</div>

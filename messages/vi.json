@@ -28,5 +28,9 @@
 	"common_row_actions": "Thao tác",
 	"common_no_rows": "Chưa có gì ở đây",
 	"common_clear_selection": "Bỏ chọn",
-	"common_selected_count": "Đã chọn {count}"
+	"common_selected_count": "Đã chọn {count}",
+	"common_expand": "Mở rộng",
+	"common_collapse": "Thu gọn",
+	"common_load_failed": "Không tải được. Mở lại để thử lại.",
+	"common_select_group": "Chọn tất cả trong {group}"
 }

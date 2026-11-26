@@ -1,5 +1,6 @@
 <script lang="ts" generics="TRow extends RowData">
 	import type { Row, RowData } from '@tanstack/svelte-table';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import { buttonVariants } from '../button/index.ts';
 	import { Checkbox } from '../checkbox/index.ts';
@@ -7,7 +8,8 @@
 	import { uiText } from '../text/uiText.svelte.ts';
 	import type { dataTableFeatures } from './createDataTable.svelte.ts';
 	import type { DataColumn, RowAction } from './dataTable.types.ts';
-	import { buildPinnedStyle, ROW_HEIGHT_PX } from './layout.ts';
+	import { buildPinnedStyle, INDENT_PX, ROW_HEIGHT_PX } from './layout.ts';
+	import type { TreeRowPlace } from './treeRowPlace.ts';
 
 	interface Props {
 		row: Row<typeof dataTableFeatures, TRow>;
@@ -19,10 +21,24 @@
 		top: number;
 		onactivate: () => void;
 		onopen: () => void;
+		/** Set when the table shows a tree or groups; then the row carries treegrid attributes. */
+		tree?: TreeRowPlace;
+		ontoggle?: () => void;
 	}
 
-	let { row, columnsById, domId, selectable, actions, active, top, onactivate, onopen }: Props =
-		$props();
+	let {
+		row,
+		columnsById,
+		domId,
+		selectable,
+		actions,
+		active,
+		top,
+		onactivate,
+		onopen,
+		tree,
+		ontoggle
+	}: Props = $props();
 
 	const selected = $derived(row.getIsSelected());
 	const alignClass = { start: 'justify-start', center: 'justify-center', end: 'justify-end' };
@@ -36,6 +52,10 @@
 	role="row"
 	tabindex={-1}
 	aria-selected={selectable ? selected : undefined}
+	aria-level={tree?.level}
+	aria-expanded={tree?.expandable ? tree.expanded : undefined}
+	aria-setsize={tree?.siblingCount}
+	aria-posinset={tree?.position}
 	class="absolute left-0 grid cursor-pointer border-b border-border text-sm hover:bg-muted/50 data-[active=true]:bg-accent data-[selected=true]:bg-primary/5"
 	data-active={active}
 	data-selected={selected}
@@ -66,7 +86,7 @@
 		</div>
 	{/if}
 
-	{#each row.getVisibleCells() as cell (cell.id)}
+	{#each row.getVisibleCells() as cell, cellIndex (cell.id)}
 		{@const column = columnsById.get(cell.column.id)}
 		<div
 			role="gridcell"
@@ -76,6 +96,34 @@
 				selectable
 			)}
 		>
+			{#if tree?.indent && cellIndex === 0}
+				<span class="flex shrink-0 items-center" style:padding-left="{tree.depth * INDENT_PX}px">
+					{#if tree.expandable}
+						<button
+							type="button"
+							tabindex={-1}
+							class="mr-1 flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-muted data-[failed=true]:text-destructive"
+							aria-label={tree.failed
+								? uiText.current.loadFailed
+								: tree.expanded
+									? uiText.current.collapse
+									: uiText.current.expand}
+							title={tree.failed ? uiText.current.loadFailed : undefined}
+							data-failed={tree.failed}
+							onclick={(event: MouseEvent) => {
+								event.stopPropagation();
+								ontoggle?.();
+							}}
+						>
+							<ChevronRight
+								class="size-4 transition-transform {tree.expanded ? 'rotate-90' : ''}"
+							/>
+						</button>
+					{:else}
+						<span class="mr-1 size-5"></span>
+					{/if}
+				</span>
+			{/if}
 			{#if column?.cell}
 				{@render column.cell(row.original)}
 			{:else}

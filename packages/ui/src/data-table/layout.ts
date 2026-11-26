@@ -5,6 +5,8 @@ export const SELECTION_COLUMN_PX = 40;
 export const ACTIONS_COLUMN_PX = 44;
 /** Fixed row height: the virtualizer and the CSS must agree on it. */
 export const ROW_HEIGHT_PX = 40;
+/** Indent per tree level in the first column. */
+export const INDENT_PX = 20;
 
 export function buildGridTemplate(
 	sizes: number[],

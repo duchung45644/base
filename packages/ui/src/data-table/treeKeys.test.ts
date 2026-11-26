@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import type { FlatItem } from './flattenRows.ts';
+import { resolveTreeKey } from './treeKeys.ts';
+
+const row = (
+	id: string,
+	parentId: string | undefined,
+	expandable = false,
+	expanded = false
+): FlatItem<string> => ({
+	kind: 'row',
+	id,
+	row: id,
+	depth: parentId ? 1 : 0,
+	parentId,
+	expandable,
+	expanded,
+	position: 1,
+	siblingCount: 1
+});
+const group = (key: string, collapsed: boolean): FlatItem<string> => ({
+	kind: 'group',
+	id: `group:${key}`,
+	key,
+	label: key,
+	count: 1,
+	total: undefined,
+	collapsed,
+	rowIds: []
+});
+
+describe('resolveTreeKey', () => {
+	const items: FlatItem<string>[] = [
+		group('todo', false),
+		row('a', undefined, true, true),
+		row('a1', 'a'),
+		row('b', undefined, true, false),
+		group('done', true)
+	];
+
+	it('ArrowRight opens a closed row, then steps to its first child', () => {
+		expect(resolveTreeKey(items, 3, 'expand')).toEqual({ kind: 'expandRow', id: 'b' });
+		expect(resolveTreeKey(items, 1, 'expand')).toEqual({ kind: 'move', to: 2 });
+		expect(resolveTreeKey(items, 2, 'expand')).toEqual({ kind: 'none' });
+	});
+
+	it('ArrowLeft closes an open row, else steps to the parent or the group header', () => {
+		expect(resolveTreeKey(items, 1, 'collapse')).toEqual({ kind: 'collapseRow', id: 'a' });
+		expect(resolveTreeKey(items, 2, 'collapse')).toEqual({ kind: 'move', to: 1 });
+		expect(resolveTreeKey(items, 3, 'collapse')).toEqual({ kind: 'move', to: 0 });
+	});
+
+	it('toggles group headers', () => {
+		expect(resolveTreeKey(items, 4, 'expand')).toEqual({ kind: 'toggleGroup', key: 'done' });
+		expect(resolveTreeKey(items, 0, 'collapse')).toEqual({ kind: 'toggleGroup', key: 'todo' });
+		expect(resolveTreeKey(items, 0, 'expand')).toEqual({ kind: 'move', to: 1 });
+		expect(resolveTreeKey(items, 4, 'collapse')).toEqual({ kind: 'none' });
+	});
+});

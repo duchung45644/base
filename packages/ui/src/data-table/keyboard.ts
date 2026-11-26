@@ -7,6 +7,8 @@ export type TableKeyAction =
 	| { kind: 'open' }
 	| { kind: 'selectAll' }
 	| { kind: 'clearSelection' }
+	| { kind: 'expand' }
+	| { kind: 'collapse' }
 	| { kind: 'none' };
 
 export interface KeyInput {
@@ -39,6 +41,10 @@ export function mapTableKey(event: KeyInput, active: number, rowCount: number): 
 			return step(0);
 		case 'End':
 			return step(last);
+		case 'ArrowRight':
+			return { kind: 'expand' };
+		case 'ArrowLeft':
+			return { kind: 'collapse' };
 		case ' ':
 			return { kind: 'toggle' };
 		case 'Enter':

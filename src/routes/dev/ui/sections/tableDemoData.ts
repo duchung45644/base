@@ -23,3 +23,13 @@ export function buildDemoItems(count: number): DemoItem[] {
 		estimate: ((i * 5) % 16) + 1
 	}));
 }
+
+/** Sub-items of a demo row, as a server would return them after a lazy load. */
+export function buildDemoChildren(parent: DemoItem, count = 3): DemoItem[] {
+	return Array.from({ length: count }, (_, i) => ({
+		...parent,
+		id: `${parent.id}.${i + 1}`,
+		title: `${parent.title}.${i + 1}`,
+		estimate: ((parent.estimate + i * 3) % 16) + 1
+	}));
+}

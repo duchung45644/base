@@ -19,6 +19,12 @@ export interface UiText {
 	clearSelection: string;
 	/** "3 selected" — a function, since the number sits inside the sentence. */
 	selectedCount: (count: number) => string;
+	expand: string;
+	collapse: string;
+	loading: string;
+	loadFailed: string;
+	/** Label of a group's "select all in group" checkbox. */
+	selectGroup: (group: string) => string;
 }
 
 class UiTextStore {
@@ -37,7 +43,12 @@ class UiTextStore {
 		rowActions: 'Row actions',
 		noRows: 'Nothing here yet',
 		clearSelection: 'Clear selection',
-		selectedCount: (count) => `${count} selected`
+		selectedCount: (count) => `${count} selected`,
+		expand: 'Expand',
+		collapse: 'Collapse',
+		loading: 'Loading…',
+		loadFailed: 'Could not load. Open again to retry.',
+		selectGroup: (group) => `Select all in ${group}`
 	});
 }
 

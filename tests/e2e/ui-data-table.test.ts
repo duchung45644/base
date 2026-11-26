@@ -111,3 +111,89 @@ test('a dragged column edge resizes the column', async ({ page }) => {
 	await page.mouse.up();
 	expect((await boxOf(header)).width).toBeGreaterThan(before + 50);
 });
+
+test.describe('groups and tree rows', () => {
+	const treeGrid = (page: Page) => page.getByRole('treegrid', { name: 'Grouped items' });
+	const groupRow = (page: Page, key: string) =>
+		treeGrid(page).locator('[data-group-row]').filter({ hasText: key });
+	const treeRow = (page: Page, title: string) =>
+		treeGrid(page)
+			.getByRole('row')
+			.filter({ has: page.getByText(title, { exact: true }) });
+
+	test.beforeEach(async ({ page }) => {
+		await treeGrid(page).scrollIntoViewIfNeeded();
+	});
+
+	test('a group header collapses and expands its rows', async ({ page }) => {
+		const todo = groupRow(page, 'todo');
+		await expect(todo).toHaveAttribute('aria-expanded', 'true');
+		await expect(todo.getByTestId('group-count')).toHaveText('20');
+		await expect(treeRow(page, 'Work item 0001')).toBeVisible();
+
+		await todo.click();
+		await expect(todo).toHaveAttribute('aria-expanded', 'false');
+		await expect(treeRow(page, 'Work item 0001')).toHaveCount(0);
+		await groupRow(page, 'doing').click();
+		await expect(groupRow(page, 'done').getByTestId('group-count')).toHaveText('20/25');
+		await todo.click();
+		await expect(treeRow(page, 'Work item 0001')).toBeVisible();
+	});
+
+	test('a group checkbox selects every row in the group', async ({ page }) => {
+		const box = groupRow(page, 'todo').getByRole('checkbox', { name: 'Select all in todo' });
+		await box.click();
+		await expect(page.getByTestId('tree-selected')).toHaveText('20');
+		await expect(box).toHaveAttribute('aria-checked', 'true');
+
+		await treeRow(page, 'Work item 0001').getByRole('checkbox').click();
+		await expect(page.getByTestId('tree-selected')).toHaveText('19');
+		await expect(box).toHaveAttribute('aria-checked', 'mixed');
+		await box.click();
+		await expect(page.getByTestId('tree-selected')).toHaveText('20');
+	});
+
+	test('expanding a row loads its children lazily', async ({ page }) => {
+		const parent = treeRow(page, 'Work item 0004');
+		await parent.getByRole('button', { name: 'Expand' }).click();
+		await expect(treeGrid(page).getByText('Loading…')).toBeVisible();
+		await expect(treeRow(page, 'Work item 0004.1')).toBeVisible();
+		await expect(parent).toHaveAttribute('aria-expanded', 'true');
+		await expect(treeRow(page, 'Work item 0004.1')).toHaveAttribute('aria-level', '3');
+
+		await parent.getByRole('button', { name: 'Collapse' }).click();
+		await expect(treeRow(page, 'Work item 0004.1')).toHaveCount(0);
+	});
+
+	test('a failed load closes the row again; opening it again retries', async ({ page }) => {
+		const parent = treeRow(page, 'Work item 0010');
+		await parent.getByRole('button', { name: 'Expand' }).click();
+		await expect(treeGrid(page).getByText('Loading…')).toBeVisible();
+		const retry = parent.getByRole('button', { name: 'Could not load. Open again to retry.' });
+		await expect(retry).toBeVisible();
+		await expect(parent).toHaveAttribute('aria-expanded', 'false');
+
+		await retry.click();
+		await expect(treeRow(page, 'Work item 0010.1')).toBeVisible();
+	});
+
+	test('ArrowRight opens and enters a row; ArrowLeft goes back up and closes', async ({ page }) => {
+		const parent = treeRow(page, 'Work item 0004');
+		await parent.getByText('Work item 0004', { exact: true }).click();
+		await expect(parent).toHaveAttribute('data-active', 'true');
+
+		await page.keyboard.press('ArrowRight');
+		await expect(treeRow(page, 'Work item 0004.1')).toBeVisible();
+		await page.keyboard.press('ArrowRight');
+		await expect(treeRow(page, 'Work item 0004.1')).toHaveAttribute('data-active', 'true');
+
+		await page.keyboard.press('ArrowLeft');
+		await expect(parent).toHaveAttribute('data-active', 'true');
+		await page.keyboard.press('ArrowLeft');
+		await expect(treeRow(page, 'Work item 0004.1')).toHaveCount(0);
+		await page.keyboard.press('ArrowLeft');
+		await expect(groupRow(page, 'todo')).toHaveAttribute('data-active', 'true');
+		await page.keyboard.press('ArrowLeft');
+		await expect(groupRow(page, 'todo')).toHaveAttribute('aria-expanded', 'false');
+	});
+});

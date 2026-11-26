@@ -33,10 +33,42 @@ import { toast } from '@eiol/ui/sonner';
 | `@eiol/ui/<shadcn part>` | button, input, label, checkbox, switch, select, dialog, alert-dialog, dropdown-menu, tooltip, badge, card, separator, skeleton, avatar, sonner |
 | `@eiol/ui/confirm`       | `await confirm({ title, description, tone: 'danger' })` → boolean; mount `<ConfirmHost />` once                                                |
 | `@eiol/ui/form-dialog`   | dialog with a form; asks before discarding unsaved changes                                                                                     |
-| `@eiol/ui/data-table`    | virtual rows, sorting, selection + bulk bar, resize, column picker, keyboard, pinned columns                                                   |
+| `@eiol/ui/data-table`    | virtual rows, sorting, selection + bulk bar, resize, column picker, keyboard, pinned columns, groups, tree rows                                |
 | `@eiol/ui/text`          | `setUiText()`                                                                                                                                  |
 | `@eiol/ui/theme`         | `ModeWatcher` (dark mode)                                                                                                                      |
 | `@eiol/ui/cn`            | class-name merge helper                                                                                                                        |
+
+## DataTable: groups and tree rows
+
+Both are optional and work together: a group holds top-level rows, each with its subtree.
+
+```svelte
+<DataTable
+	rows={items}
+	{columns}
+	getRowId={(row) => row.id}
+	label="Tasks"
+	groupBy="status"
+	groupOrder={['todo', 'doing', 'done']}
+	groupTotals={{ done: 120 }}
+	bind:collapsedGroupKeys
+	getChildren={(row) => childrenById[row.id]}
+	hasChildren={(row) => row.childCount > 0}
+	loadChildren={(row) => fetchChildren(row.id)}
+	bind:expandedIds
+/>
+```
+
+- **Groups**: `groupBy` is a column id (its value is key and label) or `row => { key, label }`.
+  Each group has a header row (chevron, label, count, `count/total` when `groupTotals` says more
+  exist) and its own "select all in group" checkbox. Sorting applies inside each group.
+- **Tree**: `getChildren(row)` returns the loaded children, or `undefined` when not loaded. Opening
+  such a row calls `loadChildren(row)` once and shows a loading row; when it rejects, the row closes
+  again and opening it again retries. Children sort among their siblings and stay under their parent.
+  Selecting a parent does not select its children.
+- **State**: `expandedIds` and `collapsedGroupKeys` are bindable; rows start closed, groups open.
+- **Keyboard** (WAI-ARIA treegrid): ArrowRight opens a row or steps to its first child; ArrowLeft
+  closes it or steps to its parent / group header. Enter or Space toggles a group header.
 
 ## Adding a shadcn-svelte part
 

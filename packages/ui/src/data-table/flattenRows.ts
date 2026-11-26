@@ -1,0 +1,161 @@
+// Turns sorted rows plus group and tree state into the one flat list the virtualizer draws:
+// group header | data row | loading placeholder. Pure, so every rule is unit-tested.
+//
+// Why not TanStack's getSubRows/grouping: its core row model is memoised on `data`, so children
+// that arrive later through the caller's own state would not re-run it. Instead DataTable hands
+// TanStack every known row as one flat list (it sorts them all), and this module puts each row
+// back under its parent, keeping the sorted order among siblings.
+
+export interface RowGroup {
+	key: string;
+	label: string;
+}
+
+export interface TreeIndex<TRow> {
+	/** Every known row: the top-level ones and every loaded descendant, depth first. */
+	all: TRow[];
+	/** Parent id of each child row; top-level rows are absent. */
+	parentOf: Map<string, string>;
+}
+
+export type FlatItem<TRow> =
+	| {
+			kind: 'group';
+			id: string;
+			key: string;
+			label: string;
+			/** Top-level rows of the group that are loaded. */
+			count: number;
+			/** The caller's count, e.g. the server's total, when it knows more than is loaded. */
+			total: number | undefined;
+			collapsed: boolean;
+			/** Every loaded row in the group, descendants included: what its checkbox selects. */
+			rowIds: string[];
+	  }
+	| {
+			kind: 'row';
+			id: string;
+			row: TRow;
+			depth: number;
+			parentId: string | undefined;
+			expandable: boolean;
+			expanded: boolean;
+			/** Position among its siblings, 1-based, for aria-posinset / aria-setsize. */
+			position: number;
+			siblingCount: number;
+	  }
+	| { kind: 'loading'; id: string; parentId: string; depth: number };
+
+export interface FlattenInput<TRow> {
+	/** Every known row in display order (TanStack's sorted output). */
+	sorted: TRow[];
+	getRowId: (row: TRow) => string;
+	parentOf: Map<string, string>;
+	hasChildren: (row: TRow) => boolean;
+	expandedIds: ReadonlySet<string>;
+	loadingIds: ReadonlySet<string>;
+	groupBy?: (row: TRow) => RowGroup;
+	/** Group keys in the order to show; groups not listed follow in order of first appearance. */
+	groupOrder?: string[];
+	groupTotals?: Record<string, number>;
+	collapsedGroupKeys: ReadonlySet<string>;
+}
+
+/** Walks the caller's tree: `getChildren` returning undefined means "not loaded yet". */
+export function collectTree<TRow>(
+	rows: TRow[],
+	getRowId: (row: TRow) => string,
+	getChildren: ((row: TRow) => TRow[] | undefined) | undefined
+): TreeIndex<TRow> {
+	const all: TRow[] = [];
+	const parentOf = new Map<string, string>();
+	const visit = (row: TRow, parentId: string | undefined) => {
+		const id = getRowId(row);
+		all.push(row);
+		if (parentId !== undefined) parentOf.set(id, parentId);
+		for (const child of getChildren?.(row) ?? []) visit(child, id);
+	};
+	for (const row of rows) visit(row, undefined);
+	return { all, parentOf };
+}
+
+export const groupItemId = (key: string) => `group:${key}`;
+export const loadingItemId = (parentId: string) => `loading:${parentId}`;
+
+function orderGroups(firstSeen: string[], groupOrder: string[] | undefined): string[] {
+	if (!groupOrder) return firstSeen;
+	const present = new Set(firstSeen);
+	const listed = groupOrder.filter((key) => present.has(key));
+	const listedSet = new Set(listed);
+	return [...listed, ...firstSeen.filter((key) => !listedSet.has(key))];
+}
+
+export function flattenRows<TRow>(input: FlattenInput<TRow>): FlatItem<TRow>[] {
+	const { getRowId, parentOf } = input;
+	const childrenOf = new Map<string, TRow[]>();
+	const roots: TRow[] = [];
+	for (const row of input.sorted) {
+		const parentId = parentOf.get(getRowId(row));
+		if (parentId === undefined) roots.push(row);
+		else childrenOf.set(parentId, [...(childrenOf.get(parentId) ?? []), row]);
+	}
+
+	const emitSubtree = (siblings: TRow[], depth: number, parentId: string | undefined) => {
+		const out: FlatItem<TRow>[] = [];
+		siblings.forEach((row, index) => {
+			const id = getRowId(row);
+			const expandable = input.hasChildren(row);
+			const expanded = expandable && input.expandedIds.has(id);
+			out.push({
+				kind: 'row',
+				id,
+				row,
+				depth,
+				parentId,
+				expandable,
+				expanded,
+				position: index + 1,
+				siblingCount: siblings.length
+			});
+			if (!expanded) return;
+			if (input.loadingIds.has(id))
+				out.push({ kind: 'loading', id: loadingItemId(id), parentId: id, depth: depth + 1 });
+			else out.push(...emitSubtree(childrenOf.get(id) ?? [], depth + 1, id));
+		});
+		return out;
+	};
+
+	const groupBy = input.groupBy;
+	if (!groupBy) return emitSubtree(roots, 0, undefined);
+
+	const byKey = new Map<string, { group: RowGroup; rows: TRow[] }>();
+	for (const row of roots) {
+		const group = groupBy(row);
+		const bucket = byKey.get(group.key) ?? { group, rows: [] };
+		bucket.rows.push(row);
+		byKey.set(group.key, bucket);
+	}
+
+	const descendantIds = (row: TRow): string[] => {
+		const id = getRowId(row);
+		return [id, ...(childrenOf.get(id) ?? []).flatMap(descendantIds)];
+	};
+
+	return orderGroups([...byKey.keys()], input.groupOrder).flatMap((key) => {
+		const bucket = byKey.get(key);
+		if (!bucket) return [];
+		const { group, rows } = bucket;
+		const collapsed = input.collapsedGroupKeys.has(key);
+		const header: FlatItem<TRow> = {
+			kind: 'group',
+			id: groupItemId(key),
+			key,
+			label: group.label,
+			count: rows.length,
+			total: input.groupTotals?.[key],
+			collapsed,
+			rowIds: rows.flatMap(descendantIds)
+		};
+		return collapsed ? [header] : [header, ...emitSubtree(rows, 0, undefined)];
+	});
+}
