@@ -7,15 +7,12 @@
 	import BulkBar from './BulkBar.svelte';
 	import { createDataTable } from './createDataTable.svelte.ts';
 	import type { BulkAction, DataColumn, RowAction, SortRule } from './dataTable.types.ts';
-	import DataTableGroupRow from './DataTableGroupRow.svelte';
+	import DataTableBody from './DataTableBody.svelte';
 	import DataTableHeader from './DataTableHeader.svelte';
-	import DataTableLoadingRow from './DataTableLoadingRow.svelte';
-	import DataTableRow from './DataTableRow.svelte';
 	import { collectTree, flattenRows, type FlatItem, type RowGroup } from './flattenRows.ts';
 	import { GridFocus } from './gridFocus.svelte.ts';
-	import { mapTableKey } from './keyboard.ts';
+	import { dispatchGridKey, selectGroup, type GridKeyContext } from './gridKeyDispatch.ts';
 	import { RowExpansion } from './rowExpansion.svelte.ts';
-	import { resolveTreeKey } from './treeKeys.ts';
 	import {
 		buildGridTemplate,
 		ROW_HEIGHT_PX,
@@ -204,81 +201,45 @@
 		get(virtualizer).scrollToIndex(index, { align: 'auto' });
 	}
 
-	function selectRange(from: number, to: number): void {
-		const [low, high] = from < to ? [from, to] : [to, from];
-		const ids = items
-			.slice(low, high + 1)
-			.flatMap((item) => (item.kind === 'row' ? [item.id] : []));
-		selectedIds = [...new Set([...selectedIds, ...ids])];
-	}
+	const keyContext: GridKeyContext<TRow> = {
+		get items() {
+			return items;
+		},
+		get activeIndex() {
+			return activeIndex;
+		},
+		get anchorIndex() {
+			return focus.anchorIndex;
+		},
+		get treeMode() {
+			return treeMode;
+		},
+		get grouped() {
+			return grouped;
+		},
+		get selectable() {
+			return selectable;
+		},
+		get selectedIds() {
+			return selectedIds;
+		},
+		get visibleRowIds() {
+			return visibleRowIds;
+		},
+		setSelectedIds: (ids) => (selectedIds = ids),
+		moveTo,
+		toggleRowSelected: (id) => modelRowsById.get(id)?.toggleSelected(),
+		openRow: (id) => {
+			const row = modelRowsById.get(id);
+			if (row) onopen?.(row.original);
+		},
+		expandRow: (row) => expansion.expand(row),
+		collapseRow: (id) => expansion.collapse(id),
+		toggleGroup: (key) => expansion.toggleGroup(key)
+	};
 
-	function handleKeydown(event: KeyboardEvent): void {
-		const action = mapTableKey(event, activeIndex, items.length);
-		if (action.kind === 'none') return;
-		const item = items[activeIndex];
-		if (action.kind === 'expand' || action.kind === 'collapse') {
-			if (!treeMode && !grouped) return;
-			event.preventDefault();
-			applyTreeKey(action.kind);
-			return;
-		}
-		event.preventDefault();
-		if (item?.kind === 'group' && (action.kind === 'toggle' || action.kind === 'open')) {
-			// Space selects (grid convention) when rows are selectable; Enter and arrows fold.
-			if (action.kind === 'toggle' && selectable) {
-				const selected = item.rowIds.filter((id) => selectedSet.has(id)).length;
-				selectGroup(item.rowIds, selected < item.rowIds.length);
-			} else expansion.toggleGroup(item.key);
-			return;
-		}
-		const active = item?.kind === 'row' ? modelRowsById.get(item.id) : undefined;
-		switch (action.kind) {
-			case 'move':
-				moveTo(action.to, true);
-				break;
-			case 'extend':
-				if (selectable) selectRange(focus.anchorIndex, action.to);
-				moveTo(action.to, false);
-				break;
-			case 'toggle':
-				if (selectable && active) active.toggleSelected();
-				break;
-			case 'open':
-				if (active) onopen?.(active.original);
-				break;
-			case 'selectAll':
-				if (selectable) selectGroup(visibleRowIds, true);
-				break;
-			case 'clearSelection':
-				selectedIds = [];
-				break;
-		}
-	}
-
-	function applyTreeKey(direction: 'expand' | 'collapse'): void {
-		const effect = resolveTreeKey(items, activeIndex, direction);
-		const item = items[activeIndex];
-		switch (effect.kind) {
-			case 'expandRow':
-				if (item?.kind === 'row') expansion.expand(item.row);
-				break;
-			case 'collapseRow':
-				expansion.collapse(effect.id);
-				break;
-			case 'toggleGroup':
-				expansion.toggleGroup(effect.key);
-				break;
-			case 'move':
-				moveTo(effect.to, true);
-				break;
-		}
-	}
-
-	function selectGroup(rowIds: string[], selected: boolean): void {
-		const ids = new Set(rowIds);
-		const rest = selectedIds.filter((id) => !ids.has(id));
-		selectedIds = selected ? [...rest, ...rowIds] : rest;
-	}
+	const selectRows = (rowIds: string[], selected: boolean) =>
+		selectGroup(keyContext, rowIds, selected);
 </script>
 
 <div
@@ -297,7 +258,7 @@
 		aria-activedescendant={rowDomId(activeIndex)}
 		tabindex="0"
 		class="relative min-h-0 flex-1 overflow-auto rounded-lg border border-border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-		onkeydown={handleKeydown}
+		onkeydown={(event) => dispatchGridKey(event, keyContext)}
 	>
 		<DataTableHeader
 			{table}
@@ -305,7 +266,7 @@
 			{withActions}
 			selectedCount={visibleSelected}
 			rowCount={visibleRowIds.length}
-			onselectall={(selected) => selectGroup(visibleRowIds, selected)}
+			onselectall={(selected) => selectRows(visibleRowIds, selected)}
 		/>
 
 		{#if items.length === 0}
@@ -313,72 +274,26 @@
 				{#if empty}{@render empty()}{:else}{uiText.current.noRows}{/if}
 			</div>
 		{:else}
-			<div role="rowgroup" class="relative" style:height="{$virtualizer.getTotalSize()}px">
-				{#each $virtualizer.getVirtualItems() as virtualItem (virtualItem.key)}
-					{@const item = items[virtualItem.index]}
-					{@const domId = `${domPrefix}-${item?.id}`}
-					{@const active = virtualItem.index === activeIndex}
-					{@const rowIndex = virtualItem.index + 2}
-					{#if item?.kind === 'group'}
-						<DataTableGroupRow
-							{domId}
-							label={item.label}
-							count={item.count}
-							total={item.total}
-							collapsed={item.collapsed}
-							position={item.position}
-							groupCount={item.siblingCount}
-							{rowIndex}
-							{selectable}
-							selectedCount={item.rowIds.filter((id) => selectedSet.has(id)).length}
-							rowCount={item.rowIds.length}
-							{active}
-							top={virtualItem.start}
-							onactivate={() => focus.set(virtualItem.index, true)}
-							ontoggle={() => expansion.toggleGroup(item.key)}
-							onselect={(selected) => selectGroup(item.rowIds, selected)}
-						/>
-					{:else if item?.kind === 'loading'}
-						<DataTableLoadingRow
-							{domId}
-							level={item.depth + (grouped ? 2 : 1)}
-							{rowIndex}
-							depth={item.depth}
-							{selectable}
-							top={virtualItem.start}
-						/>
-					{:else if item}
-						{@const row = modelRowsById.get(item.id)}
-						{#if row}
-							<DataTableRow
-								{row}
-								{columnsById}
-								{domId}
-								{selectable}
-								actions={rowActions}
-								{active}
-								{rowIndex}
-								top={virtualItem.start}
-								tree={treeMode || grouped
-									? {
-											level: item.depth + (grouped ? 2 : 1),
-											indent: treeMode,
-											depth: item.depth,
-											expandable: item.expandable,
-											expanded: item.expanded,
-											failed: failedSet.has(item.id),
-											position: item.position,
-											siblingCount: item.siblingCount
-										}
-									: undefined}
-								ontoggle={() => expansion.toggle(item.row)}
-								onactivate={() => focus.set(virtualItem.index, true)}
-								onopen={() => onopen?.(row.original)}
-							/>
-						{/if}
-					{/if}
-				{/each}
-			</div>
+			<DataTableBody
+				{items}
+				virtualItems={$virtualizer.getVirtualItems()}
+				totalSize={$virtualizer.getTotalSize()}
+				{domPrefix}
+				{activeIndex}
+				{modelRowsById}
+				{columnsById}
+				{selectable}
+				{rowActions}
+				{treeMode}
+				{grouped}
+				{selectedSet}
+				{failedSet}
+				onactivate={(index) => focus.set(index, true)}
+				onopen={(row) => onopen?.(row)}
+				ontogglerow={(row) => expansion.toggle(row)}
+				ontogglegroup={(key) => expansion.toggleGroup(key)}
+				onselectgroup={selectRows}
+			/>
 		{/if}
 	</div>
 
