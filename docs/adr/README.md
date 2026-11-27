@@ -24,6 +24,7 @@ supersedes the old one (the old one's Status becomes `Superseded by NNNN`), not 
 | [0017](0017-eiol-url-scheme.md) | EIOL designs its own URL scheme | Accepted (scheme details Proposed) | 2026-11-27 |
 | [0018](0018-old-app-is-inventory.md) | The old app is a feature inventory, not a specification | Accepted | 2026-11-27 |
 | [0019](0019-workspace-scope-in-api-path.md) | Workspace scope comes from the API path; the token carries identity only | Accepted | 2026-11-27 |
+| [0020](0020-user-preferences-on-server.md) | Per-user UI preferences are stored on the server | Accepted | 2026-11-27 |
 
 ## Template
 
