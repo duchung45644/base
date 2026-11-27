@@ -1,5 +1,5 @@
 import { formatErrorMessage } from '../../../core/errors/errorMessage.ts';
-import { formatTime } from '../../../shared/formatTime.ts';
+import { formatTime } from '#lib/core/i18n/locale.ts';
 import { createCalendarEventsQuery } from '../api/queries.ts';
 
 /** The agenda screen's data. Construct during component initialisation. */

@@ -1,0 +1,47 @@
+// Dates, times and numbers in the user's language. The one place Intl is used (lint-enforced):
+// each call reads the active locale, so a formatted value in a template follows a language
+// change like a message does, and a formatter is never built once and left in the old language.
+import { getLocale } from './paraglide/runtime.js';
+
+const cache = new Map<string, Intl.DateTimeFormat | Intl.NumberFormat>();
+
+function cached<T extends Intl.DateTimeFormat | Intl.NumberFormat>(
+	kind: 'date' | 'number',
+	options: object,
+	build: (locale: string) => T
+): T {
+	const locale = getLocale();
+	const key = `${kind}|${locale}|${JSON.stringify(options)}`;
+	let formatter = cache.get(key) as T | undefined;
+	if (!formatter) cache.set(key, (formatter = build(locale)));
+	return formatter;
+}
+
+const DATE: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' };
+const TIME: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
+
+function formatWith(value: Date | number, options: Intl.DateTimeFormatOptions): string {
+	return cached('date', options, (locale) => new Intl.DateTimeFormat(locale, options)).format(
+		value
+	);
+}
+
+/** 27/11/2026 in Vietnamese, 11/27/2026 in English. */
+export function formatDate(value: Date | number, options: Intl.DateTimeFormatOptions = DATE) {
+	return formatWith(value, options);
+}
+
+/** Wall-clock time, 14:05. Empty for 0 (never). */
+export function formatTime(value: Date | number): string {
+	return value ? formatWith(value, TIME) : '';
+}
+
+export function formatDateTime(value: Date | number): string {
+	return formatWith(value, { ...DATE, ...TIME });
+}
+
+export function formatNumber(value: number, options: Intl.NumberFormatOptions = {}): string {
+	return cached('number', options, (locale) => new Intl.NumberFormat(locale, options)).format(
+		value
+	);
+}
