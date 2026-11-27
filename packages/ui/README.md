@@ -28,15 +28,15 @@ import { toast } from '@eiol/ui/sonner';
 
 ## Parts
 
-| Import                   | What                                                                                                                                                    |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@eiol/ui/<shadcn part>` | button, input, label, checkbox, switch, select, dialog, alert-dialog, dropdown-menu, popover, tooltip, badge, card, separator, skeleton, avatar, sonner |
-| `@eiol/ui/confirm`       | `await confirm({ title, description, tone: 'danger' })` → boolean; mount `<ConfirmHost />` once                                                         |
-| `@eiol/ui/form-dialog`   | dialog with a form; asks before discarding unsaved changes                                                                                              |
-| `@eiol/ui/data-table`    | virtual rows, sorting, selection + bulk bar, resize, column menu/order, filters, cell editing, keyboard, pinned columns, groups, tree rows, drag, add   |
-| `@eiol/ui/text`          | `setUiText()`                                                                                                                                           |
-| `@eiol/ui/theme`         | `ModeWatcher` (dark mode)                                                                                                                               |
-| `@eiol/ui/cn`            | class-name merge helper                                                                                                                                 |
+| Import                   | What                                                                                                                                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@eiol/ui/<shadcn part>` | button, input, label, checkbox, switch, select, dialog, alert-dialog, dropdown-menu, popover, tooltip, badge, card, separator, skeleton, avatar, sonner                                     |
+| `@eiol/ui/confirm`       | `await confirm({ title, description, tone: 'danger' })` → boolean; mount `<ConfirmHost />` once                                                                                             |
+| `@eiol/ui/form-dialog`   | dialog with a form; asks before discarding unsaved changes                                                                                                                                  |
+| `@eiol/ui/data-table`    | virtual rows, sorting, selection + bulk bar, resize, column menu/order, filters, cell editing, keyboard, pinned columns, groups, tree rows, drag, add, pages, saved layout, motion, marquee |
+| `@eiol/ui/text`          | `setUiText()`                                                                                                                                                                               |
+| `@eiol/ui/theme`         | `ModeWatcher` (dark mode)                                                                                                                                                                   |
+| `@eiol/ui/cn`            | class-name merge helper                                                                                                                                                                     |
 
 ## DataTable: groups and tree rows
 
@@ -193,6 +193,88 @@ go, and you update your rows at once (optimistic), then save.
   value dimmed (`aria-busy`); resolve after your rows hold it. Reject and the cell shows the old
   value again, marked invalid with the message as its title, and a toast says "Could not save the
   change" with the error's message. No failure is silent.
+
+## DataTable: pages and server mode
+
+```svelte
+<DataTable
+	rows={page?.rows ?? []}
+	{columns}
+	manualSorting
+	manualFiltering
+	manualPagination
+	rowCount={page?.total ?? 0}
+	facets={page?.facets}
+	loading={query.isFetching}
+	bind:sorting
+	bind:columnFilters
+	bind:pagination
+/>
+```
+
+- **Off by default**: without `pagination` every row is on one virtual-scrolled page. Pass
+  `pagination` (`{ pageIndex, pageSize }`, bindable) to get the footer: "Showing a–b of n", a page
+  size select (`pageSizes`, default 25 / 50 / 100), first / previous / numbered pages (at most 7,
+  with … gaps) / next / last, in a `nav` labelled "Pagination".
+- **Client mode** pages the sorted, filtered top-level rows; children stay with their parent.
+- **Server mode** (`manualPagination`, with `manualSorting` / `manualFiltering` as needed): the
+  table stays data-agnostic. It shows `rows` as the current page, `rowCount` as the total, and
+  only reports `sorting`, `columnFilters` and `pagination` changes — fetch in your feature's API
+  layer (`createQuery` keyed on all three).
+- **Reset**: a sort, filter or page-size change sets `pageIndex` to 0 in the same update, so no
+  request ever goes out for the stale page.
+- **`loading`**: with no rows the table shows placeholder rows; with rows it keeps them on screen,
+  dimmed and `aria-busy`, until the new ones arrive. Keep the previous page's rows meanwhile
+  (TanStack Query: `placeholderData: keepPreviousData`) — no blank flash.
+
+## DataTable: saved column layout
+
+```ts
+const layout = new PersistedLayout({
+	store: createUserPreference(`table-layout:${tableId}`),
+	columns: () => columns
+});
+```
+
+```svelte
+{#if layout.loaded}
+	<DataTable
+		bind:columnOrder={layout.current.columnOrder}
+		bind:columnSizes={layout.current.columnSizes}
+		bind:hiddenColumnIds={layout.current.hiddenColumnIds}
+		bind:pinnedColumnIds={layout.current.pinnedColumnIds}
+		...
+	/>
+{/if}
+```
+
+- **`TableLayout`**: `{ version, columnIds, columnOrder, columnSizes, hiddenColumnIds,
+pinnedColumnIds, sorting? }` — plain JSON. `columnIds` records the columns it was saved with, so
+  a new column can be told from one the user chose to show.
+- **`mergeLayout(saved, columns)`** fits a saved layout to today's columns: unknown ids are
+  dropped, widths clamped to min/max, sorting kept only for sortable columns, a new column goes
+  right after the column it follows in the definitions and starts hidden / pinned when declared
+  `defaultHidden` / `defaultPinned`. Junk or another `version` gives `buildDefaultLayout(columns)`.
+- **Persistence is the caller's**: `PersistedLayout` takes a `LayoutStore` (`load`, `save`),
+  loads once, saves 400 ms after the last change and writes a pending save when the component is
+  destroyed. The library stores nothing. In the app, `#lib/core/preferences` gives
+  `createUserPreference(name)`, scoped to user + workspace (in memory for now; a server-side
+  user-preferences endpoint is the durable store to add).
+- **Reset layout** in the column picker puts back the declared order, widths, hidden and pinned
+  columns. Sorting and filters are not layout and stay.
+
+## DataTable: motion, open button, marquee
+
+- **Motion**: rows glide to their new place when the order changes (sort, drop, filter) and
+  columns when their order changes (menu move, header drag) — FLIP with the Web Animations API
+  on drawn rows only. The inline style keeps the final place, so virtual positions and pointer
+  maths are untouched. Nothing moves on scroll, on first render, on resize, or under
+  `prefers-reduced-motion`.
+- **Open button**: with `onopen`, the first cell shows an "Open" (↗) button on hover and on the
+  active row. Enter opens from the keyboard.
+- **Marquee**: in a selectable table, press on a row (not on a control, editor or drag handle)
+  and drag: the rows the box crosses are selected. Shift / Ctrl / Cmd adds to the selection, the
+  table scrolls at its edges, Esc restores the selection, and the release is not a row click.
 
 ## DataTable: key map
 
