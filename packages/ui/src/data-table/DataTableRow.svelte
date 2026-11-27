@@ -1,5 +1,6 @@
 <script lang="ts" generics="TRow extends RowData">
 	import type { Row, RowData } from '@tanstack/svelte-table';
+	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import GripVertical from '@lucide/svelte/icons/grip-vertical';
@@ -27,6 +28,8 @@
 		/** A press on the row; `columnId` when it was on a cell that can be edited. */
 		onactivate: (columnId: string | undefined) => void;
 		onopen: () => void;
+		/** Shows the "open" (↗) button on hover and on the active row. */
+		openable?: boolean;
 		editing: CellEditing<TRow>;
 		/** The focused cell's column when this row is active; undefined = the whole row. */
 		activeColumnId?: string;
@@ -57,6 +60,7 @@
 		top,
 		onactivate,
 		onopen,
+		openable = false,
 		tree,
 		ontoggle,
 		ondragstart,
@@ -215,6 +219,25 @@
 				{@render column.cell(row.original)}
 			{:else}
 				<span class="truncate">{column?.value?.(row.original) ?? ''}</span>
+			{/if}
+			{#if cellIndex === 0 && openable}
+				<!-- Keys reach the grid, where Enter opens; the button serves the pointer. -->
+				<button
+					type="button"
+					tabindex={-1}
+					aria-label={uiText.current.open}
+					data-open-row="true"
+					class="{buttonVariants({
+						variant: 'outline',
+						size: 'icon-xs'
+					})} absolute top-1/2 right-1 -translate-y-1/2 opacity-0 group-hover:opacity-100 group-data-[active=true]:opacity-100"
+					onclick={(event: MouseEvent) => {
+						event.stopPropagation();
+						onopen();
+					}}
+				>
+					<ArrowUpRight />
+				</button>
 			{/if}
 		</div>
 	{/each}

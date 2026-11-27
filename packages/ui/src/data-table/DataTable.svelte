@@ -363,6 +363,8 @@
 				drag={draggable ? drag : undefined}
 				create={oncreate ? create : undefined}
 				onaddgap={(gap) => create.openAtGap(items, gap)}
+				openable={onopen !== undefined}
+				onselectrows={selectable ? (ids) => (selectedIds = ids) : undefined}
 				onadd={openInGroup}
 				oncloseinput={inlineAdd.closeInput}
 			/>

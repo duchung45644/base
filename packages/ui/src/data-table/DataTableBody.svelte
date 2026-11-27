@@ -17,6 +17,7 @@
 	import RowGapAdd from './RowGapAdd.svelte';
 	import { untrack } from 'svelte';
 	import { glideRows, prefersReducedMotion } from './motion.ts';
+	import { MarqueeSelect } from './marquee.svelte.ts';
 
 	/** How close to a border the pointer must be for the "+" to show there. */
 	const GAP_REACH_PX = 6;
@@ -63,6 +64,10 @@
 		/** Set when rows can be added inline. */
 		create?: InlineCreate;
 		onaddgap: (gap: number) => void;
+		/** Rows show an "open" (↗) button. */
+		openable?: boolean;
+		/** Set when rows can be selected: a rubber-band drag selects the rows it crosses. */
+		onselectrows?: (ids: string[]) => void;
 		onadd: (groupKey: string | undefined) => void;
 		oncloseinput: () => void;
 	}
@@ -97,6 +102,8 @@
 		drag,
 		create,
 		onaddgap,
+		openable = false,
+		onselectrows,
 		onadd,
 		oncloseinput
 	}: Props = $props();
@@ -106,6 +113,14 @@
 	const dragging = $derived((drag?.draggedIds.length ?? 0) > 0);
 	/** Border under the pointer that shows the "+"; undefined = none. */
 	let hoverGap = $state<number>();
+
+	const marquee = new MarqueeSelect<TRow>({
+		body: () => element,
+		items: () => items,
+		contextIds: () => contextIds,
+		selectedIds: () => [...selectedSet],
+		setSelectedIds: () => onselectrows
+	});
 
 	// Index of each item when the list last changed: a new order glides from there. Scrolling
 	// never changes `items`, so it never animates; the first render has nothing to glide from.
@@ -142,6 +157,7 @@
 	class="relative transition-opacity data-[busy=true]:opacity-50"
 	style:height="{totalSize}px"
 	onpointermove={trackGap}
+	onpointerdown={marquee.start}
 	onpointerleave={() => (hoverGap = undefined)}
 >
 	{#each virtualItems as virtualItem (virtualItem.key)}
@@ -207,6 +223,7 @@
 					{row}
 					{columnsById}
 					{domId}
+					{openable}
 					{selectable}
 					actions={rowActions}
 					{active}
@@ -249,6 +266,17 @@
 			style:top="{drop.lineIndex * ROW_HEIGHT_PX}px"
 			style:left="{left}px"
 			style:width="calc(var(--dt-width) - {left}px)"
+		></div>
+	{/if}
+	{#if marquee.box}
+		<div
+			aria-hidden="true"
+			data-marquee-box="true"
+			class="pointer-events-none absolute z-20 rounded-sm border border-primary bg-primary/10"
+			style:left="{marquee.box.left}px"
+			style:top="{marquee.box.top}px"
+			style:width="{marquee.box.width}px"
+			style:height="{marquee.box.height}px"
 		></div>
 	{/if}
 	{#if hoverGap !== undefined && !dragging}
