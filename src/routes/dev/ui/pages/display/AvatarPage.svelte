@@ -1,7 +1,7 @@
 <script lang="ts">
 	import favicon from '#lib/assets/favicon.svg';
 	import * as Avatar from '@eiol/ui/avatar';
-	import Example from '../catalog/Example.svelte';
+	import Example from '../../catalog/Example.svelte';
 
 	const SIZES = ['sm', 'default', 'lg'] as const;
 	const PEOPLE = ['AN', 'BT', 'CL', 'DM'];

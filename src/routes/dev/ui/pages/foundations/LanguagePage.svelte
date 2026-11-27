@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { getLocale, m } from '#lib/core/i18n/locale.ts';
-	import Example from '../catalog/Example.svelte';
-	import LanguageSwitch from '../catalog/LanguageSwitch.svelte';
+	import Example from '../../catalog/Example.svelte';
+	import LanguageSwitch from '../../catalog/LanguageSwitch.svelte';
 
 	// A few of the words the app gives the design system through setUiText().
 	const SAMPLES = $derived([

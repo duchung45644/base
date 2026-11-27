@@ -1,10 +1,10 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
 	import { Badge, badgeVariants, type BadgeVariant } from '@eiol/ui/badge';
-	import Controls from '../catalog/Controls.svelte';
-	import Example from '../catalog/Example.svelte';
-	import KnobSelect from '../catalog/KnobSelect.svelte';
-	import KnobText from '../catalog/KnobText.svelte';
+	import Controls from '../../catalog/Controls.svelte';
+	import Example from '../../catalog/Example.svelte';
+	import KnobSelect from '../../catalog/KnobSelect.svelte';
+	import KnobText from '../../catalog/KnobText.svelte';
 
 	const VARIANTS = Object.keys(badgeVariants.variants.variant) as NonNullable<BadgeVariant>[];
 	// Status tones: the tokens are text colours on a 15% tint of themselves (tokens.css).

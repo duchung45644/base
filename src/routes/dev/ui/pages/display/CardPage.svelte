@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button } from '@eiol/ui/button';
 	import * as Card from '@eiol/ui/card';
-	import Example from '../catalog/Example.svelte';
+	import Example from '../../catalog/Example.svelte';
 </script>
 
 <Example title="Full card">

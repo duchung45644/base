@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import TableSection from '../sections/TableSection.svelte';
+	import TableSection from '../../sections/TableSection.svelte';
 
 	// Unmounting, then mounting the table again stands in for a page reload: the layout must
 	// come back from the store. Two steps, as a reload: the old table is gone (and has written

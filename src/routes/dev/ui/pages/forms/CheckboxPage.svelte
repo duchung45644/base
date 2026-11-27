@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { Checkbox } from '@eiol/ui/checkbox';
 	import { Label } from '@eiol/ui/label';
-	import Controls from '../catalog/Controls.svelte';
-	import Example from '../catalog/Example.svelte';
-	import KnobSwitch from '../catalog/KnobSwitch.svelte';
+	import Controls from '../../catalog/Controls.svelte';
+	import Example from '../../catalog/Example.svelte';
+	import KnobSwitch from '../../catalog/KnobSwitch.svelte';
 
 	let checked = $state(false);
 	let indeterminate = $state(false);

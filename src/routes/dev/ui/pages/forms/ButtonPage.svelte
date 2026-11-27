@@ -2,11 +2,11 @@
 	import Loader from '@lucide/svelte/icons/loader-circle';
 	import Plus from '@lucide/svelte/icons/plus';
 	import { Button, buttonVariants, type ButtonSize, type ButtonVariant } from '@eiol/ui/button';
-	import Controls from '../catalog/Controls.svelte';
-	import Example from '../catalog/Example.svelte';
-	import KnobSelect from '../catalog/KnobSelect.svelte';
-	import KnobSwitch from '../catalog/KnobSwitch.svelte';
-	import KnobText from '../catalog/KnobText.svelte';
+	import Controls from '../../catalog/Controls.svelte';
+	import Example from '../../catalog/Example.svelte';
+	import KnobSelect from '../../catalog/KnobSelect.svelte';
+	import KnobSwitch from '../../catalog/KnobSwitch.svelte';
+	import KnobText from '../../catalog/KnobText.svelte';
 
 	const VARIANTS = Object.keys(buttonVariants.variants.variant) as NonNullable<ButtonVariant>[];
 	const SIZES = Object.keys(buttonVariants.variants.size) as NonNullable<ButtonSize>[];

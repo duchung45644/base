@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Button } from '@eiol/ui/button';
 	import { confirm } from '@eiol/ui/confirm';
-	import DialogsSection from '../sections/DialogsSection.svelte';
-	import Example from '../catalog/Example.svelte';
+	import DialogsSection from '../../sections/DialogsSection.svelte';
+	import Example from '../../catalog/Example.svelte';
 
 	let answer = $state('—');
 

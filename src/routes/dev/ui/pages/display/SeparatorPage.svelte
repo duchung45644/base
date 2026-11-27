@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Separator } from '@eiol/ui/separator';
-	import Example from '../catalog/Example.svelte';
+	import Example from '../../catalog/Example.svelte';
 </script>
 
 <Example title="Horizontal">

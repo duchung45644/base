@@ -3,7 +3,7 @@
 		formatContrastLevel,
 		getContrastRatio,
 		readTokenOverBackground
-	} from '../catalog/contrast.ts';
+	} from '../../catalog/contrast.ts';
 
 	// Every colour token of tokens.css. A new token is added here too, so its contrast is seen.
 	const TOKEN_GROUPS = [

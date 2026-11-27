@@ -18,7 +18,7 @@ describe('the @eiol/ui catalog', () => {
 	});
 
 	it.each(CATALOG.map((item) => [item.id, item]))('%s has its page file', (_, item) => {
-		expect(existsSync(new URL(buildPageFileName(item.id), PAGES))).toBe(true);
+		expect(existsSync(new URL(`${item.group}/${buildPageFileName(item.id)}`, PAGES))).toBe(true);
 		expect(CATALOG_GROUPS).toContain(item.group);
 	});
 

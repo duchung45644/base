@@ -2,7 +2,7 @@
 	import { Checkbox } from '@eiol/ui/checkbox';
 	import { Input } from '@eiol/ui/input';
 	import { Label } from '@eiol/ui/label';
-	import Example from '../catalog/Example.svelte';
+	import Example from '../../catalog/Example.svelte';
 </script>
 
 <Example title="With an input (click the label to focus)">

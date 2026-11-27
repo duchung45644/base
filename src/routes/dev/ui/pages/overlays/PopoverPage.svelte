@@ -3,7 +3,7 @@
 	import { Input } from '@eiol/ui/input';
 	import { Label } from '@eiol/ui/label';
 	import * as Popover from '@eiol/ui/popover';
-	import Example from '../catalog/Example.svelte';
+	import Example from '../../catalog/Example.svelte';
 
 	const SIDES = ['top', 'right', 'bottom', 'left'] as const;
 </script>

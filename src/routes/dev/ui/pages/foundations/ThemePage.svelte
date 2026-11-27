@@ -2,8 +2,8 @@
 	import { Badge } from '@eiol/ui/badge';
 	import { Button } from '@eiol/ui/button';
 	import { mode, userPrefersMode } from '@eiol/ui/theme';
-	import Example from '../catalog/Example.svelte';
-	import ThemeToggle from '../catalog/ThemeToggle.svelte';
+	import Example from '../../catalog/Example.svelte';
+	import ThemeToggle from '../../catalog/ThemeToggle.svelte';
 </script>
 
 <Example title="Choose">

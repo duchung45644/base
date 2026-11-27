@@ -1,5 +1,5 @@
 <script lang="ts">
-	import DialogsSection from '../sections/DialogsSection.svelte';
+	import DialogsSection from '../../sections/DialogsSection.svelte';
 </script>
 
 <p class="text-sm text-muted-foreground">

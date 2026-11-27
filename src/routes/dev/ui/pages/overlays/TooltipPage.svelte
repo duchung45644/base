@@ -2,7 +2,7 @@
 	import Bold from '@lucide/svelte/icons/bold';
 	import { buttonVariants } from '@eiol/ui/button';
 	import * as Tooltip from '@eiol/ui/tooltip';
-	import Example from '../catalog/Example.svelte';
+	import Example from '../../catalog/Example.svelte';
 
 	const SIDES = ['top', 'right', 'bottom', 'left'] as const;
 </script>

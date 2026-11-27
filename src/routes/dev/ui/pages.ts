@@ -3,7 +3,7 @@
 import type { Component } from 'svelte';
 import { buildPageFileName, findCatalogEntry, type CatalogEntry } from './catalog.ts';
 
-const PAGE_MODULES = import.meta.glob<{ default: Component }>('./pages/*.svelte');
+const PAGE_MODULES = import.meta.glob<{ default: Component }>('./pages/*/*.svelte');
 
 export interface LoadedCatalogPage {
 	entry: CatalogEntry;
@@ -15,7 +15,7 @@ export async function findCatalogPage(
 	id: string
 ): Promise<LoadedCatalogPage | null> {
 	const entry = findCatalogEntry(group, id);
-	const load = entry && PAGE_MODULES[`./pages/${buildPageFileName(entry.id)}`];
+	const load = entry && PAGE_MODULES[`./pages/${entry.group}/${buildPageFileName(entry.id)}`];
 	if (!entry || !load) return null;
 	return { entry, Examples: (await load()).default };
 }

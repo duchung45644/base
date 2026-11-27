@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { Label } from '@eiol/ui/label';
 	import { Switch } from '@eiol/ui/switch';
-	import Controls from '../catalog/Controls.svelte';
-	import Example from '../catalog/Example.svelte';
-	import KnobSelect from '../catalog/KnobSelect.svelte';
-	import KnobSwitch from '../catalog/KnobSwitch.svelte';
+	import Controls from '../../catalog/Controls.svelte';
+	import Example from '../../catalog/Example.svelte';
+	import KnobSelect from '../../catalog/KnobSelect.svelte';
+	import KnobSwitch from '../../catalog/KnobSwitch.svelte';
 
 	let checked = $state(true);
 	let disabled = $state(false);

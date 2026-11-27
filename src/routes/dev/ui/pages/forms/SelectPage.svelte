@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { Label } from '@eiol/ui/label';
 	import * as Select from '@eiol/ui/select';
-	import Controls from '../catalog/Controls.svelte';
-	import Example from '../catalog/Example.svelte';
-	import KnobSelect from '../catalog/KnobSelect.svelte';
-	import KnobSwitch from '../catalog/KnobSwitch.svelte';
+	import Controls from '../../catalog/Controls.svelte';
+	import Example from '../../catalog/Example.svelte';
+	import KnobSelect from '../../catalog/KnobSelect.svelte';
+	import KnobSwitch from '../../catalog/KnobSwitch.svelte';
 
 	const STATUSES = [
 		{ value: 'todo', label: 'To do' },

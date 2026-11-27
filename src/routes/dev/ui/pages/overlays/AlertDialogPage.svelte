@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { buttonVariants } from '@eiol/ui/button';
 	import * as AlertDialog from '@eiol/ui/alert-dialog';
-	import Example from '../catalog/Example.svelte';
+	import Example from '../../catalog/Example.svelte';
 
 	let answer = $state('—');
 </script>

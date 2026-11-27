@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Skeleton } from '@eiol/ui/skeleton';
-	import Example from '../catalog/Example.svelte';
+	import Example from '../../catalog/Example.svelte';
 </script>
 
 <Example title="A person row">

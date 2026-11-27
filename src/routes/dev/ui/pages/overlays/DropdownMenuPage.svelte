@@ -3,7 +3,7 @@
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { buttonVariants } from '@eiol/ui/button';
 	import * as DropdownMenu from '@eiol/ui/dropdown-menu';
-	import Example from '../catalog/Example.svelte';
+	import Example from '../../catalog/Example.svelte';
 
 	let showDone = $state(true);
 	let density = $state('comfortable');

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button } from '@eiol/ui/button';
 	import { toast } from '@eiol/ui/sonner';
-	import Example from '../catalog/Example.svelte';
+	import Example from '../../catalog/Example.svelte';
 
 	let undone = $state(0);
 
