@@ -25,6 +25,7 @@ supersedes the old one (the old one's Status becomes `Superseded by NNNN`), not 
 | [0018](0018-old-app-is-inventory.md) | The old app is a feature inventory, not a specification | Accepted | 2026-11-27 |
 | [0019](0019-workspace-scope-in-api-path.md) | Workspace scope comes from the API path; the token carries identity only | Accepted | 2026-11-27 |
 | [0020](0020-user-preferences-on-server.md) | Per-user UI preferences are stored on the server | Accepted | 2026-11-27 |
+| [0021](0021-public-site-sveltekit-prerender.md) | Public pages are built with SvelteKit prerendering, not a second framework | Accepted | 2026-11-27 |
 
 ## Template
 
