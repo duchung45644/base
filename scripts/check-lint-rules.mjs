@@ -117,6 +117,18 @@ const PROBES = [
 		code: "export const probe = () => localStorage.getItem('access_token');\n"
 	},
 	{
+		name: 'Intl formatter outside core/i18n',
+		rule: 'no-restricted-syntax',
+		file: 'src/lib/features/task/model/probe.ts',
+		code: "export const probe = new Intl.DateTimeFormat('vi');\n"
+	},
+	{
+		name: 'toLocaleDateString outside core/i18n',
+		rule: 'no-restricted-syntax',
+		file: 'src/lib/features/task/components/Probe.svelte',
+		code: '<script lang="ts">\n\tconst text = new Date().toLocaleDateString();\n</script>\n\n{text}\n'
+	},
+	{
 		name: 'any',
 		rule: '@typescript-eslint/no-explicit-any',
 		file: 'src/lib/features/task/model/probe.ts',

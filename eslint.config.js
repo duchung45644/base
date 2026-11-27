@@ -29,6 +29,19 @@ const TRANSPORT_ONLY_GLOBALS = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSo
 
 const CODE_FILES = ['**/*.ts', '**/*.svelte', '**/*.svelte.ts', '**/*.js'];
 
+/** Dates and numbers go through core/i18n/format.ts, which reads the active locale on every
+ *  call: a formatter built elsewhere stays in the language it was built in. */
+const LOCALE_FORMATTING = [
+	{
+		selector: "NewExpression[callee.object.name='Intl']",
+		message: 'Format dates and numbers with formatDate/formatNumber from #lib/core/i18n/locale.ts.'
+	},
+	{
+		selector: 'CallExpression[callee.property.name=/^toLocale(Date|Time)?String$/]',
+		message: 'Format dates and numbers with formatDate/formatNumber from #lib/core/i18n/locale.ts.'
+	}
+];
+
 export default ts.config(
 	{
 		ignores: [
@@ -130,7 +143,8 @@ export default ts.config(
 				{
 					selector: "MemberExpression[object.name='localStorage']",
 					message: 'Tokens never go to localStorage; per-viewer UI prefs go through core/.'
-				}
+				},
+				...LOCALE_FORMATTING
 			],
 			'max-lines': ['error', { max: MAX_LINES_MODULE, ...MAX_LINES }],
 			'max-lines-per-function': ['error', { max: MAX_LINES_FUNCTION, ...MAX_LINES }]
@@ -157,7 +171,8 @@ export default ts.config(
 				{
 					selector: "MemberExpression[object.name='localStorage']",
 					message: 'Tokens never go to localStorage; per-viewer UI prefs go through core/.'
-				}
+				},
+				...LOCALE_FORMATTING
 			]
 		}
 	},
@@ -221,6 +236,11 @@ export default ts.config(
 				}
 			]
 		}
+	},
+	{
+		// The one place Intl formatters are built (each call reads the active locale).
+		files: ['src/lib/core/i18n/format.ts'],
+		rules: { 'no-restricted-syntax': 'off' }
 	},
 	{
 		// DomainEvents starts empty and is filled by declaration merging in each feature.
