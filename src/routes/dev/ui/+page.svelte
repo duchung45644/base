@@ -1,5 +1,7 @@
 <script lang="ts">
+	import ClientPagedSection from './sections/ClientPagedSection.svelte';
 	import DialogsSection from './sections/DialogsSection.svelte';
+	import ServerTableSection from './sections/ServerTableSection.svelte';
 	import TableSection from './sections/TableSection.svelte';
 	import TreeTableSection from './sections/TreeTableSection.svelte';
 </script>
@@ -10,4 +12,6 @@
 	<DialogsSection />
 	<TableSection />
 	<TreeTableSection />
+	<ClientPagedSection />
+	<ServerTableSection />
 </main>

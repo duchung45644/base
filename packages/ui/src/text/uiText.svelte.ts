@@ -58,6 +58,18 @@ export interface UiText {
 	from: string;
 	to: string;
 	editFailed: string;
+	/** "Showing 26–50 of 300" — the rows on this page and the total. */
+	showingRange: (from: number, to: number, total: number) => string;
+	rowsPerPage: string;
+	firstPage: string;
+	previousPage: string;
+	nextPage: string;
+	lastPage: string;
+	page: (page: number) => string;
+	pagination: string;
+	resetLayout: string;
+	open: string;
+	loadingRows: string;
 }
 
 class UiTextStore {
@@ -112,7 +124,18 @@ class UiTextStore {
 		selectNone: 'Select none',
 		from: 'From',
 		to: 'To',
-		editFailed: 'Could not save the change'
+		editFailed: 'Could not save the change',
+		showingRange: (from, to, total) => `Showing ${from}–${to} of ${total}`,
+		rowsPerPage: 'Rows per page',
+		firstPage: 'First page',
+		previousPage: 'Previous page',
+		nextPage: 'Next page',
+		lastPage: 'Last page',
+		page: (page) => `Page ${page}`,
+		pagination: 'Pagination',
+		resetLayout: 'Reset layout',
+		open: 'Open',
+		loadingRows: 'Loading rows…'
 	});
 }
 

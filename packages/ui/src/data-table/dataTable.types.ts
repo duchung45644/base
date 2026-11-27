@@ -2,6 +2,7 @@
 // other business object; a feature maps its data onto these.
 import type { Component, Snippet } from 'svelte';
 import type { RowGroup } from './flattenRows.ts';
+import type { PaginationState } from './pagination.ts';
 
 export interface DataColumn<TRow> {
 	/** Stable id: the key of sorting, sizing and visibility state. */
@@ -185,4 +186,17 @@ export interface DataTableProps<TRow> {
 	onmove?: (move: RowMove) => void;
 	/** Turns on inline add rows. Resolve with the new row's id; reject to keep the text. */
 	oncreate?: (draft: RowDraft) => Promise<string>;
+	/** Turns on pages and the footer (range, page size, page buttons). Without it every row
+	 *  is on one virtual-scrolled page. Sorting, filtering or a new page size reset pageIndex. */
+	pagination?: PaginationState;
+	/** true: `rows` is the current page from a server; give `rowCount`. */
+	manualPagination?: boolean;
+	/** Rows matching across all pages (the server's total), with `manualPagination`. */
+	rowCount?: number;
+	/** Choices of the page size select; defaults to 25, 50, 100. */
+	pageSizes?: number[];
+	/** A request is in flight. Without rows the table shows placeholder rows; with rows it keeps
+	 *  them on screen, dimmed and aria-busy, until the new ones arrive (keep the previous page's
+	 *  rows meanwhile, as TanStack Query's placeholderData: keepPreviousData does). */
+	loading?: boolean;
 }

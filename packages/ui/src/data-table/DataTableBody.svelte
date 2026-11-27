@@ -22,6 +22,8 @@
 	// The virtualised rows of DataTable: one component per kind of flat item.
 	interface Props {
 		items: FlatItem<TRow>[];
+		/** New rows are loading: the current ones stay, dimmed. */
+		busy?: boolean;
 		virtualItems: VirtualItem[];
 		totalSize: number;
 		domPrefix: string;
@@ -65,6 +67,7 @@
 
 	let {
 		items,
+		busy = false,
 		virtualItems,
 		totalSize,
 		domPrefix,
@@ -118,7 +121,8 @@
 <div
 	bind:this={element}
 	role="rowgroup"
-	class="relative"
+	data-busy={busy}
+	class="relative transition-opacity data-[busy=true]:opacity-50"
 	style:height="{totalSize}px"
 	onpointermove={trackGap}
 	onpointerleave={() => (hoverGap = undefined)}

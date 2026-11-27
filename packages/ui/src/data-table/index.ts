@@ -16,3 +16,5 @@ export type {
 	SortRule
 } from './dataTable.types.ts';
 export type { GroupTone, RowGroup } from './flattenRows.ts';
+export type { PaginationState } from './pagination.ts';
+export { PAGE_SIZE_OPTIONS } from './pagination.ts';

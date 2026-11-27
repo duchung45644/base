@@ -62,7 +62,18 @@
 		selectNone: m.common_select_none(),
 		from: m.common_from(),
 		to: m.common_to(),
-		editFailed: m.common_edit_failed()
+		editFailed: m.common_edit_failed(),
+		showingRange: (from, to, total) => m.common_showing_range({ from, to, total }),
+		rowsPerPage: m.common_rows_per_page(),
+		firstPage: m.common_first_page(),
+		previousPage: m.common_previous_page(),
+		nextPage: m.common_next_page(),
+		lastPage: m.common_last_page(),
+		page: (page) => m.common_page({ page }),
+		pagination: m.common_pagination(),
+		resetLayout: m.common_reset_layout(),
+		open: m.common_open(),
+		loadingRows: m.common_loading_rows()
 	});
 </script>
 

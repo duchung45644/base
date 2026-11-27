@@ -63,5 +63,16 @@
 	"common_select_none": "Bỏ chọn hết",
 	"common_from": "Từ",
 	"common_to": "Đến",
-	"common_edit_failed": "Không lưu được thay đổi"
+	"common_edit_failed": "Không lưu được thay đổi",
+	"common_showing_range": "Hiển thị {from}–{to} / {total}",
+	"common_rows_per_page": "Số dòng mỗi trang",
+	"common_first_page": "Trang đầu",
+	"common_previous_page": "Trang trước",
+	"common_next_page": "Trang sau",
+	"common_last_page": "Trang cuối",
+	"common_page": "Trang {page}",
+	"common_pagination": "Phân trang",
+	"common_reset_layout": "Khôi phục cách bày cột",
+	"common_open": "Mở",
+	"common_loading_rows": "Đang tải dòng…"
 }

@@ -23,6 +23,9 @@
 	import { InlineAdd } from './inlineAdd.svelte.ts';
 	import { InlineCreate } from './inlineCreate.svelte.ts';
 	import { withCreateItems } from './inlineItems.ts';
+	import { PAGE_SIZE_OPTIONS, slicePage } from './pagination.ts';
+	import DataTablePagination from './DataTablePagination.svelte';
+	import DataTableSkeleton from './DataTableSkeleton.svelte';
 	import { RowDrag } from './rowDrag.svelte.ts';
 	import { RowExpansion } from './rowExpansion.svelte.ts';
 	import { buildGridTemplate, buildGridWidth, ROW_HEIGHT_PX } from './layout.ts';
@@ -62,7 +65,12 @@
 		loadChildren,
 		expandedIds = $bindable([]),
 		onmove,
-		oncreate
+		oncreate,
+		pagination = $bindable(),
+		manualPagination = false,
+		rowCount,
+		pageSizes = PAGE_SIZE_OPTIONS,
+		loading = false
 	}: Props = $props();
 
 	// TanStack sorts every known row as one flat list; flattenRows puts children back under
@@ -75,7 +83,7 @@
 		manualSorting: () => manualSorting,
 		pinnedColumnIds: () => pinnedColumnIds,
 		sorting: () => sorting,
-		setSorting: (next) => (sorting = next),
+		setSorting: (next) => ((sorting = next), resetPage()),
 		selectedIds: () => selectedIds,
 		setSelectedIds: (next) => (selectedIds = next),
 		columnSizes: () => columnSizes,
@@ -86,11 +94,15 @@
 		columnOrder: () => columnOrder,
 		setColumnOrder: (next) => (columnOrder = next),
 		columnFilters: () => columnFilters,
-		setColumnFilters: (next) => (columnFilters = next),
+		setColumnFilters: (next) => ((columnFilters = next), resetPage()),
 		manualFiltering: () => manualFiltering,
 		parentOf: () => tree.parentOf
 	};
 	const table = createDataTable<TRow>(tableState);
+	// In the same update as the sort or filter change: no request ever goes out for a stale page.
+	function resetPage(): void {
+		if (pagination && pagination.pageIndex !== 0) pagination = { ...pagination, pageIndex: 0 };
+	}
 	const controls = new ColumnControls<TRow>(table, tableState, () => facets);
 
 	const expansion = new RowExpansion<TRow>({
@@ -122,9 +134,17 @@
 		() => oncreate,
 		() => announcer.say(uiText.current.rowAdded)
 	);
+	const page = $derived(
+		slicePage(
+			sortedRows.map((row) => row.original),
+			getRowId,
+			tree.parentOf,
+			manualPagination ? undefined : pagination
+		)
+	);
 	const rowItems: FlatItem<TRow>[] = $derived(
 		flattenRows({
-			sorted: sortedRows.map((row) => row.original),
+			sorted: page.rows,
 			getRowId,
 			parentOf: tree.parentOf,
 			hasChildren: (row) =>
@@ -287,6 +307,7 @@
 		aria-rowcount={items.length + 1}
 		aria-multiselectable={selectable || undefined}
 		aria-activedescendant={rowDomId(activeIndex)}
+		aria-busy={loading || undefined}
 		tabindex="0"
 		class="relative min-h-0 flex-1 overflow-auto rounded-lg border border-border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
 		onkeydown={keys.handle}
@@ -303,7 +324,9 @@
 			{controls}
 		/>
 
-		{#if controls.filtersActive && matchIds.length === 0}
+		{#if loading && items.length === 0}
+			<DataTableSkeleton columnCount={sizes.length + Number(selectable) + Number(withActions)} />
+		{:else if controls.filtersActive && matchIds.length === 0}
 			<FilterBar noMatches onclear={() => controls.clearFilters()} />
 		{:else if items.length === 0}
 			<div class="flex min-h-32 items-center justify-center p-6 text-sm text-muted-foreground">
@@ -312,6 +335,7 @@
 		{:else}
 			<DataTableBody
 				{items}
+				busy={loading}
 				virtualItems={$virtualizer.getVirtualItems()}
 				totalSize={$virtualizer.getTotalSize()}
 				{domPrefix}
@@ -345,6 +369,17 @@
 		{/if}
 	</div>
 
+	{#if pagination}
+		<DataTablePagination
+			{pagination}
+			total={manualPagination ? (rowCount ?? rows.length) : page.total}
+			{pageSizes}
+			onchange={(next) => {
+				pagination = next;
+				scrollElement?.scrollTo({ top: 0 });
+			}}
+		/>
+	{/if}
 	{#if selectable && selectedIds.length > 0}
 		<BulkBar {selectedIds} actions={bulkActions} onclear={() => (selectedIds = [])} />
 	{/if}

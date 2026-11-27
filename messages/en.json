@@ -63,5 +63,16 @@
 	"common_select_none": "Select none",
 	"common_from": "From",
 	"common_to": "To",
-	"common_edit_failed": "Could not save the change"
+	"common_edit_failed": "Could not save the change",
+	"common_showing_range": "Showing {from}–{to} of {total}",
+	"common_rows_per_page": "Rows per page",
+	"common_first_page": "First page",
+	"common_previous_page": "Previous page",
+	"common_next_page": "Next page",
+	"common_last_page": "Last page",
+	"common_page": "Page {page}",
+	"common_pagination": "Pagination",
+	"common_reset_layout": "Reset layout",
+	"common_open": "Open",
+	"common_loading_rows": "Loading rows…"
 }
