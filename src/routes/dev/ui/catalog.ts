@@ -134,6 +134,13 @@ export const CATALOG: readonly CatalogEntry[] = [
 	),
 	entry(
 		'forms',
+		'radio-group',
+		'Radio group',
+		'Pick one of a few options, all visible. Arrow keys move the choice.',
+		"import * as RadioGroup from '@eiol/ui/radio-group';"
+	),
+	entry(
+		'forms',
 		'switch',
 		'Switch',
 		'On or off, taking effect at once.',
