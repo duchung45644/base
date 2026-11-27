@@ -63,6 +63,9 @@ test.describe('server pagination', () => {
 	});
 
 	test('keeps the previous rows on screen, dimmed, while the next page loads', async ({ page }) => {
+		// A slow endpoint, so the in-between state is long enough to look at.
+		await page.goto('/dev/ui?serverLatency=1500');
+		await expect(serverGrid(page).getByText('Work item 0001')).toBeVisible();
 		const nav = footer(page, 'Server items');
 		await expect(nav).toContainText('Showing 1–25 of 300');
 		await nav.getByRole('button', { name: 'Next page' }).click();
@@ -102,8 +105,9 @@ test.describe('server pagination', () => {
 });
 
 test('the first server load shows placeholder rows', async ({ page }) => {
-	await page.goto('/dev/ui');
-	await expect(page.getByTestId('dt-skeleton')).toBeVisible();
+	await page.goto('/dev/ui?serverLatency=1500');
+	await expect(serverGrid(page).getByTestId('dt-skeleton')).toBeVisible();
+	await expect(serverGrid(page)).toHaveAttribute('aria-busy', 'true');
 	await expect(serverGrid(page).getByText('Work item 0001')).toBeVisible();
-	await expect(page.getByTestId('dt-skeleton')).toHaveCount(0);
+	await expect(serverGrid(page).getByTestId('dt-skeleton')).toHaveCount(0);
 });

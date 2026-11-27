@@ -18,6 +18,8 @@
 	let loading = $state(true);
 	let requests = $state<string[]>([]);
 	let latest = 0;
+	// ?serverLatency=ms slows the fake endpoint, so a test can look at the loading states.
+	const latencyMs = Number(new URLSearchParams(location.search).get('serverLatency')) || undefined;
 
 	const describe = (query: DemoPageQuery) =>
 		`p${query.pageIndex}/${query.pageSize}` +
@@ -33,7 +35,7 @@
 		const ticket = ++latest;
 		loading = true;
 		untrack(() => (requests = [...requests, describe(query)]));
-		void fetchDemoPage(query).then((next) => {
+		void fetchDemoPage(query, latencyMs).then((next) => {
 			// Only the newest answer counts; the previous page stays on screen until it arrives.
 			if (ticket !== latest) return;
 			page = next;

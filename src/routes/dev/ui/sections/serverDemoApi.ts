@@ -47,8 +47,11 @@ function countStatuses(filters: ColumnFilterRule[]): Record<string, number> {
 	return counts;
 }
 
-export async function fetchDemoPage(query: DemoPageQuery): Promise<DemoPage> {
-	await new Promise((resolve) => setTimeout(resolve, SERVER_LATENCY_MS));
+export async function fetchDemoPage(
+	query: DemoPageQuery,
+	latencyMs = SERVER_LATENCY_MS
+): Promise<DemoPage> {
+	await new Promise((resolve) => setTimeout(resolve, latencyMs));
 	const kept = ALL.filter((item) => query.filters.every((rule) => matches(item, rule)));
 	const sorted = [...kept].sort((a, b) => {
 		for (const rule of query.sorting) {
