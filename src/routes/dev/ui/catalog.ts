@@ -106,6 +106,13 @@ export const CATALOG: readonly CatalogEntry[] = [
 	),
 	entry(
 		'forms',
+		'textarea',
+		'Textarea',
+		'Multi-line text. Fixed height that scrolls, or autoGrow with an optional maxRows.',
+		"import { Textarea } from '@eiol/ui/textarea';"
+	),
+	entry(
+		'forms',
 		'label',
 		'Label',
 		'Names a control; clicking it focuses the control.',
