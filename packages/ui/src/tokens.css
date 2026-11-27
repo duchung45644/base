@@ -12,6 +12,46 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The shadcn "vega" parts style states with short variants (data-open:, data-checked:,
+   data-horizontal:…). bits-ui marks those states as data-state="…" and data-orientation="…",
+   so each short variant matches both spellings, as shadcn-svelte's own stylesheet does.
+   Without them a Switch never shows "on", a Separator has no size, and overlays skip their
+   open/close animation. */
+@custom-variant data-open {
+	&:where([data-state='open']),
+	&:where([data-open]:not([data-open='false'])) {
+		@slot;
+	}
+}
+@custom-variant data-closed {
+	&:where([data-state='closed']),
+	&:where([data-closed]:not([data-closed='false'])) {
+		@slot;
+	}
+}
+@custom-variant data-checked {
+	&:where([data-state='checked']),
+	&:where([data-checked]:not([data-checked='false'])) {
+		@slot;
+	}
+}
+@custom-variant data-unchecked {
+	&:where([data-state='unchecked']),
+	&:where([data-unchecked]:not([data-unchecked='false'])) {
+		@slot;
+	}
+}
+@custom-variant data-horizontal {
+	&:where([data-orientation='horizontal']) {
+		@slot;
+	}
+}
+@custom-variant data-vertical {
+	&:where([data-orientation='vertical']) {
+		@slot;
+	}
+}
+
 :root {
 	--radius: 0.625rem;
 	--background: oklch(1 0 0);
