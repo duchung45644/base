@@ -18,26 +18,23 @@ async function bodyText(page: Page): Promise<string> {
 	return page.locator('body').innerText();
 }
 
-async function openIn(page: Page, url: string, locale: 'en' | 'vi'): Promise<void> {
-	await page.addInitScript((value) => localStorage.setItem('locale', value), locale);
-	await page.goto(url);
-}
+const switchToVietnamese = (page: Page) =>
+	page.locator('header').getByRole('button', { name: 'VI', exact: true }).click();
 
 const PAGES = ['/dev/ui', ...CATALOG.map((entry) => `/dev/ui/${entry.group}/${entry.id}`)];
 
 for (const url of PAGES) {
-	test(`no English is left after switching ${url} to Vietnamese in place`, async ({ browser }) => {
-		const fresh = await browser.newPage();
-		await openIn(fresh, url, 'vi');
-		const expected = await bodyText(fresh);
-		await fresh.close();
-
-		const page = await browser.newPage();
-		await openIn(page, url, 'en');
-		await page.locator('header').getByRole('button', { name: 'VI', exact: true }).click();
+	test(`no English is left after switching ${url} to Vietnamese in place`, async ({ page }) => {
+		// The browser is English, so the page opens in English; switch in place and read it.
+		await page.goto(url);
+		await switchToVietnamese(page);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
 		const switched = await bodyText(page);
-		await page.close();
+
+		// The choice is remembered: a reload opens the same page fresh in Vietnamese.
+		await page.reload();
+		await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+		const expected = await bodyText(page);
 
 		const stuck = ENGLISH_ONLY.filter(
 			(text) => switched.includes(text) && !expected.includes(text)
