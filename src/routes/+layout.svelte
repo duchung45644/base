@@ -41,7 +41,28 @@
 		rowAdded: m.common_row_added(),
 		none: m.common_none(),
 		expandAll: m.common_expand_all(),
-		collapseAll: m.common_collapse_all()
+		collapseAll: m.common_collapse_all(),
+		columnMenu: (header) => m.common_column_menu({ header }),
+		sortAscending: m.common_sort_ascending(),
+		sortDescending: m.common_sort_descending(),
+		clearSort: m.common_clear_sort(),
+		moveLeft: m.common_move_left(),
+		moveRight: m.common_move_right(),
+		pinLeft: m.common_pin_left(),
+		unpin: m.common_unpin(),
+		hideColumn: m.common_hide_column(),
+		insertColumn: m.common_insert_column(),
+		filter: m.common_filter(),
+		filterColumn: (header) => m.common_filter_column({ header }),
+		clearFilter: m.common_clear_filter(),
+		clearFilters: m.common_clear_filters(),
+		filteredCount: (shown, total) => m.common_filtered_count({ shown, total }),
+		noMatches: m.common_no_matches(),
+		search: m.common_search(),
+		selectNone: m.common_select_none(),
+		from: m.common_from(),
+		to: m.common_to(),
+		editFailed: m.common_edit_failed()
 	});
 </script>
 

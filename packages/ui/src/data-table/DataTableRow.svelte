@@ -4,16 +4,18 @@
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import GripVertical from '@lucide/svelte/icons/grip-vertical';
 	import { buttonVariants } from '../button/index.ts';
+	import CellEditor from './CellEditor.svelte';
+	import { formatEditValue, type CellEditing } from './cellEditing.svelte.ts';
 	import { Checkbox } from '../checkbox/index.ts';
 	import * as DropdownMenu from '../dropdown-menu/index.ts';
 	import { uiText } from '../text/uiText.svelte.ts';
-	import type { dataTableFeatures } from './createDataTable.svelte.ts';
+	import type { DataTableFeatures } from './createDataTable.svelte.ts';
 	import type { DataColumn, RowAction } from './dataTable.types.ts';
 	import { buildPinnedStyle, INDENT_PX, ROW_HEIGHT_PX } from './layout.ts';
 	import type { TreeRowPlace } from './treeRowPlace.ts';
 
 	interface Props {
-		row: Row<typeof dataTableFeatures, TRow>;
+		row: Row<DataTableFeatures, TRow>;
 		columnsById: Map<string, DataColumn<TRow>>;
 		domId: string;
 		selectable: boolean;
@@ -22,8 +24,17 @@
 		/** aria-rowindex: 1-based, the header row is 1; rows are virtualised. */
 		rowIndex: number;
 		top: number;
-		onactivate: () => void;
+		/** A press on the row; `columnId` when it was on a cell that can be edited. */
+		onactivate: (columnId: string | undefined) => void;
 		onopen: () => void;
+		editing: CellEditing<TRow>;
+		/** The focused cell's column when this row is active; undefined = the whole row. */
+		activeColumnId?: string;
+		oneditstart: (columnId: string) => void;
+		oncommit: (columnId: string, value: unknown, move: 1 | -1 | 0 | undefined) => void;
+		oncanceledit: () => void;
+		/** Shown only as the ancestor of a row that matches the filters (dimmed). */
+		filterContext?: boolean;
 		/** Set when the table shows a tree or groups; then the row carries treegrid attributes. */
 		tree?: TreeRowPlace;
 		ontoggle?: () => void;
@@ -50,8 +61,22 @@
 		ontoggle,
 		ondragstart,
 		dragging = false,
-		dropInto = false
+		dropInto = false,
+		editing,
+		activeColumnId,
+		oneditstart,
+		oncommit,
+		oncanceledit,
+		filterContext = false
 	}: Props = $props();
+
+	/** The cell under the pointer when it is one that can be edited (a click then focuses it
+	 *  instead of opening the row). */
+	function editableColumnAt(event: Event): string | undefined {
+		const cell = (event.target as Element | null)?.closest<HTMLElement>('[data-column-id]');
+		const id = cell?.dataset.columnId;
+		return id !== undefined && editing.isEditable(row.original, id) ? id : undefined;
+	}
 
 	const selected = $derived(row.getIsSelected());
 	const alignClass = { start: 'justify-start', center: 'justify-center', end: 'justify-end' };
@@ -87,17 +112,20 @@
 	aria-expanded={tree?.expandable ? tree.expanded : undefined}
 	aria-setsize={tree?.siblingCount}
 	aria-posinset={tree?.position}
-	class="group absolute left-0 grid cursor-pointer border-b border-border text-sm hover:bg-muted/50 data-[active=true]:bg-accent data-[dragging=true]:opacity-50 data-[drop-into=true]:bg-primary/10 data-[drop-into=true]:ring-2 data-[drop-into=true]:ring-primary data-[drop-into=true]:ring-inset data-[selected=true]:bg-primary/5"
+	class="group absolute left-0 grid cursor-pointer border-b border-border text-sm hover:bg-muted/50 data-[active=true]:bg-accent data-[dragging=true]:opacity-50 data-[drop-into=true]:bg-primary/10 data-[drop-into=true]:ring-2 data-[drop-into=true]:ring-primary data-[drop-into=true]:ring-inset data-[filter-context=true]:text-muted-foreground data-[selected=true]:bg-primary/5"
 	data-active={active}
 	data-selected={selected}
 	data-dragging={dragging}
 	data-drop-into={dropInto}
+	data-filter-context={filterContext}
 	style:grid-template-columns="var(--dt-columns)"
 	style:width="var(--dt-width)"
 	style:height="{ROW_HEIGHT_PX}px"
 	style:transform="translateY({top}px)"
-	onpointerdown={onactivate}
-	onclick={onopen}
+	onpointerdown={(event) => onactivate(editableColumnAt(event))}
+	onclick={(event) => {
+		if (editableColumnAt(event) === undefined) onopen();
+	}}
 >
 	{#if selectable}
 		<div role="gridcell" class="sticky left-0 z-1 flex items-center justify-center bg-inherit">
@@ -121,15 +149,26 @@
 
 	{#each row.getVisibleCells() as cell, cellIndex (cell.id)}
 		{@const column = columnsById.get(cell.column.id)}
+		{@const columnId = cell.column.id}
+		{@const pending = editing.pendingValue(row.id, columnId)}
+		{@const failure = editing.failure(row.id, columnId)}
 		<div
 			role="gridcell"
-			class="flex min-w-0 items-center px-3 {alignClass[column?.align ?? 'start']} {cellIndex === 0
-				? 'relative'
-				: ''}"
+			id="{domId}--{columnId}"
+			data-column-id={columnId}
+			data-active-cell={activeColumnId === columnId}
+			aria-busy={pending ? true : undefined}
+			aria-invalid={failure ? true : undefined}
+			title={failure}
+			class="flex min-w-0 items-center px-3 aria-invalid:ring-2 aria-invalid:ring-destructive aria-invalid:ring-inset data-[active-cell=true]:ring-2 data-[active-cell=true]:ring-ring data-[active-cell=true]:ring-inset {alignClass[
+				column?.align ?? 'start'
+			]} {cellIndex === 0 ? 'relative' : ''}"
 			style={buildPinnedStyle(
 				cell.column.getIsPinned() ? cell.column.getStart('start') : false,
 				selectable
 			)}
+			tabindex={-1}
+			ondblclick={() => oneditstart(columnId)}
 		>
 			{#if cellIndex === 0}{@render dragHandle()}{/if}
 			{#if tree?.indent && cellIndex === 0}
@@ -160,7 +199,19 @@
 					{/if}
 				</span>
 			{/if}
-			{#if column?.cell}
+			{#if column?.editor && editing.isEditing(row.id, columnId)}
+				<CellEditor
+					kind={column.editor}
+					row={row.original}
+					{columnId}
+					label={column.header}
+					initial={(column.editValue ?? column.value)?.(row.original)}
+					oncommit={(value, move) => oncommit(columnId, value, move)}
+					oncancel={oncanceledit}
+				/>
+			{:else if pending}
+				<span class="truncate opacity-60">{formatEditValue(column, pending.value)}</span>
+			{:else if column?.cell}
 				{@render column.cell(row.original)}
 			{:else}
 				<span class="truncate">{column?.value?.(row.original) ?? ''}</span>

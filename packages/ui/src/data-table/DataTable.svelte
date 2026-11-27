@@ -5,8 +5,13 @@
 	import { get } from 'svelte/store';
 	import { uiText } from '../text/uiText.svelte.ts';
 	import BulkBar from './BulkBar.svelte';
+	import { CellEditing } from './cellEditing.svelte.ts';
+	import { ColumnControls } from './columnControls.svelte.ts';
+	import FilterBar from './FilterBar.svelte';
+	import { listContextIds } from './filterContext.ts';
 	import { createDataTable } from './createDataTable.svelte.ts';
 	import type { DataTableProps, RowMove } from './dataTable.types.ts';
+	import type { DataTableInputs } from './createDataTable.svelte.ts';
 	import DataTableBody from './DataTableBody.svelte';
 	import DataTableHeader from './DataTableHeader.svelte';
 	import { collectTree, flattenRows, type FlatItem } from './flattenRows.ts';
@@ -34,7 +39,13 @@
 		bulkActions = [],
 		selectable = bulkActions.length > 0,
 		manualSorting = false,
-		pinnedColumnIds = [],
+		pinnedColumnIds = $bindable([]),
+		columnOrder = $bindable([]),
+		columnFilters = $bindable([]),
+		manualFiltering = false,
+		facets,
+		onedit,
+		canEdit,
 		sorting = $bindable([]),
 		selectedIds = $bindable([]),
 		columnSizes = $bindable({}),
@@ -57,7 +68,7 @@
 	// TanStack sorts every known row as one flat list; flattenRows puts children back under
 	// their parents. Selecting a parent does not select its children (as in the old app).
 	const tree = $derived(collectTree(rows, getRowId, getChildren));
-	const table = createDataTable<TRow>({
+	const tableState: DataTableInputs<TRow> = {
 		rows: () => tree.all,
 		columns: () => columns,
 		getRowId: (row) => getRowId(row),
@@ -70,8 +81,17 @@
 		columnSizes: () => columnSizes,
 		setColumnSizes: (next) => (columnSizes = next),
 		hiddenColumnIds: () => hiddenColumnIds,
-		setHiddenColumnIds: (next) => (hiddenColumnIds = next)
-	});
+		setHiddenColumnIds: (next) => (hiddenColumnIds = next),
+		setPinnedColumnIds: (next) => (pinnedColumnIds = next),
+		columnOrder: () => columnOrder,
+		setColumnOrder: (next) => (columnOrder = next),
+		columnFilters: () => columnFilters,
+		setColumnFilters: (next) => (columnFilters = next),
+		manualFiltering: () => manualFiltering,
+		parentOf: () => tree.parentOf
+	};
+	const table = createDataTable<TRow>(tableState);
+	const controls = new ColumnControls<TRow>(table, tableState, () => facets);
 
 	const expansion = new RowExpansion<TRow>({
 		getRowId: (row) => getRowId(row),
@@ -85,11 +105,19 @@
 
 	const columnsById = $derived(new Map(columns.map((column) => [column.id, column])));
 	const sortedRows = $derived(table.getRowModel().rows);
+	const contextIds = $derived(listContextIds(sortedRows));
 	const modelRowsById = $derived(new Map(sortedRows.map((row) => [row.id, row])));
 	const treeMode = $derived(getChildren !== undefined);
 	const grouped = $derived(groupBy !== undefined);
 	const resolveGroup = $derived(resolveGroupBy(groupBy, columnsById));
 	const announcer = new LiveAnnouncer();
+	const editing = new CellEditing<TRow>({
+		getRowId: (row) => getRowId(row),
+		columnsById: () => columnsById,
+		onedit: () => onedit,
+		canEdit: () => canEdit,
+		announce: (message) => announcer.say(message)
+	});
 	const create = new InlineCreate(
 		() => oncreate,
 		() => announcer.say(uiText.current.rowAdded)
@@ -144,7 +172,9 @@
 	const visibleSelected = $derived(visibleRowIds.filter((id) => selectedSet.has(id)).length);
 	const failedSet = $derived(new Set(expansion.failedIds));
 	const withActions = $derived(actions.length > 0);
-	const sizes = $derived(table.getVisibleLeafColumns().map((column) => column.getSize()));
+	const visibleColumns = $derived(table.getVisibleLeafColumns());
+	const sizes = $derived(visibleColumns.map((column) => column.getSize()));
+	const cellColumnIds = $derived(visibleColumns.map((column) => column.id));
 	const gridTemplate = $derived(buildGridTemplate(sizes, selectable, withActions));
 	const gridWidth = $derived(buildGridWidth(sizes, selectable, withActions));
 
@@ -181,7 +211,9 @@
 
 	function rowDomId(index: number): string | undefined {
 		const item = items[index];
-		return item ? `${domPrefix}-${item.id}` : undefined;
+		if (!item) return undefined;
+		const cell = item.kind === 'row' && cellColumnIds.includes(focus.activeColumnId ?? '');
+		return `${domPrefix}-${item.id}${cell ? `--${focus.activeColumnId}` : ''}`;
 	}
 
 	function moveTo(index: number, anchor: boolean): void {
@@ -211,6 +243,10 @@
 			toggleGroup: (key) => expansion.toggleGroup(key),
 			moveRow: draggable ? moveRowByKey : undefined,
 			openAdd: oncreate ? openInGroup : undefined,
+			columnIds: cellColumnIds,
+			activeColumnId: focus.activeColumnId,
+			setActiveColumn: (id) => (focus.activeColumnId = id),
+			startEdit: (_id, columnId) => startEdit(activeIndex, columnId),
 			focusInput: () =>
 				document.getElementById(`${domPrefix}-${INPUT_ITEM_ID}`)?.querySelector('input')?.focus()
 		});
@@ -244,6 +280,25 @@
 		scrollElement?.focus();
 	}
 
+	function startEdit(index: number, columnId: string): boolean {
+		const item = items[index];
+		if (item?.kind !== 'row' || !editing.start(item.row, columnId)) return false;
+		focus.click(index, columnId);
+		return true;
+	}
+
+	/** Saves, then Tab / Shift+Tab opens the next editable cell; Enter keeps the cell focused. */
+	function commitEdit(index: number, columnId: string, value: unknown, move?: 1 | -1 | 0): void {
+		const item = items[index];
+		if (item?.kind !== 'row') return;
+		void editing.commit(item.row, columnId, value);
+		if (move === undefined) return;
+		const next =
+			move === 0 ? undefined : editing.next(items, cellColumnIds, { index, columnId }, move);
+		if (!next || !startEdit(next.index, next.columnId)) return scrollElement?.focus();
+		get(virtualizer).scrollToIndex(next.index, { align: 'auto' });
+	}
+
 	const selectRows = (rowIds: string[], selected: boolean) =>
 		selectGroup({ selectedIds, setSelectedIds: (ids) => (selectedIds = ids) }, rowIds, selected);
 </script>
@@ -253,6 +308,13 @@
 	style:--dt-columns={gridTemplate}
 	style:--dt-width="max({gridWidth}px, 100%)"
 >
+	{#if controls.filtersActive}
+		<FilterBar
+			shown={visibleRowIds.length}
+			total={manualFiltering ? undefined : tree.all.length}
+			onclear={() => controls.clearFilters()}
+		/>
+	{/if}
 	<!-- grid and treegrid are both interactive; Svelte only cannot tell from a dynamic role. -->
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<div
@@ -274,9 +336,13 @@
 			rowCount={visibleRowIds.length}
 			onselectall={(selected) => selectRows(visibleRowIds, selected)}
 			{foldAll}
+			{columnsById}
+			{controls}
 		/>
 
-		{#if items.length === 0}
+		{#if controls.filtersActive && visibleRowIds.length === 0}
+			<FilterBar noMatches onclear={() => controls.clearFilters()} />
+		{:else if items.length === 0}
 			<div class="flex min-h-32 items-center justify-center p-6 text-sm text-muted-foreground">
 				{#if empty}{@render empty()}{:else}{uiText.current.noRows}{/if}
 			</div>
@@ -295,7 +361,16 @@
 				{grouped}
 				{selectedSet}
 				{failedSet}
-				onactivate={(index) => focus.set(index, true)}
+				onactivate={(index, columnId) => focus.click(index, columnId)}
+				{editing}
+				activeColumnId={focus.activeColumnId}
+				oneditstart={startEdit}
+				oncommit={commitEdit}
+				oncanceledit={() => {
+					editing.cancel();
+					scrollElement?.focus();
+				}}
+				{contextIds}
 				onopen={(row) => onopen?.(row)}
 				ontogglerow={(row) => expansion.toggle(row)}
 				ontogglegroup={(key) => expansion.toggleGroup(key)}

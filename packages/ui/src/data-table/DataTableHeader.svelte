@@ -1,13 +1,13 @@
 <script lang="ts" generics="TRow extends RowData">
 	import type { RowData } from '@tanstack/svelte-table';
-	import ArrowDown from '@lucide/svelte/icons/arrow-down';
-	import ArrowUp from '@lucide/svelte/icons/arrow-up';
-	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { Checkbox } from '../checkbox/index.ts';
 	import { uiText } from '../text/uiText.svelte.ts';
 	import type { DataTableModel } from './createDataTable.svelte.ts';
+	import type { ColumnControls } from './columnControls.svelte.ts';
+	import { ColumnDrag } from './columnDrag.svelte.ts';
 	import ColumnPicker from './ColumnPicker.svelte';
-	import { buildPinnedStyle } from './layout.ts';
+	import type { DataColumn } from './dataTable.types.ts';
+	import DataTableHeaderCell from './DataTableHeaderCell.svelte';
 
 	interface Props {
 		table: DataTableModel<TRow>;
@@ -19,10 +19,28 @@
 		onselectall: (selected: boolean) => void;
 		/** Expand/collapse-all toggle at the start of the first column; absent = none. */
 		foldAll?: { expanded: boolean; toggle: () => void };
+		columnsById: Map<string, DataColumn<TRow>>;
+		controls: ColumnControls<TRow>;
 	}
 
-	let { table, selectable, withActions, selectedCount, rowCount, onselectall, foldAll }: Props =
-		$props();
+	let {
+		table,
+		selectable,
+		withActions,
+		selectedCount,
+		rowCount,
+		onselectall,
+		foldAll,
+		columnsById,
+		controls
+	}: Props = $props();
+
+	let headerRow = $state<HTMLElement>();
+	const drag = new ColumnDrag({
+		headerRow: () => headerRow,
+		movableIds: () => controls.movableIds,
+		onplace: (id, place) => controls.place(id, place)
+	});
 
 	const headers = $derived(table.getHeaderGroups()[0]?.headers ?? []);
 	const allSelected = $derived(rowCount > 0 && selectedCount === rowCount);
@@ -30,6 +48,7 @@
 </script>
 
 <div
+	bind:this={headerRow}
 	role="row"
 	aria-rowindex={1}
 	class="sticky top-0 z-10 grid border-b border-border bg-muted/60 text-xs font-medium text-muted-foreground backdrop-blur"
@@ -51,55 +70,26 @@
 	{/if}
 
 	{#each headers as header, headerIndex (header.id)}
-		{@const column = header.column}
-		{@const sorted = column.getIsSorted()}
-		<div
-			role="columnheader"
-			aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'}
-			class="relative flex h-9 items-center border-r border-border/60 bg-muted/60 px-3 last:border-r-0"
-			style={buildPinnedStyle(column.getIsPinned() ? column.getStart('start') : false, selectable)}
-		>
-			{#if foldAll && headerIndex === 0}
-				{@const text = foldAll.expanded ? uiText.current.collapseAll : uiText.current.expandAll}
-				<button
-					type="button"
-					aria-label={text}
-					aria-expanded={foldAll.expanded}
-					title={text}
-					data-testid="fold-all"
-					class="mr-1 -ml-1 flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-background hover:text-foreground"
-					onclick={foldAll.toggle}
-				>
-					<ChevronRight
-						class="size-4 transition-transform {foldAll.expanded ? 'rotate-90' : ''}"
-						aria-hidden="true"
-					/>
-				</button>
-			{/if}
-			{#if column.getCanSort()}
-				<button
-					type="button"
-					class="flex min-w-0 items-center gap-1 truncate hover:text-foreground"
-					onclick={column.getToggleSortingHandler()}
-				>
-					<span class="truncate">{column.columnDef.header}</span>
-					{#if sorted === 'asc'}<ArrowUp class="size-3.5" />{:else if sorted === 'desc'}<ArrowDown
-							class="size-3.5"
-						/>{/if}
-				</button>
-			{:else}
-				<span class="truncate">{column.columnDef.header}</span>
-			{/if}
-			<!-- Resize handle: TanStack's handler tells mouse from touch, so both events are wired. -->
-			<div
-				role="presentation"
-				class="absolute top-0 right-0 h-full w-1.5 cursor-col-resize touch-none select-none hover:bg-ring/60 data-[resizing=true]:bg-ring"
-				data-resizing={column.getIsResizing()}
-				onmousedown={header.getResizeHandler()}
-				ontouchstart={header.getResizeHandler()}
-			></div>
-		</div>
+		{@const column = columnsById.get(header.column.id)}
+		{#if column}
+			<DataTableHeaderCell
+				{header}
+				{column}
+				{controls}
+				{drag}
+				{selectable}
+				foldAll={headerIndex === 0 ? foldAll : undefined}
+			/>
+		{/if}
 	{/each}
+	{#if drag.lineX !== undefined}
+		<div
+			aria-hidden="true"
+			data-column-drop-line="true"
+			class="pointer-events-none absolute inset-y-0 z-30 w-0.5 -translate-x-1/2 bg-primary"
+			style:left="{drag.lineX}px"
+		></div>
+	{/if}
 
 	{#if withActions}
 		<div role="columnheader" class="flex items-center justify-center">

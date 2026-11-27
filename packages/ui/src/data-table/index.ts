@@ -1,7 +1,14 @@
 export { default as DataTable } from './DataTable.svelte';
 export type {
 	BulkAction,
+	CellEditHandler,
+	CellEditorContext,
+	CellEditorKind,
+	ColumnFilterKind,
+	ColumnFilterRule,
+	ColumnFilterValue,
 	DataColumn,
+	SelectOption,
 	MoveTarget,
 	RowAction,
 	RowDraft,

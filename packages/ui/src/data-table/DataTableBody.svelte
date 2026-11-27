@@ -1,7 +1,8 @@
 <script lang="ts" generics="TRow extends RowData">
 	import type { Row, RowData } from '@tanstack/svelte-table';
 	import type { VirtualItem } from '@tanstack/svelte-virtual';
-	import type { dataTableFeatures } from './createDataTable.svelte.ts';
+	import type { DataTableFeatures } from './createDataTable.svelte.ts';
+	import type { CellEditing } from './cellEditing.svelte.ts';
 	import DataTableAddRow from './DataTableAddRow.svelte';
 	import type { DataColumn, RowAction } from './dataTable.types.ts';
 	import DataTableGroupRow from './DataTableGroupRow.svelte';
@@ -25,7 +26,7 @@
 		totalSize: number;
 		domPrefix: string;
 		activeIndex: number;
-		modelRowsById: Map<string, Row<typeof dataTableFeatures, TRow>>;
+		modelRowsById: Map<string, Row<DataTableFeatures, TRow>>;
 		columnsById: Map<string, DataColumn<TRow>>;
 		selectable: boolean;
 		rowActions: RowAction<TRow>[];
@@ -33,7 +34,20 @@
 		grouped: boolean;
 		selectedSet: Set<string>;
 		failedSet: Set<string>;
-		onactivate: (index: number) => void;
+		onactivate: (index: number, columnId?: string) => void;
+		editing: CellEditing<TRow>;
+		/** The focused cell's column in the active row. */
+		activeColumnId: string | undefined;
+		oneditstart: (index: number, columnId: string) => void;
+		oncommit: (
+			index: number,
+			columnId: string,
+			value: unknown,
+			move: 1 | -1 | 0 | undefined
+		) => void;
+		oncanceledit: () => void;
+		/** Rows shown only as ancestors of rows that match the filters. */
+		contextIds: ReadonlySet<string>;
 		onopen: (row: TRow) => void;
 		ontogglerow: (row: TRow) => void;
 		ontogglegroup: (key: string) => void;
@@ -64,6 +78,12 @@
 		selectedSet,
 		failedSet,
 		onactivate,
+		editing,
+		activeColumnId,
+		oneditstart,
+		oncommit,
+		oncanceledit,
+		contextIds,
 		onopen,
 		ontogglerow,
 		ontogglegroup,
@@ -184,8 +204,14 @@
 							}
 						: undefined}
 					ontoggle={() => ontogglerow(item.row)}
-					onactivate={() => onactivate(virtualItem.index)}
+					onactivate={(columnId) => onactivate(virtualItem.index, columnId)}
 					onopen={() => onopen(row.original)}
+					{editing}
+					activeColumnId={active ? activeColumnId : undefined}
+					oneditstart={(columnId) => oneditstart(virtualItem.index, columnId)}
+					oncommit={(columnId, value, move) => oncommit(virtualItem.index, columnId, value, move)}
+					{oncanceledit}
+					filterContext={contextIds.has(item.id)}
 					ondragstart={drag ? (event) => drag.start(event, item.id) : undefined}
 					dragging={drag?.moving.has(item.id)}
 					dropInto={drop?.kind === 'nest' && drop.index === virtualItem.index}

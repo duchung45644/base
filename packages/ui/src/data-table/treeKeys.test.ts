@@ -42,10 +42,10 @@ describe('resolveTreeKey', () => {
 		group('done', true)
 	];
 
-	it('ArrowRight opens a closed row, then steps to its first child', () => {
+	it('ArrowRight opens a closed row, else goes into the cells (open row or leaf)', () => {
 		expect(resolveTreeKey(items, 3, 'expand')).toEqual({ kind: 'expandRow', id: 'b' });
-		expect(resolveTreeKey(items, 1, 'expand')).toEqual({ kind: 'move', to: 2 });
-		expect(resolveTreeKey(items, 2, 'expand')).toEqual({ kind: 'none' });
+		expect(resolveTreeKey(items, 1, 'expand')).toEqual({ kind: 'enterCells' });
+		expect(resolveTreeKey(items, 2, 'expand')).toEqual({ kind: 'enterCells' });
 	});
 
 	it('ArrowLeft closes an open row, else steps to the parent or the group header', () => {

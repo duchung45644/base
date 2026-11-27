@@ -21,7 +21,58 @@ export interface DataColumn<TRow> {
 	/** false: always shown, not listed in the column picker. */
 	hideable?: boolean;
 	align?: 'start' | 'end' | 'center';
+	/** false: the header menu has no "Pin to the left" item. */
+	pinnable?: boolean;
+	/** Turns on the header filter. It filters on `sortValue ?? value`. */
+	filter?: ColumnFilterKind;
+	/** Label of a value in a 'values' filter; defaults to the value itself. */
+	filterLabel?: (value: string) => string;
+	/** Turns on inline editing of this column's cells (with `onedit` here or on the table). */
+	editor?: CellEditorKind<TRow>;
+	/** The value the editor starts from; defaults to `value`. */
+	editValue?: (row: TRow) => string | number | Date | null | undefined;
+	/** Saves an edit of this column; overrides the table's `onedit`. */
+	onedit?: CellEditHandler<TRow>;
 }
+
+/** 'values': pick among the distinct values, with counts. 'text': contains. Ranges: from/to. */
+export type ColumnFilterKind = 'values' | 'text' | 'dateRange' | 'numberRange';
+
+/** The value of one column's filter, by kind: values → string[] (the empty string stands for
+ *  "no value"), text → string, dateRange → { from?, to? } as YYYY-MM-DD, numberRange → { min?, max? }. */
+export type ColumnFilterValue =
+	string[] | string | { from?: string; to?: string } | { min?: number; max?: number };
+
+export interface ColumnFilterRule {
+	columnId: string;
+	value: ColumnFilterValue;
+}
+
+export interface SelectOption {
+	value: string;
+	label: string;
+}
+
+/** What a custom editor snippet receives. */
+export interface CellEditorContext<TRow> {
+	row: TRow;
+	columnId: string;
+	value: string | number | Date | null | undefined;
+	commit: (value: unknown) => void;
+	cancel: () => void;
+}
+
+/** Built-in editors hand `onedit` a string ('text', 'select', 'date' as YYYY-MM-DD; '' → null
+ *  for 'date') or a number ('number'; empty → null). */
+export type CellEditorKind<TRow = never> =
+	| 'text'
+	| 'number'
+	| 'date'
+	| { kind: 'select'; options: SelectOption[] }
+	| Snippet<[CellEditorContext<TRow>]>;
+
+/** Saves one edited cell. Reject to restore the old value; the error message is shown. */
+export type CellEditHandler<TRow> = (row: TRow, columnId: string, value: unknown) => Promise<void>;
 
 export interface RowAction<TRow> {
 	label: string;
@@ -83,7 +134,23 @@ export interface DataTableProps<TRow> {
 	selectable?: boolean;
 	/** true: rows arrive sorted by the server; header clicks only update `sorting`. */
 	manualSorting?: boolean;
+	/** Columns pinned to the left; the header menu pins and unpins. */
 	pinnedColumnIds?: string[];
+	/** Column ids in display order; unlisted columns follow in definition order. Pinned columns
+	 *  always come first. */
+	columnOrder?: string[];
+	/** Active header filters. Bind it to keep it (in the URL, say) or send it to a server. */
+	columnFilters?: ColumnFilterRule[];
+	/** true: rows arrive already filtered (the server filters); the header only edits
+	 *  `columnFilters`. Give `facets` for the counts of 'values' filters. */
+	manualFiltering?: boolean;
+	/** Counts of a 'values' filter by column id, then value: replaces the counts the table
+	 *  works out from its rows (needed with `manualFiltering`). */
+	facets?: Record<string, Record<string, number>>;
+	/** Saves an inline cell edit; columns with an `editor` become editable. */
+	onedit?: CellEditHandler<TRow>;
+	/** Whether this cell may be edited now — the server's capability flags decide. */
+	canEdit?: (row: TRow, columnId: string) => boolean;
 	sorting?: SortRule[];
 	selectedIds?: string[];
 	/** Widths the user dragged to, by column id — persist them if you want them kept. */

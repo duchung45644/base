@@ -7,11 +7,14 @@ export type TreeKeyEffect =
 	| { kind: 'collapseRow'; id: string }
 	| { kind: 'toggleGroup'; key: string }
 	| { kind: 'move'; to: number }
+	/** ArrowRight on an open row or a leaf: focus moves into the row's first cell. */
+	| { kind: 'enterCells' }
 	| { kind: 'none' };
 
 const NONE: TreeKeyEffect = { kind: 'none' };
 
-/** Right: open a closed row, or step to its first child. Left: close an open row, or step up. */
+/** Right: open a closed row, else go into its cells. Left: close an open row, or step up.
+ *  (Moving between cells, and from the first cell back to the row, is cellKeys.ts.) */
 export function resolveTreeKey<TRow>(
 	items: FlatItem<TRow>[],
 	active: number,
@@ -30,10 +33,9 @@ export function resolveTreeKey<TRow>(
 	}
 
 	if (direction === 'expand') {
-		if (item.kind !== 'row' || !item.expandable) return NONE;
-		if (!item.expanded) return { kind: 'expandRow', id: item.id };
-		const firstChild = next && next.kind !== 'group' && next.parentId === item.id;
-		return firstChild ? { kind: 'move', to: active + 1 } : NONE;
+		if (item.kind !== 'row') return NONE;
+		if (item.expandable && !item.expanded) return { kind: 'expandRow', id: item.id };
+		return { kind: 'enterCells' };
 	}
 
 	if (item.kind === 'row' && item.expanded) return { kind: 'collapseRow', id: item.id };

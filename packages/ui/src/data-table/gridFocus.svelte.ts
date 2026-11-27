@@ -7,6 +7,8 @@ import { findVisibleOwner } from './treeKeys.ts';
 export class GridFocus<TRow> {
 	activeId = $state<string | undefined>();
 	anchorId = $state<string | undefined>();
+	/** The focused cell's column within the active row; undefined = the whole row. */
+	activeColumnId = $state<string | undefined>();
 	/** Fallback when the active row disappears with no visible owner (e.g. it was deleted). */
 	#lastIndex = 0;
 	readonly #items: () => FlatItem<TRow>[];
@@ -28,6 +30,12 @@ export class GridFocus<TRow> {
 		this.#lastIndex = index;
 		this.activeId = id;
 		if (anchor) this.anchorId = id;
+	}
+
+	/** A click: the row at `index`, and the cell clicked when it is one that can be edited. */
+	click(index: number, columnId: string | undefined): void {
+		this.set(index, true);
+		this.activeColumnId = columnId;
 	}
 
 	/** After a collapse, moves the active id onto the owner now shown, so it stays there. */

@@ -13,6 +13,8 @@ export type TableKeyAction =
 	| { kind: 'moveRow'; direction: 'up' | 'down' }
 	/** Shift+Enter: add a row (on a group header, at the end of that group). */
 	| { kind: 'add' }
+	/** F2: edit the active cell. */
+	| { kind: 'edit' }
 	| { kind: 'none' };
 
 export interface KeyInput {
@@ -56,6 +58,8 @@ export function mapTableKey(event: KeyInput, active: number, rowCount: number): 
 			return { kind: 'toggle' };
 		case 'Enter':
 			return event.shiftKey ? { kind: 'add' } : { kind: 'open' };
+		case 'F2':
+			return { kind: 'edit' };
 		case 'Escape':
 			return { kind: 'clearSelection' };
 		case 'a':

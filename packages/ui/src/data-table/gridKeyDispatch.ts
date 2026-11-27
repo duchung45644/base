@@ -1,6 +1,7 @@
 // What DataTable does with a key press on its body: maps the key (keyboard.ts), then applies it
 // to focus, selection and open/closed state through the callbacks the table hands over.
 import type { FlatItem } from './flattenRows.ts';
+import { resolveCellKey } from './cellKeys.ts';
 import { mapTableKey } from './keyboard.ts';
 import { resolveTreeKey } from './treeKeys.ts';
 
@@ -27,6 +28,13 @@ export interface GridKeyContext<TRow> {
 	focusInput?: () => void;
 	/** Enter or Space on an "Add row" item, Shift+Enter on a group header. */
 	openAdd?: (groupKey: string | undefined) => void;
+	/** Data columns on screen, in order: where ArrowLeft/Right move the cell focus. */
+	columnIds: string[];
+	/** The focused cell's column; undefined = the whole row is focused. */
+	activeColumnId: string | undefined;
+	setActiveColumn: (columnId: string | undefined) => void;
+	/** Enter or F2 on a cell: starts editing it; false when the cell is not editable. */
+	startEdit?: (rowId: string, columnId: string) => boolean;
 }
 
 export function dispatchGridKey<TRow>(event: KeyboardEvent, context: GridKeyContext<TRow>): void {
@@ -35,9 +43,17 @@ export function dispatchGridKey<TRow>(event: KeyboardEvent, context: GridKeyCont
 	if (action.kind === 'none') return;
 	const item = items[activeIndex];
 	if (action.kind === 'expand' || action.kind === 'collapse') {
-		if (!context.treeMode && !context.grouped) return;
 		event.preventDefault();
-		applyTreeKey(context, action.kind);
+		applyHorizontalKey(context, action.kind);
+		return;
+	}
+	const cellColumn = item?.kind === 'row' ? context.activeColumnId : undefined;
+	if (action.kind === 'edit' || (action.kind === 'open' && cellColumn !== undefined)) {
+		event.preventDefault();
+		const editing =
+			cellColumn !== undefined && item && context.startEdit?.(item.id, cellColumn) === true;
+		// Enter on a cell that cannot be edited still opens the row.
+		if (!editing && action.kind === 'open' && item) context.openRow(item.id);
 		return;
 	}
 	if (action.kind === 'moveRow') {
@@ -94,11 +110,23 @@ export function dispatchGridKey<TRow>(event: KeyboardEvent, context: GridKeyCont
 	}
 }
 
-function applyTreeKey<TRow>(context: GridKeyContext<TRow>, direction: 'expand' | 'collapse'): void {
+/** ArrowLeft/Right: between cells, then the tree rules on the whole row (cellKeys.ts). */
+function applyHorizontalKey<TRow>(
+	context: GridKeyContext<TRow>,
+	direction: 'expand' | 'collapse'
+): void {
 	const { items, activeIndex } = context;
-	const effect = resolveTreeKey(items, activeIndex, direction);
 	const item = items[activeIndex];
+	if (item?.kind === 'row') {
+		const cell = resolveCellKey(context.columnIds, context.activeColumnId, direction);
+		if (cell.kind === 'cell') context.setActiveColumn(cell.columnId);
+		if (cell.kind !== 'row') return;
+	} else if (!context.treeMode && !context.grouped) return;
+	const effect = resolveTreeKey(items, activeIndex, direction);
 	switch (effect.kind) {
+		case 'enterCells':
+			if (context.columnIds.length > 0) context.setActiveColumn(context.columnIds[0]);
+			break;
 		case 'expandRow':
 			if (item?.kind === 'row') context.expandRow(item.row);
 			break;

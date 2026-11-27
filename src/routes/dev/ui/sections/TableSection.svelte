@@ -4,13 +4,36 @@
 	import { toast } from '@eiol/ui/sonner';
 	import { Badge } from '@eiol/ui/badge';
 	import { confirm } from '@eiol/ui/confirm';
-	import { DataTable, type DataColumn, type SortRule } from '@eiol/ui/data-table';
+	import {
+		DataTable,
+		type ColumnFilterRule,
+		type DataColumn,
+		type SortRule
+	} from '@eiol/ui/data-table';
 	import { buildDemoItems, type DemoItem } from './tableDemoData.ts';
+	import { canEditDemo, FAILING_TITLE, saveDemoEdit } from './tableDemoEdit.ts';
 
 	let items = $state(buildDemoItems(2000));
 	let sorting = $state<SortRule[]>([]);
 	let selectedIds = $state<string[]>([]);
 	let opened = $state('—');
+	let columnFilters = $state<ColumnFilterRule[]>([]);
+	let columnOrder = $state<string[]>([]);
+	let hiddenColumnIds = $state<string[]>([]);
+	let pinnedColumnIds = $state<string[]>(['title']);
+	let lastEdit = $state('—');
+
+	const STATUS_OPTIONS = ['todo', 'doing', 'done', 'blocked'].map((value) => ({
+		value,
+		label: value
+	}));
+
+	async function save(row: DemoItem, columnId: string, value: unknown): Promise<void> {
+		const changed = await saveDemoEdit(columnId, value);
+		const current = items.find((item) => item.id === row.id);
+		items = items.map((item) => (item.id === row.id ? { ...item, ...changed } : item));
+		lastEdit = `${current?.title ?? row.title} · ${columnId} = ${String(value)}`;
+	}
 
 	const columns: DataColumn<DemoItem>[] = [
 		{
@@ -19,7 +42,9 @@
 			value: (r) => r.title,
 			size: 220,
 			sortable: true,
-			hideable: false
+			hideable: false,
+			filter: 'text',
+			editor: 'text'
 		},
 		{
 			id: 'status',
@@ -27,7 +52,9 @@
 			value: (r) => r.status,
 			cell: statusCell,
 			size: 120,
-			sortable: true
+			sortable: true,
+			filter: 'values',
+			editor: { kind: 'select', options: STATUS_OPTIONS }
 		},
 		{ id: 'assignee', header: 'Assignee', value: (r) => r.assignee, size: 140, sortable: true },
 		{
@@ -35,8 +62,18 @@
 			header: 'Due',
 			value: (r) => r.due.toISOString().slice(0, 10),
 			sortValue: (r) => r.due,
+			editValue: (r) => r.due.toISOString().slice(0, 10),
 			size: 130,
-			sortable: true
+			sortable: true,
+			editor: 'date'
+		},
+		{
+			id: 'created',
+			header: 'Created',
+			value: (r) => r.created,
+			size: 120,
+			sortable: true,
+			filter: 'dateRange'
 		},
 		{
 			id: 'estimate',
@@ -44,7 +81,9 @@
 			value: (r) => r.estimate,
 			size: 90,
 			sortable: true,
-			align: 'end'
+			align: 'end',
+			filter: 'numberRange',
+			editor: 'number'
 		}
 	];
 
@@ -83,6 +122,13 @@
 		<b data-testid="table-sorting">
 			{sorting.map((s) => `${s.columnId}${s.descending ? '↓' : '↑'}`).join(', ') || '—'}
 		</b>
+		· order: <b data-testid="table-order">{columnOrder.join(', ') || '—'}</b> · filters:
+		<b data-testid="table-filters">{JSON.stringify(columnFilters)}</b> · last edit:
+		<b data-testid="table-last-edit">{lastEdit}</b>
+	</p>
+	<p class="text-sm text-muted-foreground">
+		Double-click, Enter or F2 edits title, status, due and hours; saving the title "{FAILING_TITLE}"
+		fails; rows whose id ends in 0 are read-only.
 	</p>
 	<DataTable
 		class="h-[420px]"
@@ -90,7 +136,12 @@
 		rows={items}
 		{columns}
 		getRowId={(row) => row.id}
-		pinnedColumnIds={['title']}
+		bind:pinnedColumnIds
+		bind:columnOrder
+		bind:columnFilters
+		bind:hiddenColumnIds
+		onedit={save}
+		canEdit={canEditDemo}
 		bind:sorting
 		bind:selectedIds
 		onopen={(row) => (opened = row.title)}

@@ -29,10 +29,11 @@ test('2,000 rows render only what is on screen', async ({ page }) => {
 
 test('a header click sorts; a second click reverses', async ({ page }) => {
 	const hours = grid(page).getByRole('columnheader', { name: 'Hours' });
-	await hours.getByRole('button').click();
+	const sortButton = hours.getByRole('button', { name: 'Hours', exact: true });
+	await sortButton.click();
 	await expect(page.getByTestId('table-sorting')).toHaveText('estimate↑');
 	await expect(hours).toHaveAttribute('aria-sort', 'ascending');
-	await hours.getByRole('button').click();
+	await sortButton.click();
 	await expect(page.getByTestId('table-sorting')).toHaveText('estimate↓');
 	await expect(bodyRows(page).first()).toContainText('16');
 });
@@ -70,10 +71,14 @@ test('keyboard: arrows move, Space selects, Enter opens, Esc clears', async ({ p
 	await expect(page.getByRole('toolbar')).toBeHidden();
 });
 
-test('a row click opens it; the checkbox does not', async ({ page }) => {
-	await rowNamed(page, 'Work item 0007').getByRole('checkbox').click();
+test('a row click opens it; the checkbox and editable cells do not', async ({ page }) => {
+	const row = rowNamed(page, 'Work item 0007');
+	await row.getByRole('checkbox').click();
 	await expect(page.getByTestId('table-opened')).toHaveText('—');
-	await rowNamed(page, 'Work item 0007').getByText('Work item 0007').click();
+	// The title can be edited: a click focuses that cell instead (double-click edits).
+	await row.getByText('Work item 0007').click();
+	await expect(page.getByTestId('table-opened')).toHaveText('—');
+	await row.locator('[data-column-id="assignee"]').click();
 	await expect(page.getByTestId('table-opened')).toHaveText('Work item 0007');
 });
 
@@ -207,15 +212,28 @@ test.describe('groups and tree rows', () => {
 		await expect(treeRow(page, 'Work item 0010.1')).toBeVisible();
 	});
 
-	test('ArrowRight opens and enters a row; ArrowLeft goes back up and closes', async ({ page }) => {
+	test('ArrowRight opens a row, then enters its cells; ArrowLeft goes back up and closes', async ({
+		page
+	}) => {
 		const parent = treeRow(page, 'Work item 0004');
+		const child = treeRow(page, 'Work item 0004.1');
+		const activeCell = (row: Locator) => row.locator('[data-active-cell="true"]');
 		await parent.getByText('Work item 0004', { exact: true }).click();
 		await expect(parent).toHaveAttribute('data-active', 'true');
 
 		await page.keyboard.press('ArrowRight');
-		await expect(treeRow(page, 'Work item 0004.1')).toBeVisible();
+		await expect(child).toBeVisible();
+		// Open row: ArrowRight goes into its cells (WAI-ARIA treegrid), then along them.
 		await page.keyboard.press('ArrowRight');
-		await expect(treeRow(page, 'Work item 0004.1')).toHaveAttribute('data-active', 'true');
+		await expect(activeCell(parent)).toHaveAttribute('data-column-id', 'title');
+		await page.keyboard.press('ArrowRight');
+		await expect(activeCell(parent)).toHaveAttribute('data-column-id', 'status');
+		await page.keyboard.press('ArrowDown');
+		await expect(activeCell(child)).toHaveAttribute('data-column-id', 'status');
+		await page.keyboard.press('ArrowLeft');
+		await page.keyboard.press('ArrowLeft');
+		await expect(activeCell(child)).toHaveCount(0);
+		await expect(child).toHaveAttribute('data-active', 'true');
 
 		await page.keyboard.press('ArrowLeft');
 		await expect(parent).toHaveAttribute('data-active', 'true');

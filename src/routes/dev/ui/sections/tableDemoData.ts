@@ -6,6 +6,8 @@ export interface DemoItem extends Record<string, unknown> {
 	status: 'todo' | 'doing' | 'done' | 'blocked' | undefined;
 	assignee: string;
 	due: Date;
+	/** YYYY-MM-DD. */
+	created: string;
 	estimate: number;
 }
 
@@ -21,6 +23,7 @@ export function buildDemoItems(count: number): DemoItem[] {
 		status: STATUSES[i % STATUSES.length],
 		assignee: PEOPLE[(i * 7) % PEOPLE.length],
 		due: new Date(START + ((i * 13) % 60) * DAY_MS),
+		created: new Date(START - (i % 30) * DAY_MS).toISOString().slice(0, 10),
 		estimate: ((i * 5) % 16) + 1
 	}));
 }
@@ -47,5 +50,6 @@ export function buildDemoItemsWithoutStatus(count: number): DemoItem[] {
 
 /** A row typed into the add row: only its title is known. */
 export function buildDemoRow(id: string, title: string, status: DemoItem['status']): DemoItem {
-	return { id, title, status, assignee: '—', due: new Date(START), estimate: 1 };
+	const created = new Date(START).toISOString().slice(0, 10);
+	return { id, title, status, assignee: '—', due: new Date(START), created, estimate: 1 };
 }

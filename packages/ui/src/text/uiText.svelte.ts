@@ -37,6 +37,27 @@ export interface UiText {
 	none: string;
 	expandAll: string;
 	collapseAll: string;
+	columnMenu: (header: string) => string;
+	sortAscending: string;
+	sortDescending: string;
+	clearSort: string;
+	moveLeft: string;
+	moveRight: string;
+	pinLeft: string;
+	unpin: string;
+	hideColumn: string;
+	insertColumn: string;
+	filter: string;
+	filterColumn: (header: string) => string;
+	clearFilter: string;
+	clearFilters: string;
+	filteredCount: (shown: number, total: number) => string;
+	noMatches: string;
+	search: string;
+	selectNone: string;
+	from: string;
+	to: string;
+	editFailed: string;
 }
 
 class UiTextStore {
@@ -70,7 +91,28 @@ class UiTextStore {
 		rowAdded: 'Row added',
 		none: '(None)',
 		expandAll: 'Expand all',
-		collapseAll: 'Collapse all'
+		collapseAll: 'Collapse all',
+		columnMenu: (header) => `${header}: column options`,
+		sortAscending: 'Sort ascending',
+		sortDescending: 'Sort descending',
+		clearSort: 'Clear sort',
+		moveLeft: 'Move left',
+		moveRight: 'Move right',
+		pinLeft: 'Pin to the left',
+		unpin: 'Unpin',
+		hideColumn: 'Hide column',
+		insertColumn: 'Insert column',
+		filter: 'Filter',
+		filterColumn: (header) => `Filter ${header}`,
+		clearFilter: 'Clear',
+		clearFilters: 'Clear filters',
+		filteredCount: (shown, total) => `${shown} of ${total} rows`,
+		noMatches: 'No rows match the filters',
+		search: 'Search',
+		selectNone: 'Select none',
+		from: 'From',
+		to: 'To',
+		editFailed: 'Could not save the change'
 	});
 }
 

@@ -30,8 +30,22 @@
 	const groupOrder = Object.entries(STATUS_TONES).map(([key, tone]) => ({ key, label: key, tone }));
 
 	const columns: DataColumn<DemoItem>[] = [
-		{ id: 'title', header: 'Title', value: (r) => r.title, size: 260, sortable: true },
-		{ id: 'status', header: 'Status', value: (r) => r.status, size: 120, sortable: true },
+		{
+			id: 'title',
+			header: 'Title',
+			value: (r) => r.title,
+			size: 260,
+			sortable: true,
+			filter: 'text'
+		},
+		{
+			id: 'status',
+			header: 'Status',
+			value: (r) => r.status,
+			size: 120,
+			sortable: true,
+			filter: 'values'
+		},
 		{ id: 'assignee', header: 'Assignee', value: (r) => r.assignee, size: 140, sortable: true },
 		{
 			id: 'estimate',
@@ -39,7 +53,8 @@
 			value: (r) => r.estimate,
 			size: 90,
 			sortable: true,
-			align: 'end'
+			align: 'end',
+			filter: 'numberRange'
 		}
 	];
 </script>

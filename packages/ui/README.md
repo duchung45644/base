@@ -28,15 +28,15 @@ import { toast } from '@eiol/ui/sonner';
 
 ## Parts
 
-| Import                   | What                                                                                                                                           |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@eiol/ui/<shadcn part>` | button, input, label, checkbox, switch, select, dialog, alert-dialog, dropdown-menu, tooltip, badge, card, separator, skeleton, avatar, sonner |
-| `@eiol/ui/confirm`       | `await confirm({ title, description, tone: 'danger' })` → boolean; mount `<ConfirmHost />` once                                                |
-| `@eiol/ui/form-dialog`   | dialog with a form; asks before discarding unsaved changes                                                                                     |
-| `@eiol/ui/data-table`    | virtual rows, sorting, selection + bulk bar, resize, column picker, keyboard, pinned columns, groups, tree rows, drag, add                     |
-| `@eiol/ui/text`          | `setUiText()`                                                                                                                                  |
-| `@eiol/ui/theme`         | `ModeWatcher` (dark mode)                                                                                                                      |
-| `@eiol/ui/cn`            | class-name merge helper                                                                                                                        |
+| Import                   | What                                                                                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@eiol/ui/<shadcn part>` | button, input, label, checkbox, switch, select, dialog, alert-dialog, dropdown-menu, popover, tooltip, badge, card, separator, skeleton, avatar, sonner |
+| `@eiol/ui/confirm`       | `await confirm({ title, description, tone: 'danger' })` → boolean; mount `<ConfirmHost />` once                                                         |
+| `@eiol/ui/form-dialog`   | dialog with a form; asks before discarding unsaved changes                                                                                              |
+| `@eiol/ui/data-table`    | virtual rows, sorting, selection + bulk bar, resize, column menu/order, filters, cell editing, keyboard, pinned columns, groups, tree rows, drag, add   |
+| `@eiol/ui/text`          | `setUiText()`                                                                                                                                           |
+| `@eiol/ui/theme`         | `ModeWatcher` (dark mode)                                                                                                                               |
+| `@eiol/ui/cn`            | class-name merge helper                                                                                                                                 |
 
 ## DataTable: groups and tree rows
 
@@ -76,9 +76,7 @@ Both are optional and work together: a group holds top-level rows, each with its
   again and opening it again retries. Children sort among their siblings and stay under their parent.
   Selecting a parent does not select its children.
 - **State**: `expandedIds` and `collapsedGroupKeys` are bindable; rows start closed, groups open.
-- **Keyboard** (WAI-ARIA treegrid): ArrowRight opens a row or steps to its first child; ArrowLeft
-  closes it or steps to its parent / group header. Enter or Space toggles a group header; Shift+Enter on a group header opens the add input at
-  the end of that group (with `oncreate`).
+- **Keyboard**: see "Key map" below.
 
 ## DataTable: drag to move, inline add
 
@@ -117,6 +115,102 @@ go, and you update your rows at once (optimistic), then save.
   stays as it is: a new row shows where the sort puts it.
 - **Empty groups**: `showEmptyGroups` shows every group listed in `groupOrder`; give a
   `{ key, label }` entry to name a group that has no rows to take its label from.
+
+## DataTable: column menu, column order
+
+```svelte
+<DataTable
+	{rows}
+	{columns}
+	getRowId={(r) => r.id}
+	label="Tasks"
+	bind:columnOrder
+	bind:pinnedColumnIds
+	bind:hiddenColumnIds
+/>
+```
+
+- **Header menu (⋯)**, shown on hover or focus and reachable with Tab: Sort ascending /
+  descending / Clear sort (sortable columns), Move left / right (the keyboard way to reorder),
+  Pin to the left / Unpin (unless `pinnable: false`), Hide column (unless `hideable: false`),
+  Filter (filterable columns: opens the filter below).
+- **Drag a header** to reorder: the press becomes a drag after 5 px (a plain click still sorts),
+  a line shows where it lands, Esc cancels. Pinned columns, the checkbox and the ⋮ column stay
+  put and are never crossed.
+- **"+" on a header's right border** (hover): lists the hidden columns and shows the chosen one
+  right there. Only when a hideable column is hidden.
+- **State**: `columnOrder` (bindable) lists column ids in order, hidden ones included so a column
+  shown again comes back where it was; unlisted columns follow in definition order. Pinned
+  columns always come first. `pinnedColumnIds` is bindable too.
+
+## DataTable: header filters
+
+```ts
+{ id: 'status', header: 'Status', value: (r) => r.status, filter: 'values', filterLabel: (key) => labels[key] }
+```
+
+- **Kinds** (`filter` on the column): `'values'` — the distinct values with counts, a search box,
+  Select all / Select none (they act on what the search shows); checked values are kept, none
+  checked = no filter. `'text'` — contains, ignoring case and accents. `'dateRange'` — inclusive
+  YYYY-MM-DD bounds. `'numberRange'` — inclusive bounds. Filters read `sortValue ?? value`.
+- **Counts are faceted**: a value's count is over the rows the OTHER columns' filters keep
+  (TanStack column faceting), so choosing a status shows how many rows each title search leaves.
+- The funnel in the header is filled while a filter is on; a line above the table says
+  "N of M rows" with **Clear filters**; when nothing matches, the body says so, with the same button.
+- **State**: `columnFilters` (bindable) is `{ columnId, value }[]` — keep it in the URL or send it
+  to a server. Values: `string[]` (`''` = no value), `string`, `{ from?, to? }`, `{ min?, max? }`.
+- **Server mode**: `manualFiltering` — rows arrive filtered, the header only edits
+  `columnFilters`; `facets` gives the counts (`{ [columnId]: { [value]: count } }`).
+- **Order of work**: filter, then sort, then groups and the tree. Groups count what the filter
+  keeps. **Tree rows**: a matching row is shown under its ancestors even when they do not match
+  (Linear, Notion); those ancestors are dimmed as context (`data-filter-context`). Children of a
+  matching row are not added: they show only when they match themselves.
+
+## DataTable: inline cell editing
+
+```svelte
+<DataTable
+	{rows}
+	columns={[{ id: 'title', header: 'Title', value: (r) => r.title, editor: 'text' }]}
+	onedit={(row, columnId, value) => saveTask(row.id, { [columnId]: value })}
+	canEdit={(row) => row.can.edit}
+/>
+```
+
+- **Editors** (`editor` on the column): `'text'`, `'number'` (value: number or null), `'date'`
+  (YYYY-MM-DD or null), `{ kind: 'select', options }`, or a snippet receiving
+  `{ row, columnId, value, commit, cancel }`. `editValue(row)` gives the starting value when it
+  differs from `value`. `onedit` on the column overrides the table's.
+- **canEdit(row, columnId)** decides per cell — pass the server's capability flags; the table never
+  guesses. A cell is editable when it has an editor, a save handler, no save pending, and canEdit
+  allows it.
+- **Start**: double-click, or Enter / F2 on the focused cell. A click on an editable cell focuses
+  it instead of opening the row (like Airtable); other cells still open the row.
+- **Finish**: Enter saves and keeps the cell focused, Esc cancels, Tab / Shift+Tab save and edit
+  the next / previous editable cell (along the row, then the next rows), leaving the editor saves.
+  Picking a select option saves.
+- **Saving**: the table never changes the row. While `onedit` is pending the cell shows the new
+  value dimmed (`aria-busy`); resolve after your rows hold it. Reject and the cell shows the old
+  value again, marked invalid with the message as its title, and a toast says "Could not save the
+  change" with the error's message. No failure is silent.
+
+## DataTable: key map
+
+| Key                                                | On the whole row                                                                    | On a cell                                                |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| ArrowUp / ArrowDown, PageUp / PageDown, Home / End | move between rows (Shift extends the selection)                                     | same, keeping the column                                 |
+| ArrowRight                                         | tree: opens a closed row; an open row or a leaf (and any flat row) → its first cell | next cell                                                |
+| ArrowLeft                                          | tree: closes an open row, else steps to the parent / group header                   | previous cell; from the first cell back to the whole row |
+| Enter                                              | opens the row                                                                       | edits the cell (opens the row when it cannot be edited)  |
+| F2                                                 | —                                                                                   | edits the cell                                           |
+| Space                                              | selects the row                                                                     | selects the row                                          |
+| Ctrl/Cmd+A, Esc                                    | select all, clear the selection                                                     | same                                                     |
+| Alt+ArrowUp / Down                                 | moves the row (with `onmove`, unsorted)                                             | same                                                     |
+| Shift+Enter                                        | on a group header: add a row at its end                                             | —                                                        |
+
+On a group header, ArrowRight opens it (or steps to its first row), ArrowLeft closes it, Enter
+folds it, Space selects its rows. This follows the WAI-ARIA treegrid pattern: rows are focused
+first, cells after ArrowRight.
 
 ## Adding a shadcn-svelte part
 

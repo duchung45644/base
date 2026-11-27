@@ -24,6 +24,9 @@ describe('dispatchGridKey on the input row', () => {
 			expandRow: noop,
 			collapseRow: noop,
 			toggleGroup: noop,
+			columnIds: [],
+			activeColumnId: undefined,
+			setActiveColumn: noop,
 			focusInput: () => focused++
 		};
 		const event = { key: 'Enter', preventDefault: noop } as unknown as KeyboardEvent;
@@ -53,6 +56,9 @@ describe('dispatchGridKey on a group header', () => {
 		expandRow: noop,
 		collapseRow: noop,
 		toggleGroup: noop,
+		columnIds: [],
+		activeColumnId: undefined,
+		setActiveColumn: noop,
 		openAdd
 	});
 
@@ -79,5 +85,52 @@ describe('dispatchGridKey on a group header', () => {
 		} as unknown as KeyboardEvent;
 		dispatchGridKey(event, context());
 		expect(prevented).toBe(false);
+	});
+});
+
+describe('dispatchGridKey on cells', () => {
+	const noop = () => {};
+	const items = [
+		{ kind: 'row', id: 'a', row: {}, expandable: false, expanded: false }
+	] as unknown as FlatItem<object>[];
+	const press = (key: string) => ({ key, preventDefault: noop }) as unknown as KeyboardEvent;
+	const run = (key: string, activeColumnId: string | undefined, editable: boolean) => {
+		const log: string[] = [];
+		dispatchGridKey(press(key), {
+			items,
+			activeIndex: 0,
+			anchorIndex: 0,
+			treeMode: false,
+			grouped: false,
+			selectable: false,
+			selectedIds: [],
+			visibleRowIds: [],
+			setSelectedIds: noop,
+			moveTo: noop,
+			toggleRowSelected: noop,
+			openRow: (id) => log.push(`open ${id}`),
+			expandRow: noop,
+			collapseRow: noop,
+			toggleGroup: noop,
+			columnIds: ['title', 'due'],
+			activeColumnId,
+			setActiveColumn: (id) => log.push(`cell ${id}`),
+			startEdit: (id, column) => editable && log.push(`edit ${id} ${column}`) > 0
+		});
+		return log;
+	};
+
+	it('ArrowRight on a flat row goes into its first cell, ArrowLeft comes back', () => {
+		expect(run('ArrowRight', undefined, false)).toEqual(['cell title']);
+		expect(run('ArrowRight', 'title', false)).toEqual(['cell due']);
+		expect(run('ArrowLeft', 'title', false)).toEqual(['cell undefined']);
+	});
+
+	it('Enter and F2 edit an editable cell; Enter on a read-only cell opens the row', () => {
+		expect(run('Enter', 'title', true)).toEqual(['edit a title']);
+		expect(run('F2', 'due', true)).toEqual(['edit a due']);
+		expect(run('Enter', 'title', false)).toEqual(['open a']);
+		expect(run('F2', 'title', false)).toEqual([]);
+		expect(run('Enter', undefined, true)).toEqual(['open a']);
 	});
 });

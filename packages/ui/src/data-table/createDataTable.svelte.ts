@@ -1,6 +1,18 @@
-// Builds the TanStack table behind DataTable. TanStack owns the row models (sorted, selected,
-// sized); this file translates between its state shapes and the plain ones DataTable exposes.
+// Builds the TanStack table behind DataTable. TanStack owns the row models (filtered, faceted,
+// sorted, selected, sized, ordered); this file translates between its state shapes and the plain
+// ones DataTable exposes.
 import {
+	columnFacetingFeature,
+	columnFilteringFeature,
+	columnOrderingFeature,
+	createFacetedRowModel,
+	createFacetedUniqueValues,
+	createFilteredRowModel,
+	type ColumnFiltersState,
+	type ColumnPinningState,
+	type RowModel,
+	type Table,
+	type TableFeatures,
 	columnPinningFeature,
 	columnResizingFeature,
 	columnSizingFeature,
@@ -18,18 +30,61 @@ import {
 	type SortingState,
 	type Updater
 } from '@tanstack/svelte-table';
-import type { DataColumn, SortRule } from './dataTable.types.ts';
+import { dataTableFilterFns, FILTER_FN_BY_KIND } from './columnFilters.ts';
+import type {
+	ColumnFilterRule,
+	ColumnFilterValue,
+	DataColumn,
+	SortRule
+} from './dataTable.types.ts';
+import { keepWithAncestors } from './filterContext.ts';
 
-export const dataTableFeatures = tableFeatures({
-	columnSizingFeature,
-	columnResizingFeature,
-	columnVisibilityFeature,
-	columnPinningFeature,
-	rowSelectionFeature,
-	rowSortingFeature,
-	sortedRowModel: createSortedRowModel(),
-	sortFns: { alphanumeric: sortFn_alphanumeric, basic: sortFn_basic, datetime: sortFn_datetime }
-});
+/** TanStack's filtered rows, plus the ancestors of each match (filterContext.ts). */
+function createContextFilteredRowModel(parentOf: () => ReadonlyMap<string, string>) {
+	return <TFeatures extends TableFeatures, TRow extends RowData>(table: Table<TFeatures, TRow>) => {
+		const filtered = createFilteredRowModel<TFeatures, TRow>()(table);
+		type Model = RowModel<TFeatures, TRow>;
+		let last: { model: Model; parents: ReadonlyMap<string, string> } | undefined;
+		let result: Model | undefined;
+		return (): Model => {
+			const model = filtered();
+			const parents = parentOf();
+			if (result && last?.model === model && last.parents === parents) return result;
+			last = { model, parents };
+			// No grouping feature: the rows before filtering are the core rows.
+			const pre = table.getCoreRowModel();
+			if (model === pre || parents.size === 0) return (result = model);
+			const rows = keepWithAncestors(pre.rows, new Set(model.rows.map((row) => row.id)), parents);
+			return (result = {
+				rows,
+				flatRows: rows,
+				rowsById: Object.fromEntries(rows.map((row) => [row.id, row]))
+			});
+		};
+	};
+}
+
+function buildFeatures(parentOf: () => ReadonlyMap<string, string>) {
+	return tableFeatures({
+		columnSizingFeature,
+		columnResizingFeature,
+		columnVisibilityFeature,
+		columnPinningFeature,
+		rowSelectionFeature,
+		rowSortingFeature,
+		sortedRowModel: createSortedRowModel(),
+		columnOrderingFeature,
+		columnFilteringFeature,
+		columnFacetingFeature,
+		filteredRowModel: createContextFilteredRowModel(parentOf),
+		facetedRowModel: createFacetedRowModel(),
+		facetedUniqueValues: createFacetedUniqueValues(),
+		filterFns: dataTableFilterFns,
+		sortFns: { alphanumeric: sortFn_alphanumeric, basic: sortFn_basic, datetime: sortFn_datetime }
+	});
+}
+
+export type DataTableFeatures = ReturnType<typeof buildFeatures>;
 
 const DEFAULT_SIZE = 160;
 const DEFAULT_MIN_SIZE = 60;
@@ -50,6 +105,14 @@ export interface DataTableInputs<TRow extends RowData> {
 	setColumnSizes: (next: Record<string, number>) => void;
 	hiddenColumnIds: () => string[];
 	setHiddenColumnIds: (next: string[]) => void;
+	setPinnedColumnIds: (next: string[]) => void;
+	columnOrder: () => string[];
+	setColumnOrder: (next: string[]) => void;
+	columnFilters: () => ColumnFilterRule[];
+	setColumnFilters: (next: ColumnFilterRule[]) => void;
+	manualFiltering: () => boolean;
+	/** Parent id of each child row: a filter keeps the ancestors of the rows it matches. */
+	parentOf: () => ReadonlyMap<string, string>;
 }
 
 const resolve = <T>(updater: Updater<T>, current: T): T =>
@@ -61,6 +124,14 @@ export function toSortingState(rules: SortRule[]): SortingState {
 
 export function toSortRules(state: SortingState): SortRule[] {
 	return state.map((entry) => ({ columnId: entry.id, descending: entry.desc }));
+}
+
+export function toFiltersState(rules: ColumnFilterRule[]): ColumnFiltersState {
+	return rules.map((rule) => ({ id: rule.columnId, value: rule.value }));
+}
+
+export function toFilterRules(state: ColumnFiltersState): ColumnFilterRule[] {
+	return state.map((entry) => ({ columnId: entry.id, value: entry.value as ColumnFilterValue }));
 }
 
 export function toSelectionState(ids: string[]): RowSelectionState {
@@ -83,6 +154,8 @@ function toColumnDefs<TRow extends RowData>(columns: DataColumn<TRow>[]) {
 			maxSize: column.maxSize,
 			enableSorting: column.sortable ?? false,
 			enableHiding: column.hideable ?? true,
+			enableColumnFilter: column.filter !== undefined,
+			filterFn: column.filter ? FILTER_FN_BY_KIND[column.filter] : undefined,
 			sortUndefined: 'last' as const,
 			// Every column sorts ascending first; TanStack's default flips numbers to descending first.
 			sortDescFirst: false
@@ -92,7 +165,7 @@ function toColumnDefs<TRow extends RowData>(columns: DataColumn<TRow>[]) {
 
 export function createDataTable<TRow extends RowData>(input: DataTableInputs<TRow>) {
 	return createTable({
-		features: dataTableFeatures,
+		features: buildFeatures(input.parentOf),
 		get columns() {
 			return toColumnDefs(input.columns());
 		},
@@ -102,6 +175,9 @@ export function createDataTable<TRow extends RowData>(input: DataTableInputs<TRo
 		getRowId: (row: TRow) => input.getRowId(row),
 		get manualSorting() {
 			return input.manualSorting();
+		},
+		get manualFiltering() {
+			return input.manualFiltering();
 		},
 		enableMultiSort: true,
 		enableSubRowSelection: false,
@@ -121,8 +197,22 @@ export function createDataTable<TRow extends RowData>(input: DataTableInputs<TRo
 			},
 			get columnPinning() {
 				return { start: input.pinnedColumnIds(), end: [] };
+			},
+			get columnOrder() {
+				return input.columnOrder();
+			},
+			get columnFilters() {
+				return toFiltersState(input.columnFilters());
 			}
 		},
+		onColumnOrderChange: (next: Updater<string[]>) =>
+			input.setColumnOrder(resolve(next, input.columnOrder())),
+		onColumnFiltersChange: (next: Updater<ColumnFiltersState>) =>
+			input.setColumnFilters(toFilterRules(resolve(next, toFiltersState(input.columnFilters())))),
+		onColumnPinningChange: (next: Updater<ColumnPinningState>) =>
+			input.setPinnedColumnIds(
+				resolve(next, { start: input.pinnedColumnIds(), end: [] }).start ?? []
+			),
 		onSortingChange: (next: Updater<SortingState>) =>
 			input.setSorting(toSortRules(resolve(next, toSortingState(input.sorting())))),
 		onRowSelectionChange: (next: Updater<RowSelectionState>) =>

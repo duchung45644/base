@@ -41,6 +41,10 @@ describe('mapTableKey', () => {
 	it('does nothing in an empty table', () => {
 		expect(mapTableKey(key('ArrowDown'), 0, 0)).toEqual({ kind: 'none' });
 	});
+	it('maps F2 to edit', () => {
+		expect(mapTableKey(key('F2'), 0, 5)).toEqual({ kind: 'edit' });
+	});
+
 	it('maps ArrowRight and ArrowLeft to expand and collapse', () => {
 		expect(mapTableKey(key('ArrowRight'), 0, 5)).toEqual({ kind: 'expand' });
 		expect(mapTableKey(key('ArrowLeft'), 0, 5)).toEqual({ kind: 'collapse' });
