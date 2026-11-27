@@ -17,12 +17,12 @@
 	import { collectTree, flattenRows, type FlatItem } from './flattenRows.ts';
 	import { resolveGroupBy } from './resolveGroupBy.ts';
 	import { GridFocus } from './gridFocus.svelte.ts';
-	import { resolveKeyboardMove } from './dropTarget.ts';
-	import { dispatchGridKey, selectGroup } from './gridKeyDispatch.ts';
+	import { selectGroup } from './gridKeyDispatch.ts';
+	import { GridKeys } from './gridKeys.svelte.ts';
 	import { LiveAnnouncer } from './liveAnnouncer.svelte.ts';
 	import { InlineAdd } from './inlineAdd.svelte.ts';
 	import { InlineCreate } from './inlineCreate.svelte.ts';
-	import { INPUT_ITEM_ID, withCreateItems } from './inlineItems.ts';
+	import { withCreateItems } from './inlineItems.ts';
 	import { RowDrag } from './rowDrag.svelte.ts';
 	import { RowExpansion } from './rowExpansion.svelte.ts';
 	import { buildGridTemplate, buildGridWidth, ROW_HEIGHT_PX } from './layout.ts';
@@ -233,47 +233,25 @@
 		return `${domPrefix}-${item.id}${cell ? `--${focus.activeColumnId}` : ''}`;
 	}
 
-	function moveTo(index: number, anchor: boolean): void {
-		focus.set(index, anchor);
-		get(virtualizer).scrollToIndex(index, { align: 'auto' });
-	}
-
-	function handleKeydown(event: KeyboardEvent): void {
-		dispatchGridKey(event, {
-			items,
-			activeIndex,
-			anchorIndex: focus.anchorIndex,
-			treeMode,
-			grouped,
-			selectable,
-			selectedIds,
-			visibleRowIds: matchIds,
-			setSelectedIds: (ids) => (selectedIds = ids),
-			moveTo,
-			toggleRowSelected: (id) => modelRowsById.get(id)?.toggleSelected(),
-			openRow: (id) => {
-				const row = modelRowsById.get(id);
-				if (row) onopen?.(row.original);
-			},
-			expandRow: (row) => expansion.expand(row),
-			collapseRow: (id) => expansion.collapse(id),
-			toggleGroup: (key) => expansion.toggleGroup(key),
-			moveRow: draggable ? moveRowByKey : undefined,
-			openAdd: oncreate ? openInGroup : undefined,
-			columnIds: cellColumnIds,
-			activeColumnId: focus.activeColumnId,
-			setActiveColumn: (id) => (focus.activeColumnId = id),
-			startEdit: (_id, columnId) => edit.start(activeIndex, columnId),
-			focusInput: () =>
-				document.getElementById(`${domPrefix}-${INPUT_ITEM_ID}`)?.querySelector('input')?.focus()
-		});
-	}
-
-	function moveRowByKey(index: number, direction: 'up' | 'down'): void {
-		const target = resolveKeyboardMove(items, index, direction);
-		const id = items[index]?.id;
-		if (target && id !== undefined) emitMove({ ids: [id], target });
-	}
+	const keys = new GridKeys<TRow>({
+		items: () => items,
+		focus,
+		expansion,
+		edit,
+		treeMode: () => treeMode,
+		grouped: () => grouped,
+		selectable: () => selectable,
+		selectedIds: () => selectedIds,
+		setSelectedIds: (ids) => (selectedIds = ids),
+		matchIds: () => matchIds,
+		columnIds: () => cellColumnIds,
+		modelRowsById: () => modelRowsById,
+		onopen: () => onopen,
+		onmove: () => (draggable ? emitMove : undefined),
+		openAdd: () => (oncreate ? openInGroup : undefined),
+		scrollToIndex: (index) => get(virtualizer).scrollToIndex(index, { align: 'auto' }),
+		domPrefix
+	});
 
 	function emitMove(move: RowMove): void {
 		onmove?.(move);
@@ -311,7 +289,7 @@
 		aria-activedescendant={rowDomId(activeIndex)}
 		tabindex="0"
 		class="relative min-h-0 flex-1 overflow-auto rounded-lg border border-border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-		onkeydown={handleKeydown}
+		onkeydown={keys.handle}
 	>
 		<DataTableHeader
 			{table}
