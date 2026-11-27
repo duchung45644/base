@@ -202,3 +202,17 @@ test('the "+" on a group header opens the input at the end of that group', async
 	const savedBox = await boxOf(treeRow(page, 'Doing one'));
 	expect(savedBox.y).toBeGreaterThan(lastBox.y);
 });
+
+test('Shift+Enter on a group header opens the input at the end of that group', async ({ page }) => {
+	const doing = groupRow(page, 'doing');
+	// Folding "todo" brings "doing" into the virtualised window.
+	await groupRow(page, 'todo').click();
+	await doing.click();
+	await expect(doing).toHaveAttribute('aria-expanded', 'false');
+	await page.keyboard.press('Shift+Enter');
+	await expect(input(page)).toBeFocused();
+	const [inputBox, lastBox] = await Promise.all(
+		[input(page), treeRow(page, 'Work item 0059')].map(boxOf)
+	);
+	expect(inputBox.y).toBeGreaterThan(lastBox.y);
+});

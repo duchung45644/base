@@ -31,3 +31,53 @@ describe('dispatchGridKey on the input row', () => {
 		expect(focused).toBe(1);
 	});
 });
+
+describe('dispatchGridKey on a group header', () => {
+	const noop = () => {};
+	const items = [
+		{ kind: 'group', id: 'group:todo', key: 'todo', rowIds: [] }
+	] as unknown as FlatItem<never>[];
+	const context = (openAdd?: (key: string | undefined) => void): GridKeyContext<never> => ({
+		items,
+		activeIndex: 0,
+		anchorIndex: 0,
+		treeMode: false,
+		grouped: true,
+		selectable: false,
+		selectedIds: [],
+		visibleRowIds: [],
+		setSelectedIds: noop,
+		moveTo: noop,
+		toggleRowSelected: noop,
+		openRow: noop,
+		expandRow: noop,
+		collapseRow: noop,
+		toggleGroup: noop,
+		openAdd
+	});
+
+	it('opens the add input for that group on Shift+Enter', () => {
+		const added: (string | undefined)[] = [];
+		const event = {
+			key: 'Enter',
+			shiftKey: true,
+			preventDefault: noop
+		} as unknown as KeyboardEvent;
+		dispatchGridKey(
+			event,
+			context((key) => added.push(key))
+		);
+		expect(added).toEqual(['todo']);
+	});
+
+	it('leaves Shift+Enter alone when rows cannot be added', () => {
+		let prevented = false;
+		const event = {
+			key: 'Enter',
+			shiftKey: true,
+			preventDefault: () => (prevented = true)
+		} as unknown as KeyboardEvent;
+		dispatchGridKey(event, context());
+		expect(prevented).toBe(false);
+	});
+});

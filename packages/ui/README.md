@@ -67,17 +67,19 @@ Both are optional and work together: a group holds top-level rows, each with its
   exist), and its own "select all in group" checkbox. Sorting applies inside each group.
   `groupOrder` entries may carry a `tone` too.
 - **(None)**: rows whose group key is empty, null or undefined share one group labelled
-  "(None)" (`uiText.none`), listed after the ordered groups.
+  "(None)" (`uiText.none`), listed last unless `groupOrder` places `''` explicitly.
 - **Expand / collapse all**: with groups or tree rows, a chevron at the start of the first column
   header opens every group and every loaded parent, or closes them all. Rows whose children are
-  not loaded are left alone.
+  not loaded are left alone, so after a later lazy load the toggle may read "Expand all" again;
+  that is expected.
 - **Tree**: `getChildren(row)` returns the loaded children, or `undefined` when not loaded. Opening
   such a row calls `loadChildren(row)` once and shows a loading row; when it rejects, the row closes
   again and opening it again retries. Children sort among their siblings and stay under their parent.
   Selecting a parent does not select its children.
 - **State**: `expandedIds` and `collapsedGroupKeys` are bindable; rows start closed, groups open.
 - **Keyboard** (WAI-ARIA treegrid): ArrowRight opens a row or steps to its first child; ArrowLeft
-  closes it or steps to its parent / group header. Enter or Space toggles a group header.
+  closes it or steps to its parent / group header. Enter or Space toggles a group header; Shift+Enter on a group header opens the add input at
+  the end of that group (with `oncreate`).
 
 ## DataTable: drag to move, inline add
 

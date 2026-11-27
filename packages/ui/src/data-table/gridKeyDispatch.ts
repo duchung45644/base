@@ -25,7 +25,7 @@ export interface GridKeyContext<TRow> {
 	moveRow?: (index: number, direction: 'up' | 'down') => void;
 	/** Enter or Space on the open input row: focus goes into its text box. */
 	focusInput?: () => void;
-	/** Enter or Space on an "Add row" item. */
+	/** Enter or Space on an "Add row" item, Shift+Enter on a group header. */
 	openAdd?: (groupKey: string | undefined) => void;
 }
 
@@ -44,6 +44,12 @@ export function dispatchGridKey<TRow>(event: KeyboardEvent, context: GridKeyCont
 		if (!context.moveRow) return;
 		event.preventDefault();
 		context.moveRow(activeIndex, action.direction);
+		return;
+	}
+	if (action.kind === 'add') {
+		if (item?.kind !== 'group' || !context.openAdd) return;
+		event.preventDefault();
+		context.openAdd(item.key);
 		return;
 	}
 	event.preventDefault();

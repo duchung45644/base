@@ -69,6 +69,7 @@
 	aria-setsize={groupCount}
 	aria-posinset={position}
 	aria-rowindex={rowIndex}
+	aria-keyshortcuts={onadd ? 'Shift+Enter' : undefined}
 	data-group-row="true"
 	data-active={active}
 	class="absolute left-0 flex cursor-pointer items-center border-b border-border bg-muted/50 text-sm hover:bg-muted data-[active=true]:bg-accent"

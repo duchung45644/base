@@ -146,6 +146,7 @@ test.describe('groups and tree rows', () => {
 		await expect(groupRow(page, 'doing')).toHaveAttribute('aria-expanded', 'false');
 		await expect(treeRow(page, 'Work item 0001')).toHaveCount(0);
 		await expect(foldAll).toHaveAccessibleName('Expand all');
+		await expect(foldAll).toHaveAttribute('aria-expanded', 'false');
 
 		await foldAll.click();
 		await expect(groupRow(page, 'todo')).toHaveAttribute('aria-expanded', 'true');

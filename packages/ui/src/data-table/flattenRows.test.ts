@@ -123,7 +123,7 @@ describe('flattenRows', () => {
 		expect(doing).toMatchObject({ label: 'In progress', count: 0, rowIds: [], position: 2 });
 	});
 
-	it('puts rows without a group key into one "(None)" group, keeping tones', () => {
+	it('puts rows without a group key into one "(None)" group, last, keeping tones', () => {
 		const items = build({
 			groupBy: (row) =>
 				row.id === 'b'
@@ -133,8 +133,19 @@ describe('flattenRows', () => {
 		});
 		const groups = items.filter((item) => item.kind === 'group');
 		expect(groups.map((group) => [group.id, group.label, group.tone, group.count])).toEqual([
-			['group:', '(None)', 'neutral', 2],
-			['group:done', 'done', 'success', 1]
+			['group:done', 'done', 'success', 1],
+			['group:', '(None)', 'neutral', 2]
 		]);
+	});
+
+	it('keeps the "(None)" group where groupOrder places it', () => {
+		const groupBy = (row: { id: string; status: string }) =>
+			row.id === 'a' ? { key: '', label: '' } : { key: row.status, label: row.status };
+		const keys = (groupOrder?: string[]) =>
+			build({ groupBy, groupOrder, noneLabel: '(None)' })
+				.filter((item) => item.kind === 'group')
+				.map((item) => item.id);
+		expect(keys().at(-1)).toBe('group:');
+		expect(keys(['']).at(0)).toBe('group:');
 	});
 });

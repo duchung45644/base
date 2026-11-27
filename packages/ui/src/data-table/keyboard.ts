@@ -11,6 +11,8 @@ export type TableKeyAction =
 	| { kind: 'collapse' }
 	/** Alt+ArrowUp/Down: move the active row among its siblings. */
 	| { kind: 'moveRow'; direction: 'up' | 'down' }
+	/** Shift+Enter: add a row (on a group header, at the end of that group). */
+	| { kind: 'add' }
 	| { kind: 'none' };
 
 export interface KeyInput {
@@ -53,7 +55,7 @@ export function mapTableKey(event: KeyInput, active: number, rowCount: number): 
 		case ' ':
 			return { kind: 'toggle' };
 		case 'Enter':
-			return { kind: 'open' };
+			return event.shiftKey ? { kind: 'add' } : { kind: 'open' };
 		case 'Escape':
 			return { kind: 'clearSelection' };
 		case 'a':

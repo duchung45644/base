@@ -1,3 +1,4 @@
+import { SvelteSet } from 'svelte/reactivity';
 // Open/close state of tree rows and groups, and the lazy load behind opening a row whose
 // children are not loaded. The open sets themselves belong to the caller (bindable props);
 // only "loading" and "last load failed" live here, since nobody outside the table needs them.
@@ -75,9 +76,9 @@ export class RowExpansion<TRow> {
 			.filter((row) => (input.getChildren()?.(row)?.length ?? 0) > 0)
 			.map((row) => input.getRowId(row));
 		if (parentIds.length === 0 && groupKeys.length === 0) return undefined;
-		const open = input.expandedIds();
+		const open = new SvelteSet(input.expandedIds());
 		const expanded =
-			input.collapsedGroupKeys().length === 0 && parentIds.every((id) => open.includes(id));
+			input.collapsedGroupKeys().length === 0 && parentIds.every((id) => open.has(id));
 		const toggle = () => {
 			if (expanded) {
 				input.setExpandedIds([]);

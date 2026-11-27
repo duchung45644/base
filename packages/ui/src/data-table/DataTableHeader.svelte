@@ -64,6 +64,7 @@
 				<button
 					type="button"
 					aria-label={text}
+					aria-expanded={foldAll.expanded}
 					title={text}
 					data-testid="fold-all"
 					class="mr-1 -ml-1 flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-background hover:text-foreground"

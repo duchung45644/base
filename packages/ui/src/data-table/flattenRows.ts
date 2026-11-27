@@ -116,7 +116,10 @@ function orderGroups(firstSeen: string[], groupOrder: string[], includeEmpty: bo
 	const present = new Set(firstSeen);
 	const listed = groupOrder.filter((key) => includeEmpty || present.has(key));
 	const listedSet = new Set(listed);
-	return [...listed, ...firstSeen.filter((key) => !listedSet.has(key))];
+	const unlisted = firstSeen.filter((key) => !listedSet.has(key));
+	// The (None) group goes last unless the caller placed it, as Jira and Linear do.
+	const rest = [...unlisted.filter((key) => key !== ''), ...unlisted.filter((key) => key === '')];
+	return [...listed, ...rest];
 }
 
 /** A missing key (the caller's null/undefined too) is the empty key, labelled `noneLabel`. */
