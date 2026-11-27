@@ -133,6 +133,13 @@ export const CATALOG: readonly CatalogEntry[] = [
 		"import { Switch } from '@eiol/ui/switch';"
 	),
 	entry(
+		'forms',
+		'form-field',
+		'Form field',
+		'Label, control, description and error, wired for screen readers. The base of every form.',
+		"import { FormField } from '@eiol/ui/form-field';"
+	),
+	entry(
 		'display',
 		'badge',
 		'Badge',

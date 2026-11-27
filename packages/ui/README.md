@@ -33,6 +33,7 @@ import { toast } from '@eiol/ui/sonner';
 | `@eiol/ui/<shadcn part>` | button, input, label, checkbox, switch, select, dialog, alert-dialog, dropdown-menu, popover, tooltip, badge, card, separator, skeleton, avatar, sonner                                     |
 | `@eiol/ui/confirm`       | `await confirm({ title, description, tone: 'danger' })` → boolean; mount `<LazyConfirmHost />` once                                                                                         |
 | `@eiol/ui/form-dialog`   | dialog with a form; asks before discarding unsaved changes                                                                                                                                  |
+| `@eiol/ui/form-field`    | label + control + description + error, wired with for/id, aria-describedby, aria-invalid, aria-required; the base of every form row                                                         |
 | `@eiol/ui/data-table`    | virtual rows, sorting, selection + bulk bar, resize, column menu/order, filters, cell editing, keyboard, pinned columns, groups, tree rows, drag, add, pages, saved layout, motion, marquee |
 | `@eiol/ui/text`          | `setUiText()`                                                                                                                                                                               |
 | `@eiol/ui/theme`         | `ModeWatcher`, `mode`, `setMode`, `userPrefersMode` (dark mode)                                                                                                                             |
