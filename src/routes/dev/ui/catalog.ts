@@ -217,7 +217,9 @@ export const CATALOG: readonly CatalogEntry[] = [
 
 /** pages/<PascalCase id>Page.svelte — the file that holds an entry's examples. */
 export function buildPageFileName(id: string): string {
-	const pascal = id.replace(/(^|-)([a-z])/g, (_, __, letter: string) => letter.toUpperCase());
+	const pascal = id.replace(/(^|-)([a-z])/g, (_match, _separator, letter: string) =>
+		letter.toUpperCase()
+	);
 	return `${pascal}Page.svelte`;
 }
 

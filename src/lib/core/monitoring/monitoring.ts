@@ -81,13 +81,13 @@ async function loadSdk(dsn: string): Promise<void> {
 	earlyErrors.drain((item) => capture(Sentry, item));
 }
 
-function identify(Sentry: Sentry, claims: SessionClaims | null): void {
-	Sentry.setUser(claims ? { id: claims.userId } : null);
-	Sentry.setTag('workspace', claims?.workspaceId ?? null);
+function identify(sdk: Sentry, claims: SessionClaims | null): void {
+	sdk.setUser(claims ? { id: claims.userId } : null);
+	sdk.setTag('workspace', claims?.workspaceId ?? null);
 }
 
-function capture(Sentry: Sentry, { error, context }: EarlyError): void {
-	Sentry.captureException(error, context ? { extra: context } : undefined);
+function capture(sdk: Sentry, { error, context }: EarlyError): void {
+	sdk.captureException(error, context ? { extra: context } : undefined);
 }
 
 /** Reports a failure that was caught (and so would not reach Sentry on its own). */
