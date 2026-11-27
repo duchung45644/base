@@ -14,7 +14,9 @@ const SKIP = [
 // shadcn-svelte parts: one file per sub-part (dropdown-menu-item, -content…), written and updated
 // by `npm run ui:add`. Re-arranging them would break every update, so they keep shadcn's layout.
 const SHADCN_PARTS = new Set(
-	['alert-dialog', 'dialog', 'dropdown-menu', 'select'].map((name) => `packages/ui/src/${name}`)
+	['alert-dialog', 'calendar', 'dialog', 'dropdown-menu', 'range-calendar', 'select'].map(
+		(name) => `packages/ui/src/${name}`
+	)
 );
 
 const isCounted = (name) => /\.(ts|js|svelte)$/.test(name) && !/\.test\.ts$/.test(name);
