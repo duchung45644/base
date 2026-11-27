@@ -75,7 +75,8 @@
 	--warning: oklch(0.473 0.137 46.201);
 	--info: oklch(0.424 0.199 265.638);
 	--border: oklch(0.922 0 0);
-	--input: oklch(0.922 0 0);
+	/* Field borders and the off track of a switch: 3:1 against the background (WCAG 1.4.11). */
+	--input: oklch(0.65 0 0);
 	/* Focus: a solid blue edge (Jira style), the same blue as the info status. */
 	--ring: oklch(0.546 0.245 262.881);
 	--chart-1: oklch(0.646 0.222 41.116);
@@ -113,7 +114,7 @@
 	--warning: oklch(0.828 0.189 84.429);
 	--info: oklch(0.707 0.165 254.624);
 	--border: oklch(1 0 0 / 10%);
-	--input: oklch(1 0 0 / 15%);
+	--input: oklch(0.52 0 0);
 	--ring: oklch(0.707 0.165 254.624);
 	--chart-1: oklch(0.488 0.243 264.376);
 	--chart-2: oklch(0.696 0.17 162.48);
