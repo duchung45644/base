@@ -9,6 +9,8 @@ export type TableKeyAction =
 	| { kind: 'clearSelection' }
 	| { kind: 'expand' }
 	| { kind: 'collapse' }
+	/** Alt+ArrowUp/Down: move the active row among its siblings. */
+	| { kind: 'moveRow'; direction: 'up' | 'down' }
 	| { kind: 'none' };
 
 export interface KeyInput {
@@ -16,6 +18,7 @@ export interface KeyInput {
 	shiftKey: boolean;
 	ctrlKey: boolean;
 	metaKey: boolean;
+	altKey?: boolean;
 }
 
 /** One page of rows for PageUp/PageDown; the viewport shows about this many. */
@@ -28,6 +31,8 @@ export function mapTableKey(event: KeyInput, active: number, rowCount: number): 
 	const step = (to: number): TableKeyAction =>
 		event.shiftKey ? { kind: 'extend', to: clamp(to) } : { kind: 'move', to: clamp(to) };
 
+	if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown'))
+		return { kind: 'moveRow', direction: event.key === 'ArrowUp' ? 'up' : 'down' };
 	switch (event.key) {
 		case 'ArrowDown':
 			return step(active + 1);

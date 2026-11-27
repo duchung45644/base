@@ -225,9 +225,9 @@ test.describe('groups and tree rows', () => {
 	test('Space on a group header selects its rows; Enter folds it', async ({ page }) => {
 		const todo = groupRow(page, 'todo');
 		await expect(todo).toHaveAttribute('aria-posinset', '1');
-		await expect(todo).toHaveAttribute('aria-setsize', '3');
+		await expect(todo).toHaveAttribute('aria-setsize', '4');
 		await expect(todo).toHaveAttribute('aria-rowindex', '2');
-		await expect(treeGrid(page)).toHaveAttribute('aria-rowcount', '64');
+		await expect(treeGrid(page)).toHaveAttribute('aria-rowcount', '66');
 
 		await todo.click({ position: { x: 300, y: 10 } });
 		await page.keyboard.press('Enter');

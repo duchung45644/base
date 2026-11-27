@@ -13,6 +13,7 @@ const row = (
 	row: id,
 	depth: parentId ? 1 : 0,
 	parentId,
+	groupKey: undefined,
 	expandable,
 	expanded,
 	position: 1,

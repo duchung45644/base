@@ -2,7 +2,7 @@
 export interface DemoItem extends Record<string, unknown> {
 	id: string;
 	title: string;
-	status: 'todo' | 'doing' | 'done';
+	status: 'todo' | 'doing' | 'done' | 'blocked';
 	assignee: string;
 	due: Date;
 	estimate: number;
@@ -32,4 +32,9 @@ export function buildDemoChildren(parent: DemoItem, count = 3): DemoItem[] {
 		title: `${parent.title}.${i + 1}`,
 		estimate: ((parent.estimate + i * 3) % 16) + 1
 	}));
+}
+
+/** A row typed into the add row: only its title is known. */
+export function buildDemoRow(id: string, title: string, status: DemoItem['status']): DemoItem {
+	return { id, title, status, assignee: '—', due: new Date(START), estimate: 1 };
 }

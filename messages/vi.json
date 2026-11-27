@@ -32,5 +32,10 @@
 	"common_expand": "Mở rộng",
 	"common_collapse": "Thu gọn",
 	"common_load_failed": "Không tải được. Mở lại để thử lại.",
-	"common_select_group": "Chọn tất cả trong {group}"
+	"common_select_group": "Chọn tất cả trong {group}",
+	"common_drag_handle": "Kéo để di chuyển",
+	"common_add_row": "Thêm dòng",
+	"common_add_child": "Thêm dòng con",
+	"common_new_row_placeholder": "Nhập tên rồi nhấn Enter",
+	"common_create_failed": "Chưa lưu được. Nhấn Enter để thử lại."
 }

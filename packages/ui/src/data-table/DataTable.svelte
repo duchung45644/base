@@ -1,17 +1,29 @@
 <script lang="ts" generics="TRow extends RowData">
 	import type { RowData } from '@tanstack/svelte-table';
 	import { createVirtualizer } from '@tanstack/svelte-virtual';
-	import type { Snippet } from 'svelte';
+	import Plus from '@lucide/svelte/icons/plus';
+	import { tick, type Snippet } from 'svelte';
 	import { get } from 'svelte/store';
 	import { uiText } from '../text/uiText.svelte.ts';
 	import BulkBar from './BulkBar.svelte';
 	import { createDataTable } from './createDataTable.svelte.ts';
-	import type { BulkAction, DataColumn, RowAction, SortRule } from './dataTable.types.ts';
+	import type {
+		BulkAction,
+		DataColumn,
+		RowAction,
+		RowDraft,
+		RowMove,
+		SortRule
+	} from './dataTable.types.ts';
 	import DataTableBody from './DataTableBody.svelte';
 	import DataTableHeader from './DataTableHeader.svelte';
 	import { collectTree, flattenRows, type FlatItem, type RowGroup } from './flattenRows.ts';
 	import { GridFocus } from './gridFocus.svelte.ts';
-	import { dispatchGridKey, selectGroup, type GridKeyContext } from './gridKeyDispatch.ts';
+	import { resolveKeyboardMove } from './dropTarget.ts';
+	import { dispatchGridKey, selectGroup } from './gridKeyDispatch.ts';
+	import { InlineCreate } from './inlineCreate.svelte.ts';
+	import { INPUT_ITEM_ID, withCreateItems } from './inlineItems.ts';
+	import { RowDrag } from './rowDrag.svelte.ts';
 	import { RowExpansion } from './rowExpansion.svelte.ts';
 	import {
 		buildGridTemplate,
@@ -49,8 +61,11 @@
 		 * function to give that group a name (and to translate labels).
 		 */
 		groupBy?: string | ((row: TRow) => RowGroup);
-		/** Group keys in display order; unlisted groups follow in order of first appearance. */
-		groupOrder?: string[];
+		/** Group keys in display order; unlisted groups follow in order of first appearance.
+		 *  A `{ key, label }` entry names a group that has no rows. */
+		groupOrder?: (string | RowGroup)[];
+		/** Groups listed in groupOrder show even when empty. */
+		showEmptyGroups?: boolean;
 		/** Row count per group key when more exist than are loaded (e.g. the server's total). */
 		groupTotals?: Record<string, number>;
 		collapsedGroupKeys?: string[];
@@ -62,6 +77,11 @@
 		loadChildren?: (row: TRow) => Promise<void>;
 		/** Open tree rows; all closed by default. */
 		expandedIds?: string[];
+		/** Turns on dragging rows (and Alt+ArrowUp/Down). The table only reports the move; the
+		 *  caller moves its rows. Off while a sort is on: order is manual only when unsorted. */
+		onmove?: (move: RowMove) => void;
+		/** Turns on inline add rows. Resolve with the new row's id; reject to keep the text. */
+		oncreate?: (draft: RowDraft) => Promise<string>;
 	}
 
 	let {
@@ -83,12 +103,15 @@
 		class: className = '',
 		groupBy,
 		groupOrder,
+		showEmptyGroups = false,
 		groupTotals,
 		collapsedGroupKeys = $bindable([]),
 		getChildren,
 		hasChildren,
 		loadChildren,
-		expandedIds = $bindable([])
+		expandedIds = $bindable([]),
+		onmove,
+		oncreate
 	}: Props = $props();
 
 	// TanStack sorts every known row as one flat list; flattenRows puts children back under
@@ -133,7 +156,8 @@
 			return { key: label, label };
 		};
 	});
-	const items: FlatItem<TRow>[] = $derived(
+	const create = new InlineCreate(() => oncreate);
+	const rowItems: FlatItem<TRow>[] = $derived(
 		flattenRows({
 			sorted: sortedRows.map((row) => row.original),
 			getRowId,
@@ -144,9 +168,27 @@
 			loadingIds: new Set(expansion.loadingIds),
 			groupBy: resolveGroup,
 			groupOrder,
+			showEmptyGroups,
 			groupTotals,
 			collapsedGroupKeys: new Set(collapsedGroupKeys)
 		})
+	);
+	const items = $derived(withCreateItems(rowItems, oncreate !== undefined, create.place));
+	const draggable = $derived(onmove !== undefined && sorting.length === 0);
+	let bodyElement = $state<HTMLElement>();
+	const drag = new RowDrag<TRow>({
+		items: () => items,
+		body: () => bodyElement,
+		scroller: () => scrollElement,
+		nest: () => treeMode,
+		selectedIds: () => selectedIds,
+		parentOf: () => tree.parentOf,
+		onmove: (move) => onmove?.(move)
+	});
+	const actions: RowAction<TRow>[] = $derived(
+		treeMode && oncreate
+			? [...rowActions, { label: uiText.current.addChild, icon: Plus, run: openChild }]
+			: rowActions
 	);
 	const selectedSet = $derived(new Set(selectedIds));
 	// Select-all covers the rows on screen, the same as a Shift range: never rows hidden
@@ -154,7 +196,7 @@
 	const visibleRowIds = $derived(items.flatMap((item) => (item.kind === 'row' ? [item.id] : [])));
 	const visibleSelected = $derived(visibleRowIds.filter((id) => selectedSet.has(id)).length);
 	const failedSet = $derived(new Set(expansion.failedIds));
-	const withActions = $derived(rowActions.length > 0);
+	const withActions = $derived(actions.length > 0);
 	const sizes = $derived(table.getVisibleLeafColumns().map((column) => column.getSize()));
 	const gridTemplate = $derived(buildGridTemplate(sizes, selectable, withActions));
 	const gridWidth = $derived(
@@ -173,13 +215,16 @@
 	const activeIndex = $derived(focus.activeIndex);
 
 	// The virtual adapter is a Svelte store and does not follow getters: push changes in.
+	// Before the DOM update (pre): with a plain effect the rows would first be drawn with the
+	// previous item keys over the new items, and a keyed block would swap its content (an
+	// input row turned into a data row, losing focus) before the keys caught up.
 	const virtualizer = createVirtualizer<HTMLDivElement, HTMLDivElement>({
 		count: 0,
 		getScrollElement: () => scrollElement ?? null,
 		estimateSize: () => ROW_HEIGHT_PX,
 		overscan: 8
 	});
-	$effect(() => {
+	$effect.pre(() => {
 		get(virtualizer).setOptions({
 			count: items.length,
 			getScrollElement: () => scrollElement ?? null,
@@ -201,45 +246,65 @@
 		get(virtualizer).scrollToIndex(index, { align: 'auto' });
 	}
 
-	const keyContext: GridKeyContext<TRow> = {
-		get items() {
-			return items;
-		},
-		get activeIndex() {
-			return activeIndex;
-		},
-		get anchorIndex() {
-			return focus.anchorIndex;
-		},
-		get treeMode() {
-			return treeMode;
-		},
-		get grouped() {
-			return grouped;
-		},
-		get selectable() {
-			return selectable;
-		},
-		get selectedIds() {
-			return selectedIds;
-		},
-		get visibleRowIds() {
-			return visibleRowIds;
-		},
-		setSelectedIds: (ids) => (selectedIds = ids),
-		moveTo,
-		toggleRowSelected: (id) => modelRowsById.get(id)?.toggleSelected(),
-		openRow: (id) => {
-			const row = modelRowsById.get(id);
-			if (row) onopen?.(row.original);
-		},
-		expandRow: (row) => expansion.expand(row),
-		collapseRow: (id) => expansion.collapse(id),
-		toggleGroup: (key) => expansion.toggleGroup(key)
-	};
+	function handleKeydown(event: KeyboardEvent): void {
+		dispatchGridKey(event, {
+			items,
+			activeIndex,
+			anchorIndex: focus.anchorIndex,
+			treeMode,
+			grouped,
+			selectable,
+			selectedIds,
+			visibleRowIds,
+			setSelectedIds: (ids) => (selectedIds = ids),
+			moveTo,
+			toggleRowSelected: (id) => modelRowsById.get(id)?.toggleSelected(),
+			openRow: (id) => {
+				const row = modelRowsById.get(id);
+				if (row) onopen?.(row.original);
+			},
+			expandRow: (row) => expansion.expand(row),
+			collapseRow: (id) => expansion.collapse(id),
+			toggleGroup: (key) => expansion.toggleGroup(key),
+			moveRow: draggable ? moveRowByKey : undefined,
+			openAdd: oncreate ? openInGroup : undefined
+		});
+	}
+
+	function moveRowByKey(index: number, direction: 'up' | 'down'): void {
+		const target = resolveKeyboardMove(items, index, direction);
+		const id = items[index]?.id;
+		if (target && id !== undefined) onmove?.({ ids: [id], target });
+	}
+
+	function openChild(row: TRow): void {
+		const item = items.find((candidate) => candidate.id === getRowId(row));
+		if (item?.kind !== 'row') return;
+		expansion.expand(row);
+		create.openChild(items, item);
+		revealInput();
+	}
+
+	/** Brings the input just opened into view once the virtualizer has counted it. */
+	function openInGroup(groupKey: string | undefined): void {
+		create.openInGroup(items, groupKey);
+		revealInput();
+	}
+
+	function revealInput(): void {
+		void tick().then(() => {
+			const index = items.findIndex((item) => item.id === INPUT_ITEM_ID);
+			if (index >= 0) get(virtualizer).scrollToIndex(index, { align: 'auto' });
+		});
+	}
+
+	function closeInput(): void {
+		create.close();
+		scrollElement?.focus();
+	}
 
 	const selectRows = (rowIds: string[], selected: boolean) =>
-		selectGroup(keyContext, rowIds, selected);
+		selectGroup({ selectedIds, setSelectedIds: (ids) => (selectedIds = ids) }, rowIds, selected);
 </script>
 
 <div
@@ -258,7 +323,7 @@
 		aria-activedescendant={rowDomId(activeIndex)}
 		tabindex="0"
 		class="relative min-h-0 flex-1 overflow-auto rounded-lg border border-border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-		onkeydown={(event) => dispatchGridKey(event, keyContext)}
+		onkeydown={handleKeydown}
 	>
 		<DataTableHeader
 			{table}
@@ -283,7 +348,7 @@
 				{modelRowsById}
 				{columnsById}
 				{selectable}
-				{rowActions}
+				rowActions={actions}
 				{treeMode}
 				{grouped}
 				{selectedSet}
@@ -293,6 +358,12 @@
 				ontogglerow={(row) => expansion.toggle(row)}
 				ontogglegroup={(key) => expansion.toggleGroup(key)}
 				onselectgroup={selectRows}
+				bind:element={bodyElement}
+				drag={draggable ? drag : undefined}
+				create={oncreate ? create : undefined}
+				onaddgap={(gap) => create.openAtGap(items, gap) && revealInput()}
+				onadd={openInGroup}
+				oncloseinput={closeInput}
 			/>
 		{/if}
 	</div>

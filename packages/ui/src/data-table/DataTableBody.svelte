@@ -2,11 +2,21 @@
 	import type { Row, RowData } from '@tanstack/svelte-table';
 	import type { VirtualItem } from '@tanstack/svelte-virtual';
 	import type { dataTableFeatures } from './createDataTable.svelte.ts';
+	import DataTableAddRow from './DataTableAddRow.svelte';
 	import type { DataColumn, RowAction } from './dataTable.types.ts';
 	import DataTableGroupRow from './DataTableGroupRow.svelte';
+	import DataTableInputRow from './DataTableInputRow.svelte';
 	import DataTableLoadingRow from './DataTableLoadingRow.svelte';
 	import DataTableRow from './DataTableRow.svelte';
+	import { resolveSlot } from './dropTarget.ts';
 	import type { FlatItem } from './flattenRows.ts';
+	import type { InlineCreate } from './inlineCreate.svelte.ts';
+	import { INDENT_PX, ROW_HEIGHT_PX, SELECTION_COLUMN_PX } from './layout.ts';
+	import type { RowDrag } from './rowDrag.svelte.ts';
+	import RowGapAdd from './RowGapAdd.svelte';
+
+	/** How close to a border the pointer must be for the "+" to show there. */
+	const GAP_REACH_PX = 6;
 
 	// The virtualised rows of DataTable: one component per kind of flat item.
 	interface Props {
@@ -28,6 +38,15 @@
 		ontogglerow: (row: TRow) => void;
 		ontogglegroup: (key: string) => void;
 		onselectgroup: (rowIds: string[], selected: boolean) => void;
+		/** The rows' element, for pointer maths. */
+		element?: HTMLElement;
+		/** Set when rows can be dragged. */
+		drag?: RowDrag<TRow>;
+		/** Set when rows can be added inline. */
+		create?: InlineCreate;
+		onaddgap: (gap: number) => void;
+		onadd: (groupKey: string | undefined) => void;
+		oncloseinput: () => void;
 	}
 
 	let {
@@ -48,11 +67,42 @@
 		onopen,
 		ontogglerow,
 		ontogglegroup,
-		onselectgroup
+		onselectgroup,
+		element = $bindable(),
+		drag,
+		create,
+		onaddgap,
+		onadd,
+		oncloseinput
 	}: Props = $props();
+
+	const level = (depth: number) => (treeMode || grouped ? depth + (grouped ? 2 : 1) : undefined);
+	const drop = $derived(drag?.drop);
+	const dragging = $derived((drag?.draggedIds.length ?? 0) > 0);
+	/** Border under the pointer that shows the "+"; undefined = none. */
+	let hoverGap = $state<number>();
+
+	function trackGap(event: PointerEvent): void {
+		if (!create || dragging || !element) return;
+		const y = event.clientY - element.getBoundingClientRect().top;
+		const gap = Math.round(y / ROW_HEIGHT_PX);
+		const nearInput = items[gap - 1]?.kind === 'input' || items[gap]?.kind === 'input';
+		const usable =
+			Math.abs(y - gap * ROW_HEIGHT_PX) <= GAP_REACH_PX &&
+			!nearInput &&
+			resolveSlot(items, gap) !== undefined;
+		hoverGap = usable ? gap : undefined;
+	}
 </script>
 
-<div role="rowgroup" class="relative" style:height="{totalSize}px">
+<div
+	bind:this={element}
+	role="rowgroup"
+	class="relative"
+	style:height="{totalSize}px"
+	onpointermove={trackGap}
+	onpointerleave={() => (hoverGap = undefined)}
+>
 	{#each virtualItems as virtualItem (virtualItem.key)}
 		{@const item = items[virtualItem.index]}
 		{@const domId = `${domPrefix}-${item?.id}`}
@@ -77,6 +127,27 @@
 				ontoggle={() => ontogglegroup(item.key)}
 				onselect={(selected) => onselectgroup(item.rowIds, selected)}
 			/>
+		{:else if item?.kind === 'input' && create}
+			<DataTableInputRow
+				{domId}
+				level={level(item.depth)}
+				{rowIndex}
+				depth={item.depth}
+				{selectable}
+				top={virtualItem.start}
+				{create}
+				onclose={oncloseinput}
+			/>
+		{:else if item?.kind === 'add'}
+			<DataTableAddRow
+				{domId}
+				level={level(0)}
+				{rowIndex}
+				{selectable}
+				{active}
+				top={virtualItem.start}
+				onadd={() => onadd(item.groupKey)}
+			/>
 		{:else if item?.kind === 'loading'}
 			<DataTableLoadingRow
 				{domId}
@@ -86,7 +157,7 @@
 				{selectable}
 				top={virtualItem.start}
 			/>
-		{:else if item}
+		{:else if item?.kind === 'row'}
 			{@const row = modelRowsById.get(item.id)}
 			{#if row}
 				<DataTableRow
@@ -113,8 +184,26 @@
 					ontoggle={() => ontogglerow(item.row)}
 					onactivate={() => onactivate(virtualItem.index)}
 					onopen={() => onopen(row.original)}
+					ondragstart={drag ? (event) => drag.start(event, item.id) : undefined}
+					dragging={drag?.moving.has(item.id)}
+					dropInto={drop?.kind === 'nest' && drop.index === virtualItem.index}
 				/>
 			{/if}
 		{/if}
 	{/each}
+	{#if drop?.kind === 'line'}
+		{@const left = (selectable ? SELECTION_COLUMN_PX : 0) + drop.depth * (treeMode ? INDENT_PX : 0)}
+		<div
+			aria-hidden="true"
+			data-drop-line="true"
+			class="pointer-events-none absolute z-10 h-0.5 -translate-y-1/2 bg-primary"
+			style:top="{drop.lineIndex * ROW_HEIGHT_PX}px"
+			style:left="{left}px"
+			style:width="calc(var(--dt-width) - {left}px)"
+		></div>
+	{/if}
+	{#if hoverGap !== undefined && !dragging}
+		{@const gap = hoverGap}
+		<RowGapAdd top={gap * ROW_HEIGHT_PX} onadd={() => onaddgap(gap)} />
+	{/if}
 </div>

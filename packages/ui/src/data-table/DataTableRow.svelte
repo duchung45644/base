@@ -2,6 +2,7 @@
 	import type { Row, RowData } from '@tanstack/svelte-table';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
+	import GripVertical from '@lucide/svelte/icons/grip-vertical';
 	import { buttonVariants } from '../button/index.ts';
 	import { Checkbox } from '../checkbox/index.ts';
 	import * as DropdownMenu from '../dropdown-menu/index.ts';
@@ -26,6 +27,12 @@
 		/** Set when the table shows a tree or groups; then the row carries treegrid attributes. */
 		tree?: TreeRowPlace;
 		ontoggle?: () => void;
+		/** Set when rows can be dragged: the handle shown on hover starts a drag. */
+		ondragstart?: (event: PointerEvent) => void;
+		/** This row moves with the current drag. */
+		dragging?: boolean;
+		/** The current drag would make the dragged rows this row's children. */
+		dropInto?: boolean;
 	}
 
 	let {
@@ -40,12 +47,32 @@
 		onactivate,
 		onopen,
 		tree,
-		ontoggle
+		ontoggle,
+		ondragstart,
+		dragging = false,
+		dropInto = false
 	}: Props = $props();
 
 	const selected = $derived(row.getIsSelected());
 	const alignClass = { start: 'justify-start', center: 'justify-center', end: 'justify-end' };
 </script>
+
+{#snippet dragHandle()}
+	{#if ondragstart}
+		<!-- touch-none: on a phone the press drags the row instead of scrolling the page. -->
+		<button
+			type="button"
+			tabindex={-1}
+			aria-label={uiText.current.dragHandle}
+			data-drag-handle="true"
+			class="absolute top-0 left-0 flex h-full w-3.5 cursor-grab touch-none items-center justify-center text-muted-foreground opacity-0 group-hover:opacity-100 active:cursor-grabbing"
+			onpointerdown={ondragstart}
+			onclick={(event: MouseEvent) => event.stopPropagation()}
+		>
+			<GripVertical class="size-3.5" />
+		</button>
+	{/if}
+{/snippet}
 
 <!-- Row click opens; the checkbox and the ⋮ menu stop it so they only do their own job.
      Keys are handled once by the grid (aria-activedescendant points at this row), not per row. -->
@@ -60,9 +87,11 @@
 	aria-expanded={tree?.expandable ? tree.expanded : undefined}
 	aria-setsize={tree?.siblingCount}
 	aria-posinset={tree?.position}
-	class="absolute left-0 grid cursor-pointer border-b border-border text-sm hover:bg-muted/50 data-[active=true]:bg-accent data-[selected=true]:bg-primary/5"
+	class="group absolute left-0 grid cursor-pointer border-b border-border text-sm hover:bg-muted/50 data-[active=true]:bg-accent data-[dragging=true]:opacity-50 data-[drop-into=true]:bg-primary/10 data-[drop-into=true]:ring-2 data-[drop-into=true]:ring-primary data-[drop-into=true]:ring-inset data-[selected=true]:bg-primary/5"
 	data-active={active}
 	data-selected={selected}
+	data-dragging={dragging}
+	data-drop-into={dropInto}
 	style:grid-template-columns="var(--dt-columns)"
 	style:width="var(--dt-width)"
 	style:height="{ROW_HEIGHT_PX}px"
@@ -94,12 +123,15 @@
 		{@const column = columnsById.get(cell.column.id)}
 		<div
 			role="gridcell"
-			class="flex min-w-0 items-center px-3 {alignClass[column?.align ?? 'start']}"
+			class="flex min-w-0 items-center px-3 {alignClass[column?.align ?? 'start']} {cellIndex === 0
+				? 'relative'
+				: ''}"
 			style={buildPinnedStyle(
 				cell.column.getIsPinned() ? cell.column.getStart('start') : false,
 				selectable
 			)}
 		>
+			{#if cellIndex === 0}{@render dragHandle()}{/if}
 			{#if tree?.indent && cellIndex === 0}
 				<span class="flex shrink-0 items-center" style:padding-left="{tree.depth * INDENT_PX}px">
 					{#if tree.expandable}

@@ -31,7 +31,12 @@
 		collapse: m.common_collapse(),
 		loading: m.common_loading(),
 		loadFailed: m.common_load_failed(),
-		selectGroup: (group) => m.common_select_group({ group })
+		selectGroup: (group) => m.common_select_group({ group }),
+		dragHandle: m.common_drag_handle(),
+		addRow: m.common_add_row(),
+		addChild: m.common_add_child(),
+		newRowPlaceholder: m.common_new_row_placeholder(),
+		createFailed: m.common_create_failed()
 	});
 </script>
 

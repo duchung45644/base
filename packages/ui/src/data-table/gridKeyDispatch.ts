@@ -21,6 +21,10 @@ export interface GridKeyContext<TRow> {
 	expandRow: (row: TRow) => void;
 	collapseRow: (id: string) => void;
 	toggleGroup: (key: string) => void;
+	/** Alt+Arrow on a row; absent when rows cannot be moved. */
+	moveRow?: (index: number, direction: 'up' | 'down') => void;
+	/** Enter or Space on an "Add row" item. */
+	openAdd?: (groupKey: string | undefined) => void;
 }
 
 export function dispatchGridKey<TRow>(event: KeyboardEvent, context: GridKeyContext<TRow>): void {
@@ -34,7 +38,17 @@ export function dispatchGridKey<TRow>(event: KeyboardEvent, context: GridKeyCont
 		applyTreeKey(context, action.kind);
 		return;
 	}
+	if (action.kind === 'moveRow') {
+		if (!context.moveRow) return;
+		event.preventDefault();
+		context.moveRow(activeIndex, action.direction);
+		return;
+	}
 	event.preventDefault();
+	if (item?.kind === 'add' && (action.kind === 'toggle' || action.kind === 'open')) {
+		context.openAdd?.(item.groupKey);
+		return;
+	}
 	if (item?.kind === 'group' && (action.kind === 'toggle' || action.kind === 'open')) {
 		// Space selects (grid convention) when rows are selectable; Enter and arrows fold.
 		if (action.kind === 'toggle' && context.selectable) {

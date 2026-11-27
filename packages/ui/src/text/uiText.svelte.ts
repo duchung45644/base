@@ -25,6 +25,11 @@ export interface UiText {
 	loadFailed: string;
 	/** Label of a group's "select all in group" checkbox. */
 	selectGroup: (group: string) => string;
+	dragHandle: string;
+	addRow: string;
+	addChild: string;
+	newRowPlaceholder: string;
+	createFailed: string;
 }
 
 class UiTextStore {
@@ -48,7 +53,12 @@ class UiTextStore {
 		collapse: 'Collapse',
 		loading: 'Loading…',
 		loadFailed: 'Could not load. Open again to retry.',
-		selectGroup: (group) => `Select all in ${group}`
+		selectGroup: (group) => `Select all in ${group}`,
+		dragHandle: 'Drag to move',
+		addRow: 'Add row',
+		addChild: 'Add sub-row',
+		newRowPlaceholder: 'Type a name, then Enter',
+		createFailed: 'Could not save. Press Enter to try again.'
 	});
 }
 

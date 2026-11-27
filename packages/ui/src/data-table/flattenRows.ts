@@ -41,13 +41,25 @@ export type FlatItem<TRow> =
 			row: TRow;
 			depth: number;
 			parentId: string | undefined;
+			/** Group of the row's top-level ancestor; undefined when the table is not grouped. */
+			groupKey: string | undefined;
 			expandable: boolean;
 			expanded: boolean;
 			/** Position among its siblings, 1-based, for aria-posinset / aria-setsize. */
 			position: number;
 			siblingCount: number;
 	  }
-	| { kind: 'loading'; id: string; parentId: string; depth: number };
+	| { kind: 'loading'; id: string; parentId: string; depth: number }
+	/** The inline "new row" input (inlineItems.ts places it). */
+	| {
+			kind: 'input';
+			id: string;
+			parentId: string | undefined;
+			depth: number;
+			groupKey: string | undefined;
+	  }
+	/** "Add row" in an empty table or an empty open group (inlineItems.ts places it). */
+	| { kind: 'add'; id: string; parentId: undefined; depth: 0; groupKey: string | undefined };
 
 export interface FlattenInput<TRow> {
 	/** Every known row in display order (TanStack's sorted output). */
@@ -58,8 +70,11 @@ export interface FlattenInput<TRow> {
 	expandedIds: ReadonlySet<string>;
 	loadingIds: ReadonlySet<string>;
 	groupBy?: (row: TRow) => RowGroup;
-	/** Group keys in the order to show; groups not listed follow in order of first appearance. */
-	groupOrder?: string[];
+	/** Group keys in the order to show; groups not listed follow in order of first appearance.
+	 *  A `RowGroup` entry also names the group when it has no rows to take a label from. */
+	groupOrder?: (string | RowGroup)[];
+	/** Listed groups (groupOrder) are shown even with no rows. */
+	showEmptyGroups?: boolean;
 	groupTotals?: Record<string, number>;
 	collapsedGroupKeys: ReadonlySet<string>;
 }
@@ -89,10 +104,9 @@ export const loadingItemId = (parentId: string) => `${LOADING_PREFIX}${parentId}
 export const loadingParentId = (id: string) =>
 	id.startsWith(LOADING_PREFIX) ? id.slice(LOADING_PREFIX.length) : undefined;
 
-function orderGroups(firstSeen: string[], groupOrder: string[] | undefined): string[] {
-	if (!groupOrder) return firstSeen;
+function orderGroups(firstSeen: string[], groupOrder: string[], includeEmpty: boolean): string[] {
 	const present = new Set(firstSeen);
-	const listed = groupOrder.filter((key) => present.has(key));
+	const listed = groupOrder.filter((key) => includeEmpty || present.has(key));
 	const listedSet = new Set(listed);
 	return [...listed, ...firstSeen.filter((key) => !listedSet.has(key))];
 }
@@ -107,7 +121,12 @@ export function flattenRows<TRow>(input: FlattenInput<TRow>): FlatItem<TRow>[] {
 		else childrenOf.set(parentId, [...(childrenOf.get(parentId) ?? []), row]);
 	}
 
-	const emitSubtree = (siblings: TRow[], depth: number, parentId: string | undefined) => {
+	const emitSubtree = (
+		siblings: TRow[],
+		depth: number,
+		parentId: string | undefined,
+		groupKey: string | undefined
+	) => {
 		const out: FlatItem<TRow>[] = [];
 		siblings.forEach((row, index) => {
 			const id = getRowId(row);
@@ -119,6 +138,7 @@ export function flattenRows<TRow>(input: FlattenInput<TRow>): FlatItem<TRow>[] {
 				row,
 				depth,
 				parentId,
+				groupKey,
 				expandable,
 				expanded,
 				position: index + 1,
@@ -127,13 +147,13 @@ export function flattenRows<TRow>(input: FlattenInput<TRow>): FlatItem<TRow>[] {
 			if (!expanded) return;
 			if (input.loadingIds.has(id))
 				out.push({ kind: 'loading', id: loadingItemId(id), parentId: id, depth: depth + 1 });
-			else out.push(...emitSubtree(childrenOf.get(id) ?? [], depth + 1, id));
+			else out.push(...emitSubtree(childrenOf.get(id) ?? [], depth + 1, id, groupKey));
 		});
 		return out;
 	};
 
 	const groupBy = input.groupBy;
-	if (!groupBy) return emitSubtree(roots, 0, undefined);
+	if (!groupBy) return emitSubtree(roots, 0, undefined, undefined);
 
 	const byKey = new Map<string, { group: RowGroup; rows: TRow[] }>();
 	for (const row of roots) {
@@ -148,11 +168,20 @@ export function flattenRows<TRow>(input: FlattenInput<TRow>): FlatItem<TRow>[] {
 		return [id, ...(childrenOf.get(id) ?? []).flatMap(descendantIds)];
 	};
 
-	const keys = orderGroups([...byKey.keys()], input.groupOrder);
+	const listed = (input.groupOrder ?? []).map((entry) =>
+		typeof entry === 'string' ? { key: entry, label: entry } : entry
+	);
+	const keys = orderGroups(
+		[...byKey.keys()],
+		listed.map((group) => group.key),
+		input.showEmptyGroups ?? false
+	);
+	const listedByKey = new Map(listed.map((group) => [group.key, group]));
 	return keys.flatMap((key, index) => {
-		const bucket = byKey.get(key);
-		if (!bucket) return [];
-		const { group, rows } = bucket;
+		const { group, rows } = byKey.get(key) ?? {
+			group: listedByKey.get(key) ?? { key, label: key },
+			rows: []
+		};
 		const collapsed = input.collapsedGroupKeys.has(key);
 		const header: FlatItem<TRow> = {
 			kind: 'group',
@@ -166,6 +195,6 @@ export function flattenRows<TRow>(input: FlattenInput<TRow>): FlatItem<TRow>[] {
 			position: index + 1,
 			siblingCount: keys.length
 		};
-		return collapsed ? [header] : [header, ...emitSubtree(rows, 0, undefined)];
+		return collapsed ? [header] : [header, ...emitSubtree(rows, 0, undefined, key)];
 	});
 }

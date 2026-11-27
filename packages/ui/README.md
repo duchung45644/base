@@ -33,7 +33,7 @@ import { toast } from '@eiol/ui/sonner';
 | `@eiol/ui/<shadcn part>` | button, input, label, checkbox, switch, select, dialog, alert-dialog, dropdown-menu, tooltip, badge, card, separator, skeleton, avatar, sonner |
 | `@eiol/ui/confirm`       | `await confirm({ title, description, tone: 'danger' })` → boolean; mount `<ConfirmHost />` once                                                |
 | `@eiol/ui/form-dialog`   | dialog with a form; asks before discarding unsaved changes                                                                                     |
-| `@eiol/ui/data-table`    | virtual rows, sorting, selection + bulk bar, resize, column picker, keyboard, pinned columns, groups, tree rows                                |
+| `@eiol/ui/data-table`    | virtual rows, sorting, selection + bulk bar, resize, column picker, keyboard, pinned columns, groups, tree rows, drag, add                     |
 | `@eiol/ui/text`          | `setUiText()`                                                                                                                                  |
 | `@eiol/ui/theme`         | `ModeWatcher` (dark mode)                                                                                                                      |
 | `@eiol/ui/cn`            | class-name merge helper                                                                                                                        |
@@ -69,6 +69,44 @@ Both are optional and work together: a group holds top-level rows, each with its
 - **State**: `expandedIds` and `collapsedGroupKeys` are bindable; rows start closed, groups open.
 - **Keyboard** (WAI-ARIA treegrid): ArrowRight opens a row or steps to its first child; ArrowLeft
   closes it or steps to its parent / group header. Enter or Space toggles a group header.
+
+## DataTable: drag to move, inline add
+
+Both are opt-in by passing a callback. The table never changes your data: it says where rows
+go, and you update your rows at once (optimistic), then save.
+
+```svelte
+<DataTable
+	{rows}
+	{columns}
+	getRowId={(row) => row.id}
+	label="Tasks"
+	onmove={({ ids, target }) => moveTasks(ids, target)}
+	oncreate={async ({ text, parentId, groupKey, beforeId, afterId }) => (await createTask(text)).id}
+	groupOrder={['todo', 'doing', { key: 'blocked', label: 'Blocked' }]}
+	showEmptyGroups
+/>
+```
+
+- **Target**: `{ parentId: string | null, groupKey?, beforeId? | afterId? }`. Neither neighbour
+  means the end of the parent's children (or of the group). `ids` (onmove) are the moved rows
+  whose parent is not moved with them, in display order; their children travel along.
+- **Drag** (`onmove`): a handle shows on row hover (pointer events: mouse, pen and touch; the list
+  scrolls itself near its top and bottom edges). Dragging a checked row moves every checked
+  row on screen. A line shows where rows land; with tree rows on, the middle half of a row
+  highlights it and makes the rows its children, the top and bottom quarters reorder. Moving
+  into another group is allowed (`groupKey` says which). A row never lands in its own subtree.
+  Esc cancels. **Keyboard**: Alt+ArrowUp/Down moves the active row among its siblings.
+- **Off while sorted**: with a sort on, the handle is hidden and Alt+Arrow does nothing, as in
+  Linear and Jira: a manual order only means something when rows show in that order.
+- **Add** (`oncreate`): a "+" appears at the left end of the border nearest the pointer; it opens
+  an input row right there. With tree rows on, the row menu gets "Add sub-row". An empty table
+  or an empty open group (see `showEmptyGroups`) shows an "Add row" item. Enter calls
+  `oncreate`; resolve with the new row's id and the input stays open under it for the next
+  one. Reject and the text stays with an error. Esc, or leaving it empty, closes it. Sorting
+  stays as it is: a new row shows where the sort puts it.
+- **Empty groups**: `showEmptyGroups` shows every group listed in `groupOrder`; give a
+  `{ key, label }` entry to name a group that has no rows to take its label from.
 
 ## Adding a shadcn-svelte part
 

@@ -1,18 +1,14 @@
 <script lang="ts">
 	import { DataTable, type DataColumn, type SortRule } from '@eiol/ui/data-table';
-	import { buildDemoChildren, buildDemoItems, type DemoItem } from './tableDemoData.ts';
+	import type { DemoItem } from './tableDemoData.ts';
+	import { FAILING_TEXT, FLAKY_ID, TreeDemoState } from './treeDemoState.svelte.ts';
 
-	const LOAD_DELAY_MS = 600;
-	/** This row's first load fails, to show the retry path. */
-	const FLAKY_ID = 'item-10';
-
-	const items = buildDemoItems(60);
-	let childrenById = $state<Record<string, DemoItem[]>>({});
-	let failedOnce = false;
+	const demo = new TreeDemoState();
 	let sorting = $state<SortRule[]>([]);
 	let selectedIds = $state<string[]>([]);
 	let expandedIds = $state<string[]>([]);
 	let collapsedGroupKeys = $state<string[]>([]);
+	let lastMove = $state('—');
 
 	const columns: DataColumn<DemoItem>[] = [
 		{ id: 'title', header: 'Title', value: (r) => r.title, size: 260, sortable: true },
@@ -27,42 +23,41 @@
 			align: 'end'
 		}
 	];
-
-	// Every second top-level row has sub-items; sub-items have none.
-	const hasChildren = (row: DemoItem) => !row.id.includes('.') && Number(row.id.slice(5)) % 2 === 0;
-
-	async function loadChildren(row: DemoItem): Promise<void> {
-		await new Promise((done) => setTimeout(done, LOAD_DELAY_MS));
-		if (row.id === FLAKY_ID && !failedOnce) {
-			failedOnce = true;
-			throw new Error('demo: first load fails');
-		}
-		childrenById = { ...childrenById, [row.id]: buildDemoChildren(row) };
-	}
 </script>
 
 <section class="grid gap-4" aria-labelledby="tree-table-title">
 	<h2 id="tree-table-title" class="text-lg font-semibold">Data table: groups and tree</h2>
 	<p class="text-sm text-muted-foreground">
-		Grouped by status; even rows load 3 sub-items after {LOAD_DELAY_MS}ms ({FLAKY_ID} fails the first
-		time) · selected: <b data-testid="tree-selected">{selectedIds.length}</b>
+		Grouped by status; even rows load 3 sub-items after a delay ({FLAKY_ID} fails the first time). Drag
+		the handle or Alt+↑/↓ to move; "+" between rows adds ("{FAILING_TEXT}" fails) · selected:
+		<b data-testid="tree-selected">{selectedIds.length}</b> · last move:
+		<b data-testid="tree-last-move">{lastMove}</b>
 	</p>
 	<DataTable
 		class="h-[420px]"
 		label="Grouped items"
-		rows={items}
+		rows={demo.rows}
 		{columns}
 		getRowId={(row) => row.id}
 		groupBy="status"
-		groupOrder={['todo', 'doing', 'done']}
+		groupOrder={['todo', 'doing', 'done', 'blocked']}
+		showEmptyGroups
 		groupTotals={{ done: 25 }}
-		getChildren={(row) => childrenById[row.id] ?? (hasChildren(row) ? undefined : [])}
-		{hasChildren}
-		{loadChildren}
+		getChildren={demo.getChildren}
+		hasChildren={demo.hasChildren}
+		loadChildren={demo.loadChildren}
 		bind:expandedIds
 		bind:collapsedGroupKeys
 		bind:sorting
 		bind:selectedIds
 		bulkActions={[{ label: 'Clear', run: () => (selectedIds = []) }]}
+		onmove={(move) => {
+			demo.move(move);
+			lastMove = `${move.ids.join(',')} → ${JSON.stringify(move.target)}`;
+			// The new parent opens, so the rows just dropped into it stay in sight.
+			const parentId = move.target.parentId;
+			if (parentId && !expandedIds.includes(parentId)) expandedIds = [...expandedIds, parentId];
+		}}
+		oncreate={demo.create}
 	/>
 </section>

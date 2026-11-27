@@ -98,4 +98,28 @@ describe('flattenRows', () => {
 		});
 		expect(ids(items)).toEqual(['group:todo', 'group:done', 'b']);
 	});
+
+	it('tags every row with its top-level group, children included', () => {
+		const items = build({
+			groupBy: (row) => ({ key: row.status, label: row.status }),
+			expandedIds: new Set(['a'])
+		});
+		const keys = items.flatMap((item) =>
+			item.kind === 'row' ? [`${item.id}:${item.groupKey}`] : []
+		);
+		expect(keys).toEqual(['a:todo', 'a1:todo', 'a2:todo', 'c:todo', 'b:done']);
+	});
+
+	it('shows listed groups without rows only when asked, named by their entry', () => {
+		const groupBy = (row: Node) => ({ key: row.status, label: row.status });
+		const groupOrder = ['todo', { key: 'doing', label: 'In progress' }, 'done'];
+		const hidden = build({ groupBy, groupOrder });
+		expect(hidden.filter((item) => item.kind === 'group').map((item) => item.id)).toEqual([
+			'group:todo',
+			'group:done'
+		]);
+		const shown = build({ groupBy, groupOrder, showEmptyGroups: true });
+		const doing = shown.find((item) => item.id === 'group:doing');
+		expect(doing).toMatchObject({ label: 'In progress', count: 0, rowIds: [], position: 2 });
+	});
 });

@@ -3,7 +3,7 @@ import { mapTableKey } from './keyboard.ts';
 
 const key = (
 	k: string,
-	mods: Partial<{ shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }> = {}
+	mods: Partial<{ shiftKey: boolean; ctrlKey: boolean; metaKey: boolean; altKey: boolean }> = {}
 ) => ({
 	key: k,
 	shiftKey: false,
@@ -44,5 +44,16 @@ describe('mapTableKey', () => {
 	it('maps ArrowRight and ArrowLeft to expand and collapse', () => {
 		expect(mapTableKey(key('ArrowRight'), 0, 5)).toEqual({ kind: 'expand' });
 		expect(mapTableKey(key('ArrowLeft'), 0, 5)).toEqual({ kind: 'collapse' });
+	});
+
+	it('Alt+ArrowUp/Down moves the row instead of the focus', () => {
+		expect(mapTableKey(key('ArrowUp', { altKey: true }), 2, 5)).toEqual({
+			kind: 'moveRow',
+			direction: 'up'
+		});
+		expect(mapTableKey(key('ArrowDown', { altKey: true }), 2, 5)).toEqual({
+			kind: 'moveRow',
+			direction: 'down'
+		});
 	});
 });

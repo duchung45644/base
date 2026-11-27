@@ -41,3 +41,27 @@ export interface SortRule {
 	columnId: string;
 	descending: boolean;
 }
+
+/** Where moved or new rows go. The table never reorders data: the caller puts them there. */
+export interface MoveTarget {
+	/** New parent row; null = top level. */
+	parentId: string | null;
+	/** Group the rows land in; undefined when the table is not grouped. */
+	groupKey?: string;
+	/** Right before this sibling… */
+	beforeId?: string;
+	/** …or right after it. Neither: at the end of the parent's children (or of the group). */
+	afterId?: string;
+}
+
+/** A drag drop or Alt+Arrow: `ids` are the moved rows whose parent is not moved with them, in
+ *  display order; their children travel along. */
+export interface RowMove {
+	ids: string[];
+	target: MoveTarget;
+}
+
+/** What the inline add row hands to `oncreate`. */
+export interface RowDraft extends MoveTarget {
+	text: string;
+}
