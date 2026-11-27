@@ -81,6 +81,10 @@ export interface UiText {
 	dateInvalid: (pattern: string) => string;
 	dateTooEarly: (date: string) => string;
 	dateTooLate: (date: string) => string;
+	/** A picker's empty trigger when the caller gives no placeholder. */
+	choose: string;
+	noResults: string;
+	searchFailed: string;
 }
 
 class UiTextStore {
@@ -155,7 +159,10 @@ class UiTextStore {
 		nextMonth: 'Next month',
 		dateInvalid: (pattern) => `Enter a date as ${pattern}`,
 		dateTooEarly: (date) => `Pick ${date} or later`,
-		dateTooLate: (date) => `Pick ${date} or earlier`
+		dateTooLate: (date) => `Pick ${date} or earlier`,
+		choose: 'Select…',
+		noResults: 'No results',
+		searchFailed: 'Could not search. Type again to retry.'
 	});
 }
 

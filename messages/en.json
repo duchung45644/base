@@ -81,5 +81,8 @@
 	"common_next_month": "Next month",
 	"common_date_invalid": "Enter a date as {pattern}",
 	"common_date_too_early": "Pick {date} or later",
-	"common_date_too_late": "Pick {date} or earlier"
+	"common_date_too_late": "Pick {date} or earlier",
+	"common_choose": "Select…",
+	"common_no_results": "No results",
+	"common_search_failed": "Could not search. Type again to retry."
 }

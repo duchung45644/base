@@ -85,6 +85,13 @@ export const CATALOG: readonly CatalogEntry[] = [
 	),
 	entry(
 		'overlays',
+		'command',
+		'Command',
+		'A searchable list driven by the keyboard. Combobox is built on it.',
+		"import * as Command from '@eiol/ui/command';"
+	),
+	entry(
+		'overlays',
 		'sonner',
 		'Toast',
 		'Short, non-blocking feedback. <Toaster /> is mounted once in the root layout.',
@@ -145,6 +152,13 @@ export const CATALOG: readonly CatalogEntry[] = [
 		'Date picker',
 		'One date or a range: type it (dd/mm/yyyy in Vietnamese) or pick it; min, max, clear.',
 		"import { DatePicker, DateRangePicker } from '@eiol/ui/date-picker';"
+	),
+	entry(
+		'forms',
+		'combobox',
+		'Combobox',
+		'Search and pick one or several values from a long list, local or from a server search.',
+		"import { Combobox, MultiCombobox } from '@eiol/ui/combobox';"
 	),
 	entry(
 		'forms',

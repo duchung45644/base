@@ -84,7 +84,10 @@
 			nextMonth: m.common_next_month(),
 			dateInvalid: (pattern) => m.common_date_invalid({ pattern }),
 			dateTooEarly: (date) => m.common_date_too_early({ date }),
-			dateTooLate: (date) => m.common_date_too_late({ date })
+			dateTooLate: (date) => m.common_date_too_late({ date }),
+			choose: m.common_choose(),
+			noResults: m.common_no_results(),
+			searchFailed: m.common_search_failed()
 		})
 	);
 </script>

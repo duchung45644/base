@@ -81,5 +81,8 @@
 	"common_next_month": "Tháng sau",
 	"common_date_invalid": "Nhập ngày theo dạng {pattern}",
 	"common_date_too_early": "Chọn từ ngày {date} trở đi",
-	"common_date_too_late": "Chọn từ ngày {date} trở về trước"
+	"common_date_too_late": "Chọn từ ngày {date} trở về trước",
+	"common_choose": "Chọn…",
+	"common_no_results": "Không có kết quả",
+	"common_search_failed": "Không tìm được. Gõ lại để thử lần nữa."
 }
