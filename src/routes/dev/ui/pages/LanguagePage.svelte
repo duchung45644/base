@@ -4,17 +4,17 @@
 	import LanguageSwitch from '../catalog/LanguageSwitch.svelte';
 
 	// A few of the words the app gives the design system through setUiText().
-	const SAMPLES = [
+	const SAMPLES = $derived([
 		['close', m.common_close()],
 		['cancel', m.common_cancel()],
 		['save', m.common_save()],
 		['discardChangesTitle', m.common_discard_changes_title()],
 		['selectedCount(3)', m.common_selected_count({ count: 3 })],
 		['noRows', m.common_no_rows()]
-	];
+	]);
 </script>
 
-<Example title="Choose (reloads the app)">
+<Example title="Choose (changes in place, no reload)">
 	<LanguageSwitch />
 	<span class="text-sm text-muted-foreground">current: {getLocale()}</span>
 </Example>

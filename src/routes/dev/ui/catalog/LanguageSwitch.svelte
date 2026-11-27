@@ -2,8 +2,8 @@
 	import { Button } from '@eiol/ui/button';
 	import { getLocale, locales, setLocale } from '#lib/core/i18n/locale.ts';
 
-	// A language change reloads the app, as it does in the real header.
-	const current = getLocale();
+	// The language changes in place, as in the real header.
+	const current = $derived(getLocale());
 </script>
 
 <div class="flex items-center gap-1" role="group" aria-label="Language">
@@ -12,7 +12,7 @@
 			size="sm"
 			variant={current === locale ? 'secondary' : 'ghost'}
 			aria-pressed={current === locale}
-			onclick={() => locale !== current && void setLocale(locale)}
+			onclick={() => setLocale(locale)}
 		>
 			{locale.toUpperCase()}
 		</Button>

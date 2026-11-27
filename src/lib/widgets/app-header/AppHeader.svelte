@@ -9,7 +9,7 @@
 	const LOCALE_NAMES: Record<Locale, string> = { vi: 'Tiếng Việt', en: 'English' };
 
 	const workspaceId = $derived(session.claims?.workspaceId ?? '');
-	const locale = getLocale();
+	const locale = $derived(getLocale());
 </script>
 
 <header class="flex items-center justify-end gap-3 border-b border-border px-4 py-2">
@@ -26,11 +26,7 @@
 		</Select.Content>
 	</Select.Root>
 
-	<Select.Root
-		type="single"
-		value={locale}
-		onValueChange={(next) => next !== locale && void setLocale(next as Locale)}
-	>
+	<Select.Root type="single" value={locale} onValueChange={(next) => setLocale(next as Locale)}>
 		<Select.Trigger aria-label={m.shell_language()} class="w-36">
 			{LOCALE_NAMES[locale]}
 		</Select.Trigger>

@@ -34,3 +34,15 @@ test('success and error toasts each get their own colour', async ({ page }) => {
 	const [successBg, errorBg] = await Promise.all([background(success), background(error)]);
 	expect(successBg).not.toBe(errorBg);
 });
+
+test('choosing a language changes the words in place, without reloading', async ({ page }) => {
+	await page.goto('/dev/ui/foundations/language');
+	await page.evaluate(() => ((window as unknown as { marker: boolean }).marker = true));
+	await page.getByRole('main').getByRole('button', { name: 'VI', exact: true }).click();
+	await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+	await expect(page.getByRole('main').getByRole('definition').first()).toHaveText('Đóng');
+	await page.getByRole('main').getByRole('button', { name: 'EN', exact: true }).click();
+	await expect(page.getByRole('main').getByRole('definition').first()).toHaveText('Close');
+	// Still the same document: a reload would have dropped the marker.
+	expect(await page.evaluate(() => (window as unknown as { marker?: boolean }).marker)).toBe(true);
+});
