@@ -126,7 +126,8 @@ A module moves to this app only when its backend meets all of these:
 
 1. A typed OpenAPI spec (request and response) per service.
 2. Errors carry a machine code (`{ error: 'CODE' }`) listed in the spec.
-3. Workspace scope lives in the access token.
+3. Workspace-scoped endpoints live under `/api/workspaces/:workspace/...`; the access token
+   carries identity only, and the server checks membership per request (ADR 0019).
 4. Realtime events have a schema: `{ type, entity, id, workspaceId }`.
 5. The API lives under its own prefix (`/api/...`), never colliding with app routes.
 6. Refresh token in an `HttpOnly; Secure; SameSite` cookie with CSRF protection; short-lived
