@@ -118,11 +118,11 @@ export class RowDrag<TRow> {
 					: this.#clientY > bottom - EDGE_PX
 						? SCROLL_STEP_PX
 						: 0;
-			if (step !== 0) {
-				scroller.scrollTop += step;
-				this.#update();
-			}
+			if (step !== 0) scroller.scrollTop += step;
 		}
+		// Every frame, not only on an edge scroll: a wheel or touchpad scroll moves the rows
+		// under a still pointer, and the drop target must follow them.
+		this.#update();
 		this.#frame = requestAnimationFrame(this.#autoScroll);
 	};
 }

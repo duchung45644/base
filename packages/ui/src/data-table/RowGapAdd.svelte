@@ -12,7 +12,7 @@
 </script>
 
 <!-- The "+" at the left end of the border nearest the pointer; hovering it draws the border
-     where the new row will appear. Mouse only: the keyboard adds from the row menu. -->
+     where the new row will appear. Mouse only: the keyboard adds through "Add row" in the row menu. -->
 <button
 	type="button"
 	tabindex={-1}

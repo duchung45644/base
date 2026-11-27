@@ -37,5 +37,7 @@
 	"common_add_row": "Add row",
 	"common_add_child": "Add sub-row",
 	"common_new_row_placeholder": "Type a name, then Enter",
+	"common_row_moved": "Row moved",
+	"common_row_added": "Row added",
 	"common_create_failed": "Could not save. Press Enter to try again."
 }

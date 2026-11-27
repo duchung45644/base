@@ -12,9 +12,14 @@ export class InlineCreate {
 	saving = $state(false);
 	failed = $state(false);
 	readonly #create: () => ((draft: RowDraft) => Promise<string>) | undefined;
+	readonly #onCreated: () => void;
 
-	constructor(create: () => ((draft: RowDraft) => Promise<string>) | undefined) {
+	constructor(
+		create: () => ((draft: RowDraft) => Promise<string>) | undefined,
+		onCreated: () => void = () => {}
+	) {
 		this.#create = create;
+		this.#onCreated = onCreated;
 	}
 
 	open(place: InputPlace): void {
@@ -52,6 +57,20 @@ export class InlineCreate {
 		});
 	}
 
+	/** "Add row" on a row: the input goes below the row and its visible children, same level. */
+	openBelow<TRow>(
+		items: FlatItem<TRow>[],
+		item: { id: string; depth: number; parentId: string | undefined; groupKey: string | undefined }
+	): void {
+		const at = items.findIndex((candidate) => candidate.id === item.id);
+		const below = findNext(items, at, (next) => next.depth > item.depth);
+		this.open({
+			target: { parentId: item.parentId ?? null, groupKey: item.groupKey, afterId: item.id },
+			beforeItemId: below,
+			depth: item.depth
+		});
+	}
+
 	close(): void {
 		this.place = undefined;
 		this.text = '';
@@ -68,8 +87,10 @@ export class InlineCreate {
 		this.failed = false;
 		try {
 			const id = await create({ ...place.target, text });
+			this.#onCreated();
 			if (this.place !== place) return;
-			this.text = '';
+			// Only the saved text is cleared: anything typed while saving is the next row.
+			if (this.text.trim() === text) this.text = '';
 			// Same spot on screen; the next row goes right after the one just saved.
 			const { parentId, groupKey } = place.target;
 			this.place = { ...place, target: { parentId, groupKey, afterId: id } };

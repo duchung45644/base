@@ -30,6 +30,9 @@ export interface UiText {
 	addChild: string;
 	newRowPlaceholder: string;
 	createFailed: string;
+	/** Read out by screen readers after a move or a create. */
+	rowMoved: string;
+	rowAdded: string;
 }
 
 class UiTextStore {
@@ -58,7 +61,9 @@ class UiTextStore {
 		addRow: 'Add row',
 		addChild: 'Add sub-row',
 		newRowPlaceholder: 'Type a name, then Enter',
-		createFailed: 'Could not save. Press Enter to try again.'
+		createFailed: 'Could not save. Press Enter to try again.',
+		rowMoved: 'Row moved',
+		rowAdded: 'Row added'
 	});
 }
 

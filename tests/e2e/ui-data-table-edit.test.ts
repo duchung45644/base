@@ -164,3 +164,18 @@ test('a failed create keeps the text and says so', async ({ page }) => {
 	await expect(input(page)).toHaveValue('fail');
 	await expect(input(page)).toHaveAttribute('aria-invalid', 'true');
 });
+
+test('"Add row" in the row menu adds a sibling below and announces it', async ({ page }) => {
+	await treeRow(page, 'Work item 0001').getByRole('button', { name: 'Row actions' }).click();
+	await page.getByRole('menuitem', { name: 'Add row', exact: true }).click();
+	await input(page).fill('Sibling row');
+	await page.keyboard.press('Enter');
+	await expect(treeRow(page, 'Sibling row')).toHaveAttribute('aria-level', '2');
+	await expect(page.getByRole('status').filter({ hasText: 'Row added' })).toHaveCount(1);
+	// Back on the grid, Enter on the input row puts focus into its text box (text keeps it open).
+	await input(page).fill('Draft');
+	await treeRow(page, 'Sibling row').click();
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Enter');
+	await expect(input(page)).toBeFocused();
+});

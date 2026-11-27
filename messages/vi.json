@@ -37,5 +37,7 @@
 	"common_add_row": "Thêm dòng",
 	"common_add_child": "Thêm dòng con",
 	"common_new_row_placeholder": "Nhập tên rồi nhấn Enter",
+	"common_row_moved": "Đã chuyển dòng",
+	"common_row_added": "Đã thêm dòng",
 	"common_create_failed": "Chưa lưu được. Nhấn Enter để thử lại."
 }

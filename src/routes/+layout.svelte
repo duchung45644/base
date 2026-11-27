@@ -36,7 +36,9 @@
 		addRow: m.common_add_row(),
 		addChild: m.common_add_child(),
 		newRowPlaceholder: m.common_new_row_placeholder(),
-		createFailed: m.common_create_failed()
+		createFailed: m.common_create_failed(),
+		rowMoved: m.common_row_moved(),
+		rowAdded: m.common_row_added()
 	});
 </script>
 

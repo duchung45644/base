@@ -21,6 +21,7 @@
 	import { GridFocus } from './gridFocus.svelte.ts';
 	import { resolveKeyboardMove } from './dropTarget.ts';
 	import { dispatchGridKey, selectGroup } from './gridKeyDispatch.ts';
+	import { LiveAnnouncer } from './liveAnnouncer.svelte.ts';
 	import { InlineCreate } from './inlineCreate.svelte.ts';
 	import { INPUT_ITEM_ID, withCreateItems } from './inlineItems.ts';
 	import { RowDrag } from './rowDrag.svelte.ts';
@@ -156,7 +157,11 @@
 			return { key: label, label };
 		};
 	});
-	const create = new InlineCreate(() => oncreate);
+	const announcer = new LiveAnnouncer();
+	const create = new InlineCreate(
+		() => oncreate,
+		() => announcer.say(uiText.current.rowAdded)
+	);
 	const rowItems: FlatItem<TRow>[] = $derived(
 		flattenRows({
 			sorted: sortedRows.map((row) => row.original),
@@ -183,12 +188,20 @@
 		nest: () => treeMode,
 		selectedIds: () => selectedIds,
 		parentOf: () => tree.parentOf,
-		onmove: (move) => onmove?.(move)
+		onmove: emitMove
+	});
+	const addRow = $derived({
+		label: uiText.current.addRow,
+		icon: Plus,
+		run: (row: TRow) => openFromRow(row)
+	});
+	const addChild = $derived({
+		label: uiText.current.addChild,
+		icon: Plus,
+		run: (row: TRow) => openFromRow(row, true)
 	});
 	const actions: RowAction<TRow>[] = $derived(
-		treeMode && oncreate
-			? [...rowActions, { label: uiText.current.addChild, icon: Plus, run: openChild }]
-			: rowActions
+		!oncreate ? rowActions : [...rowActions, addRow, ...(treeMode ? [addChild] : [])]
 	);
 	const selectedSet = $derived(new Set(selectedIds));
 	// Select-all covers the rows on screen, the same as a Shift range: never rows hidden
@@ -267,36 +280,43 @@
 			collapseRow: (id) => expansion.collapse(id),
 			toggleGroup: (key) => expansion.toggleGroup(key),
 			moveRow: draggable ? moveRowByKey : undefined,
-			openAdd: oncreate ? openInGroup : undefined
+			openAdd: oncreate ? openInGroup : undefined,
+			focusInput: () =>
+				document.getElementById(`${domPrefix}-${INPUT_ITEM_ID}`)?.querySelector('input')?.focus()
 		});
 	}
 
 	function moveRowByKey(index: number, direction: 'up' | 'down'): void {
 		const target = resolveKeyboardMove(items, index, direction);
 		const id = items[index]?.id;
-		if (target && id !== undefined) onmove?.({ ids: [id], target });
+		if (target && id !== undefined) emitMove({ ids: [id], target });
 	}
 
-	function openChild(row: TRow): void {
+	function emitMove(move: RowMove): void {
+		onmove?.(move);
+		announcer.say(uiText.current.rowMoved);
+	}
+
+	/** Row menu: "Add row" below the row, or "Add child" inside it. */
+	function openFromRow(row: TRow, child = false): void {
 		const item = items.find((candidate) => candidate.id === getRowId(row));
 		if (item?.kind !== 'row') return;
-		expansion.expand(row);
-		create.openChild(items, item);
-		revealInput();
+		if (child) expansion.expand(row);
+		if (child) create.openChild(items, item);
+		else create.openBelow(items, item);
 	}
 
-	/** Brings the input just opened into view once the virtualizer has counted it. */
-	function openInGroup(groupKey: string | undefined): void {
-		create.openInGroup(items, groupKey);
-		revealInput();
-	}
+	const openInGroup = (groupKey: string | undefined) => create.openInGroup(items, groupKey);
 
-	function revealInput(): void {
+	// Wherever the input opens (or moves after a save), it is brought into view once the
+	// virtualizer has counted it.
+	$effect(() => {
+		if (!create.place) return;
 		void tick().then(() => {
 			const index = items.findIndex((item) => item.id === INPUT_ITEM_ID);
 			if (index >= 0) get(virtualizer).scrollToIndex(index, { align: 'auto' });
 		});
-	}
+	});
 
 	function closeInput(): void {
 		create.close();
@@ -361,7 +381,7 @@
 				bind:element={bodyElement}
 				drag={draggable ? drag : undefined}
 				create={oncreate ? create : undefined}
-				onaddgap={(gap) => create.openAtGap(items, gap) && revealInput()}
+				onaddgap={(gap) => create.openAtGap(items, gap)}
 				onadd={openInGroup}
 				oncloseinput={closeInput}
 			/>
@@ -375,4 +395,5 @@
 			</div>
 		</div>
 	{/if}
+	<div role="status" aria-live="polite" class="sr-only">{announcer.message}</div>
 </div>
