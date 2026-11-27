@@ -4,7 +4,7 @@
 # Usage: check-standards-commit.sh <base-ref>   (checks every commit in base..HEAD)
 set -euo pipefail
 BASE="${1:?usage: check-standards-commit.sh <base-ref>}"
-GUARDED='^(eslint\.config\.js|eslint/.+|\.prettierrc|packages/ui/src/tokens\.css|scripts/check-[^/]+|\.github/workflows/.+|\.githooks/.+)$'
+GUARDED='^(eslint\.config\.js|eslint/.+|\.prettierrc|packages/ui/src/tokens\.css|scripts/check-[^/]+|\.github/workflows/.+|\.githooks/.+|CLAUDE\.md)$'
 
 status=0
 for commit in $(git rev-list "$BASE"..HEAD); do
