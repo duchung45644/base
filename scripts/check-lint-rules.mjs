@@ -129,6 +129,12 @@ const PROBES = [
 		code: '<script lang="ts">\n\tconst text = new Date().toLocaleDateString();\n</script>\n\n{text}\n'
 	},
 	{
+		name: 'snake_case function name',
+		rule: '@typescript-eslint/naming-convention',
+		file: 'src/lib/features/task/model/probe.ts',
+		code: 'export function get_task_title(): string {\n\treturn "";\n}\n'
+	},
+	{
 		name: 'any',
 		rule: '@typescript-eslint/no-explicit-any',
 		file: 'src/lib/features/task/model/probe.ts',

@@ -29,6 +29,29 @@ const TRANSPORT_ONLY_GLOBALS = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSo
 
 const CODE_FILES = ['**/*.ts', '**/*.svelte', '**/*.svelte.ts', '**/*.js'];
 
+/** CLAUDE.md "Naming": camelCase values and functions, PascalCase types and components,
+ *  UPPER_CASE module constants. Object and type properties are free: they mirror API payloads,
+ *  CSS variables and library options. */
+const NAMING = [
+	'error',
+	{ selector: 'default', format: ['camelCase'], leadingUnderscore: 'allow' },
+	{ selector: 'variable', format: ['camelCase', 'UPPER_CASE', 'PascalCase'] },
+	{ selector: 'function', format: ['camelCase', 'PascalCase'] },
+	{ selector: 'parameter', format: ['camelCase'], leadingUnderscore: 'allow' },
+	{ selector: 'typeLike', format: ['PascalCase'] },
+	{ selector: 'enumMember', format: ['PascalCase'] },
+	{
+		selector: ['objectLiteralProperty', 'typeProperty', 'objectLiteralMethod', 'typeMethod'],
+		format: null
+	},
+	{ selector: 'import', format: null },
+	{
+		selector: 'classProperty',
+		modifiers: ['static', 'readonly'],
+		format: ['camelCase', 'UPPER_CASE']
+	}
+];
+
 /** Dates and numbers go through core/i18n/format.ts, which reads the active locale on every
  *  call: a formatter built elsewhere stays in the language it was built in. */
 const LOCALE_FORMATTING = [
@@ -103,6 +126,7 @@ export default ts.config(
 		files: CODE_FILES,
 		rules: {
 			'@typescript-eslint/no-explicit-any': 'error',
+			'@typescript-eslint/naming-convention': NAMING,
 			'no-restricted-globals': ['error', ...TRANSPORT_ONLY_GLOBALS],
 			'no-restricted-imports': [
 				'error',
