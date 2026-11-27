@@ -31,6 +31,25 @@ export function formatDate(value: Date | number, options: Intl.DateTimeFormatOpt
 	return formatWith(value, options);
 }
 
+const PATTERN_TOKENS: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = {
+	day: 'dd',
+	month: 'mm',
+	year: 'yyyy'
+};
+
+/**
+ * How a date is typed in the user's language — 'dd/mm/yyyy' in Vietnamese, 'mm/dd/yyyy' in
+ * English — read from the same formatter as formatDate, so typing and display always agree.
+ * From the app's locale, never the browser's.
+ */
+export function getDatePattern(): string {
+	const parts = cached('date', DATE, (locale) => new Intl.DateTimeFormat(locale, DATE));
+	return parts
+		.formatToParts(new Date(2000, 10, 22))
+		.map((part) => PATTERN_TOKENS[part.type] ?? part.value)
+		.join('');
+}
+
 /** Wall-clock time, 14:05. Empty for 0 (never). */
 export function formatTime(value: Date | number): string {
 	return value ? formatWith(value, TIME) : '';

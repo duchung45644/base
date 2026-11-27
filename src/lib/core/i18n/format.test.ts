@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { overwriteGetLocale } from './paraglide/runtime.js';
-import { formatDate, formatNumber, formatTime } from './format.ts';
+import { formatDate, formatNumber, formatTime, getDatePattern } from './format.ts';
 
 const DAY = new Date(2026, 10, 27, 14, 5);
 let locale: 'vi' | 'en' = 'vi';
@@ -24,5 +24,11 @@ describe('format', () => {
 	it('gives an empty time for 0', () => {
 		expect(formatTime(0)).toBe('');
 		expect(formatTime(DAY)).toBe('14:05');
+	});
+
+	it('gives the typed-date pattern of the app language, not the browser', () => {
+		expect(getDatePattern()).toBe('dd/mm/yyyy');
+		locale = 'en';
+		expect(getDatePattern()).toBe('mm/dd/yyyy');
 	});
 });

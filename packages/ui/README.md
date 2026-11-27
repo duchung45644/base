@@ -28,16 +28,17 @@ import { toast } from '@eiol/ui/sonner';
 
 ## Parts
 
-| Import                   | What                                                                                                                                                                                        |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@eiol/ui/<shadcn part>` | button, input, textarea, label, checkbox, radio-group, switch, select, dialog, alert-dialog, dropdown-menu, popover, tooltip, badge, card, separator, skeleton, avatar, sonner              |
-| `@eiol/ui/confirm`       | `await confirm({ title, description, tone: 'danger' })` → boolean; mount `<LazyConfirmHost />` once                                                                                         |
-| `@eiol/ui/form-dialog`   | dialog with a form; asks before discarding unsaved changes                                                                                                                                  |
-| `@eiol/ui/form-field`    | label + control + description + error, wired with for/id, aria-describedby, aria-invalid, aria-required; the base of every form row                                                         |
-| `@eiol/ui/data-table`    | virtual rows, sorting, selection + bulk bar, resize, column menu/order, filters, cell editing, keyboard, pinned columns, groups, tree rows, drag, add, pages, saved layout, motion, marquee |
-| `@eiol/ui/text`          | `setUiText()`                                                                                                                                                                               |
-| `@eiol/ui/theme`         | `ModeWatcher`, `mode`, `setMode`, `userPrefersMode` (dark mode)                                                                                                                             |
-| `@eiol/ui/cn`            | class-name merge helper                                                                                                                                                                     |
+| Import                   | What                                                                                                                                                                                                     |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@eiol/ui/<shadcn part>` | button, input, textarea, label, checkbox, radio-group, switch, select, calendar, range-calendar, dialog, alert-dialog, dropdown-menu, popover, tooltip, badge, card, separator, skeleton, avatar, sonner |
+| `@eiol/ui/confirm`       | `await confirm({ title, description, tone: 'danger' })` → boolean; mount `<LazyConfirmHost />` once                                                                                                      |
+| `@eiol/ui/form-dialog`   | dialog with a form; asks before discarding unsaved changes                                                                                                                                               |
+| `@eiol/ui/form-field`    | label + control + description + error, wired with for/id, aria-describedby, aria-invalid, aria-required; the base of every form row                                                                      |
+| `@eiol/ui/date-picker`   | `DatePicker` / `DateRangePicker`: ISO values (`YYYY-MM-DD`), typed in the app's order (`uiText.datePattern`), calendar popover, `min` / `max`, clear; `bind:typedError` gives FormField the worded error |
+| `@eiol/ui/data-table`    | virtual rows, sorting, selection + bulk bar, resize, column menu/order, filters, cell editing, keyboard, pinned columns, groups, tree rows, drag, add, pages, saved layout, motion, marquee              |
+| `@eiol/ui/text`          | `setUiText()`                                                                                                                                                                                            |
+| `@eiol/ui/theme`         | `ModeWatcher`, `mode`, `setMode`, `userPrefersMode` (dark mode)                                                                                                                                          |
+| `@eiol/ui/cn`            | class-name merge helper                                                                                                                                                                                  |
 
 ## DataTable: groups and tree rows
 

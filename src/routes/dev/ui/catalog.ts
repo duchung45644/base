@@ -141,6 +141,13 @@ export const CATALOG: readonly CatalogEntry[] = [
 	),
 	entry(
 		'forms',
+		'date-picker',
+		'Date picker',
+		'One date or a range: type it (dd/mm/yyyy in Vietnamese) or pick it; min, max, clear.',
+		"import { DatePicker, DateRangePicker } from '@eiol/ui/date-picker';"
+	),
+	entry(
+		'forms',
 		'switch',
 		'Switch',
 		'On or off, taking effect at once.',
@@ -173,6 +180,20 @@ export const CATALOG: readonly CatalogEntry[] = [
 		'Card',
 		'A framed block with header, content and footer.',
 		"import * as Card from '@eiol/ui/card';"
+	),
+	entry(
+		'display',
+		'calendar',
+		'Calendar',
+		'A month grid. In forms, use Date picker, which wraps it.',
+		"import { Calendar } from '@eiol/ui/calendar';"
+	),
+	entry(
+		'display',
+		'range-calendar',
+		'Range calendar',
+		'A grid for a start and an end date. In forms, use Date picker.',
+		"import { RangeCalendar } from '@eiol/ui/range-calendar';"
 	),
 	entry(
 		'display',

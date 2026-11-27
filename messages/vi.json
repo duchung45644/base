@@ -74,5 +74,12 @@
 	"common_pagination": "Phân trang",
 	"common_reset_layout": "Khôi phục cách bày cột",
 	"common_open": "Mở",
-	"common_loading_rows": "Đang tải dòng…"
+	"common_loading_rows": "Đang tải dòng…",
+	"common_choose_date": "Chọn ngày",
+	"common_clear_date": "Xóa ngày",
+	"common_previous_month": "Tháng trước",
+	"common_next_month": "Tháng sau",
+	"common_date_invalid": "Nhập ngày theo dạng {pattern}",
+	"common_date_too_early": "Chọn từ ngày {date} trở đi",
+	"common_date_too_late": "Chọn từ ngày {date} trở về trước"
 }

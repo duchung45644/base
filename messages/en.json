@@ -74,5 +74,12 @@
 	"common_pagination": "Pagination",
 	"common_reset_layout": "Reset layout",
 	"common_open": "Open",
-	"common_loading_rows": "Loading rows…"
+	"common_loading_rows": "Loading rows…",
+	"common_choose_date": "Choose date",
+	"common_clear_date": "Clear date",
+	"common_previous_month": "Previous month",
+	"common_next_month": "Next month",
+	"common_date_invalid": "Enter a date as {pattern}",
+	"common_date_too_early": "Pick {date} or later",
+	"common_date_too_late": "Pick {date} or earlier"
 }

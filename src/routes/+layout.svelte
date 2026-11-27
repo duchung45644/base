@@ -2,7 +2,7 @@
 	import '../app.css';
 	import { ModeWatcher } from '@eiol/ui/theme';
 	import favicon from '#lib/assets/favicon.svg';
-	import { m } from '#lib/core/i18n/locale.ts';
+	import { getDatePattern, getLocale, m } from '#lib/core/i18n/locale.ts';
 	import { LazyConfirmHost } from '@eiol/ui/confirm';
 	import { LazyToaster } from '@eiol/ui/sonner';
 	import { setUiText } from '@eiol/ui/text';
@@ -75,7 +75,16 @@
 			pagination: m.common_pagination(),
 			resetLayout: m.common_reset_layout(),
 			open: m.common_open(),
-			loadingRows: m.common_loading_rows()
+			loadingRows: m.common_loading_rows(),
+			locale: getLocale(),
+			datePattern: getDatePattern(),
+			chooseDate: m.common_choose_date(),
+			clearDate: m.common_clear_date(),
+			previousMonth: m.common_previous_month(),
+			nextMonth: m.common_next_month(),
+			dateInvalid: (pattern) => m.common_date_invalid({ pattern }),
+			dateTooEarly: (date) => m.common_date_too_early({ date }),
+			dateTooLate: (date) => m.common_date_too_late({ date })
 		})
 	);
 </script>

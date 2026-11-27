@@ -70,6 +70,17 @@ export interface UiText {
 	resetLayout: string;
 	open: string;
 	loadingRows: string;
+	/** BCP 47 tag of the user's language: month and weekday names in calendars. */
+	locale: string;
+	/** How the user types a date, e.g. 'dd/mm/yyyy' (vi) or 'mm/dd/yyyy' (en); from the app's locale. */
+	datePattern: string;
+	chooseDate: string;
+	clearDate: string;
+	previousMonth: string;
+	nextMonth: string;
+	dateInvalid: (pattern: string) => string;
+	dateTooEarly: (date: string) => string;
+	dateTooLate: (date: string) => string;
 }
 
 class UiTextStore {
@@ -135,7 +146,16 @@ class UiTextStore {
 		pagination: 'Pagination',
 		resetLayout: 'Reset layout',
 		open: 'Open',
-		loadingRows: 'Loading rows…'
+		loadingRows: 'Loading rows…',
+		locale: 'en',
+		datePattern: 'mm/dd/yyyy',
+		chooseDate: 'Choose date',
+		clearDate: 'Clear date',
+		previousMonth: 'Previous month',
+		nextMonth: 'Next month',
+		dateInvalid: (pattern) => `Enter a date as ${pattern}`,
+		dateTooEarly: (date) => `Pick ${date} or later`,
+		dateTooLate: (date) => `Pick ${date} or earlier`
 	});
 }
 
