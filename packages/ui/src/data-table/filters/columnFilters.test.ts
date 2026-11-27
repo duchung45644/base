@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-	foldText,
 	isEmptyFilter,
 	matchDateRange,
 	matchNumberRange,
@@ -20,7 +19,6 @@ describe('filter kinds', () => {
 	});
 
 	it('text: contains, ignoring case and accents', () => {
-		expect(foldText('Bình Đông')).toBe('binh dong');
 		expect(matchText('Nguyễn Văn Bình', 'binh')).toBe(true);
 		expect(matchText('Work item 0001', '  ITEM 00 ')).toBe(true);
 		expect(matchText(undefined, 'a')).toBe(false);

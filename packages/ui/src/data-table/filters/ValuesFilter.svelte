@@ -3,7 +3,7 @@
 	import { Input } from '../../input/index.ts';
 	import { uiText } from '../../text/uiText.svelte.ts';
 	import type { FacetEntry } from '../header/columnControls.svelte.ts';
-	import { foldText } from './columnFilters.ts';
+	import { foldText } from '../../text/index.ts';
 
 	// A 'values' filter: the distinct values with their counts; checked values are kept.
 	// Select all / none act on the values the search shows.
