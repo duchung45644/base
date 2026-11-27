@@ -1,10 +1,12 @@
 // How DataTable reaches its inline add input: the "Add row" / "Add sub-row" menu items and
 // the group "+" buttons. The input state itself lives in InlineCreate.
 import Plus from '@lucide/svelte/icons/plus';
+import { tick } from 'svelte';
 import { uiText } from '../text/uiText.svelte.ts';
 import type { RowAction } from './dataTable.types.ts';
 import type { FlatItem } from './flattenRows.ts';
 import type { InlineCreate } from './inlineCreate.svelte.ts';
+import { INPUT_ITEM_ID } from './inlineItems.ts';
 import type { RowExpansion } from './rowExpansion.svelte.ts';
 
 export interface InlineAddInput<TRow> {
@@ -15,6 +17,9 @@ export interface InlineAddInput<TRow> {
 	enabled: () => boolean;
 	treeMode: () => boolean;
 	rowActions: () => RowAction<TRow>[];
+	scrollToIndex: (index: number) => void;
+	/** Gives keyboard focus back to the grid. */
+	focusGrid: () => void;
 }
 
 export class InlineAdd<TRow> {
@@ -56,5 +61,20 @@ export class InlineAdd<TRow> {
 	openInGroup = (groupKey: string | undefined): void => {
 		if (groupKey !== undefined) this.#input.expansion.expandGroup(groupKey);
 		this.#input.create.openInGroup(this.#input.items(), groupKey);
+	};
+
+	/** Wherever the input opens (or moves after a save), it is brought into view once the
+	 *  virtualizer has counted it. Run inside an effect: it tracks where the input is. */
+	revealInput(): void {
+		if (!this.#input.create.place) return;
+		void tick().then(() => {
+			const index = this.#input.items().findIndex((item) => item.id === INPUT_ITEM_ID);
+			if (index >= 0) this.#input.scrollToIndex(index);
+		});
+	}
+
+	closeInput = (): void => {
+		this.#input.create.close();
+		this.#input.focusGrid();
 	};
 }

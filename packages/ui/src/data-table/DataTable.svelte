@@ -1,11 +1,11 @@
 <script lang="ts" generics="TRow extends RowData">
 	import type { RowData } from '@tanstack/svelte-table';
 	import { createVirtualizer } from '@tanstack/svelte-virtual';
-	import { tick } from 'svelte';
 	import { get } from 'svelte/store';
 	import { uiText } from '../text/uiText.svelte.ts';
 	import BulkBar from './BulkBar.svelte';
 	import { CellEditing } from './cellEditing.svelte.ts';
+	import { EditFlow } from './editFlow.svelte.ts';
 	import { ColumnControls } from './columnControls.svelte.ts';
 	import FilterBar from './FilterBar.svelte';
 	import { keepMatched, listContextIds } from './filterContext.ts';
@@ -159,7 +159,9 @@
 		getRowId: (row) => getRowId(row),
 		enabled: () => oncreate !== undefined,
 		treeMode: () => treeMode,
-		rowActions: () => rowActions
+		rowActions: () => rowActions,
+		scrollToIndex: (index) => get(virtualizer).scrollToIndex(index, { align: 'auto' }),
+		focusGrid: () => scrollElement?.focus()
 	});
 	const actions = $derived(inlineAdd.actions);
 	const groupKeys = $derived(items.flatMap((item) => (item.kind === 'group' ? [item.key] : [])));
@@ -215,6 +217,15 @@
 
 	$effect(() => focus.follow());
 
+	const edit = new EditFlow<TRow>({
+		items: () => items,
+		editing,
+		focus,
+		columnIds: () => cellColumnIds,
+		scrollToIndex: (index) => get(virtualizer).scrollToIndex(index, { align: 'auto' }),
+		focusGrid: () => scrollElement?.focus()
+	});
+
 	function rowDomId(index: number): string | undefined {
 		const item = items[index];
 		if (!item) return undefined;
@@ -252,7 +263,7 @@
 			columnIds: cellColumnIds,
 			activeColumnId: focus.activeColumnId,
 			setActiveColumn: (id) => (focus.activeColumnId = id),
-			startEdit: (_id, columnId) => startEdit(activeIndex, columnId),
+			startEdit: (_id, columnId) => edit.start(activeIndex, columnId),
 			focusInput: () =>
 				document.getElementById(`${domPrefix}-${INPUT_ITEM_ID}`)?.querySelector('input')?.focus()
 		});
@@ -271,39 +282,7 @@
 
 	const openInGroup = inlineAdd.openInGroup;
 
-	// Wherever the input opens (or moves after a save), it is brought into view once the
-	// virtualizer has counted it.
-	$effect(() => {
-		if (!create.place) return;
-		void tick().then(() => {
-			const index = items.findIndex((item) => item.id === INPUT_ITEM_ID);
-			if (index >= 0) get(virtualizer).scrollToIndex(index, { align: 'auto' });
-		});
-	});
-
-	function closeInput(): void {
-		create.close();
-		scrollElement?.focus();
-	}
-
-	function startEdit(index: number, columnId: string): boolean {
-		const item = items[index];
-		if (item?.kind !== 'row' || !editing.start(item.row, columnId)) return false;
-		focus.click(index, columnId);
-		return true;
-	}
-
-	/** Saves, then Tab / Shift+Tab opens the next editable cell; Enter keeps the cell focused. */
-	function commitEdit(index: number, columnId: string, value: unknown, move?: 1 | -1 | 0): void {
-		const item = items[index];
-		if (item?.kind !== 'row') return;
-		void editing.commit(item.row, columnId, value);
-		if (move === undefined) return;
-		const next =
-			move === 0 ? undefined : editing.next(items, cellColumnIds, { index, columnId }, move);
-		if (!next || !startEdit(next.index, next.columnId)) return scrollElement?.focus();
-		get(virtualizer).scrollToIndex(next.index, { align: 'auto' });
-	}
+	$effect(() => inlineAdd.revealInput());
 
 	const selectRows = (rowIds: string[], selected: boolean) =>
 		selectGroup({ selectedIds, setSelectedIds: (ids) => (selectedIds = ids) }, rowIds, selected);
@@ -370,12 +349,9 @@
 				onactivate={(index, columnId) => focus.click(index, columnId)}
 				{editing}
 				activeColumnId={focus.activeColumnId}
-				oneditstart={startEdit}
-				oncommit={commitEdit}
-				oncanceledit={() => {
-					editing.cancel();
-					scrollElement?.focus();
-				}}
+				oneditstart={edit.start}
+				oncommit={edit.commit}
+				oncanceledit={edit.cancel}
 				{contextIds}
 				onopen={(row) => onopen?.(row)}
 				ontogglerow={(row) => expansion.toggle(row)}
@@ -386,7 +362,7 @@
 				create={oncreate ? create : undefined}
 				onaddgap={(gap) => create.openAtGap(items, gap)}
 				onadd={openInGroup}
-				oncloseinput={closeInput}
+				oncloseinput={inlineAdd.closeInput}
 			/>
 		{/if}
 	</div>
