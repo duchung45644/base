@@ -70,6 +70,15 @@ export interface UiText {
 	resetLayout: string;
 	open: string;
 	loadingRows: string;
+	/** The action of a toast raised after a delete or a move. */
+	undo: string;
+	/** Name of the breadcrumb landmark. */
+	breadcrumb: string;
+	/** The "…" of a breadcrumb whose middle levels are folded into a menu. */
+	showHiddenPath: string;
+	/** "3 more people" — the "+3" at the end of an avatar group. */
+	morePeople: (count: number) => string;
+	resizeHandle: string;
 }
 
 class UiTextStore {
@@ -135,7 +144,12 @@ class UiTextStore {
 		pagination: 'Pagination',
 		resetLayout: 'Reset layout',
 		open: 'Open',
-		loadingRows: 'Loading rows…'
+		loadingRows: 'Loading rows…',
+		undo: 'Undo',
+		breadcrumb: 'Breadcrumb',
+		showHiddenPath: 'Show hidden levels',
+		morePeople: (count) => `${count} more people`,
+		resizeHandle: 'Drag to resize'
 	});
 }
 
