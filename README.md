@@ -65,7 +65,10 @@ the events). Sent: uncaught errors, SvelteKit's `unknown` errors, failed queries
 Not sent: an `ApiError` below 500 — the backend answering as designed. Collected: nothing by
 default (no cookies, headers, bodies or query strings — the realtime URL carries a token); the
 user is identified by id and workspace id only. The e2e suite points the DSN at the fake backend
-and checks all of this. Source-map upload is not set up yet (needs a Sentry auth token in CI).
+and checks all of this. The SDK is not in the first load: `initMonitoring()` imports it when the
+browser is first idle after start-up. Until then `reportError()` calls and uncaught errors /
+rejections wait in a queue (the first 20 kept) and are sent through the same `beforeSend` once it
+arrives. Source-map upload is not set up yet (needs a Sentry auth token in CI).
 
 ## Principle
 
