@@ -77,6 +77,13 @@ test('the "+" on a header border shows a hidden column right there', async ({ pa
 });
 
 async function dragHeader(page: Page, from: string, to: string, cancel = false) {
+	// Read the headers where they rest: after a reorder they glide for a moment, and a manual
+	// mouse path (unlike click()) does not wait for elements to be stable.
+	await expect
+		.poll(() =>
+			page.evaluate(() => document.getAnimations().filter((a) => a.id === 'dt-glide').length)
+		)
+		.toBe(0);
 	const source = await header(page, from).boundingBox();
 	const target = await header(page, to).boundingBox();
 	if (!source || !target) throw new Error('header not visible');

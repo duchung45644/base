@@ -70,3 +70,10 @@ export function glideColumns(
 		for (const cell of cells) play(cell, `translateX(${previous - left}px)`, 'translateX(0)');
 	}
 }
+
+/** Ends every glide under `root` at its final place. A new press calls it first, so a drag or
+ *  a marquee measures where things are, not where an animation is drawing them. */
+export function finishGlides(root: Element): void {
+	for (const animation of root.getAnimations({ subtree: true }))
+		if (animation.id === GLIDE_ANIMATION_ID) animation.finish();
+}

@@ -16,7 +16,7 @@
 	import type { RowDrag } from './rowDrag.svelte.ts';
 	import RowGapAdd from './RowGapAdd.svelte';
 	import { untrack } from 'svelte';
-	import { glideRows, prefersReducedMotion } from './motion.ts';
+	import { finishGlides, glideRows, prefersReducedMotion } from './motion.ts';
 	import { MarqueeSelect } from './marquee.svelte.ts';
 
 	/** How close to a border the pointer must be for the "+" to show there. */
@@ -157,6 +157,7 @@
 	class="relative transition-opacity data-[busy=true]:opacity-50"
 	style:height="{totalSize}px"
 	onpointermove={trackGap}
+	onpointerdowncapture={() => element?.parentElement && finishGlides(element.parentElement)}
 	onpointerdown={marquee.start}
 	onpointerleave={() => (hoverGap = undefined)}
 >

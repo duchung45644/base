@@ -8,7 +8,7 @@
 	import ColumnPicker from './ColumnPicker.svelte';
 	import type { DataColumn } from './dataTable.types.ts';
 	import DataTableHeaderCell from './DataTableHeaderCell.svelte';
-	import { glideColumns, isReordered, prefersReducedMotion } from './motion.ts';
+	import { finishGlides, glideColumns, isReordered, prefersReducedMotion } from './motion.ts';
 
 	interface Props {
 		table: DataTableModel<TRow>;
@@ -64,6 +64,7 @@
 
 <div
 	bind:this={headerRow}
+	onpointerdowncapture={() => headerRow?.parentElement && finishGlides(headerRow.parentElement)}
 	role="row"
 	aria-rowindex={1}
 	class="sticky top-0 z-10 grid border-b border-border bg-muted/60 text-xs font-medium text-muted-foreground backdrop-blur"
