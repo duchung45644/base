@@ -8,6 +8,7 @@
 	import ColumnPicker from './ColumnPicker.svelte';
 	import type { DataColumn } from './dataTable.types.ts';
 	import DataTableHeaderCell from './DataTableHeaderCell.svelte';
+	import { glideColumns, isReordered, prefersReducedMotion } from './motion.ts';
 
 	interface Props {
 		table: DataTableModel<TRow>;
@@ -43,6 +44,20 @@
 	});
 
 	const headers = $derived(table.getHeaderGroups()[0]?.headers ?? []);
+	// Left edge of each column when the columns last changed: a new order glides from there. A
+	// resize or a hide shifts edges too, but does not reorder, so it does not animate.
+	let lastLefts = new Map<string, number>();
+	$effect(() => {
+		let left = 0;
+		const lefts = new Map(headers.map((h) => [h.column.id, (left += h.getSize()) - h.getSize()]));
+		const before = lastLefts;
+		lastLefts = lefts;
+		const grid = headerRow?.parentElement;
+		if (!grid || prefersReducedMotion() || !isReordered([...before.keys()], [...lefts.keys()]))
+			return;
+		glideColumns(grid, before, lefts);
+	});
+
 	const allSelected = $derived(rowCount > 0 && selectedCount === rowCount);
 	const someSelected = $derived(selectedCount > 0);
 </script>

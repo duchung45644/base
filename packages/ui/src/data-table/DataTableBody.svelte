@@ -15,6 +15,8 @@
 	import { INDENT_PX, ROW_HEIGHT_PX, SELECTION_COLUMN_PX } from './layout.ts';
 	import type { RowDrag } from './rowDrag.svelte.ts';
 	import RowGapAdd from './RowGapAdd.svelte';
+	import { untrack } from 'svelte';
+	import { glideRows, prefersReducedMotion } from './motion.ts';
 
 	/** How close to a border the pointer must be for the "+" to show there. */
 	const GAP_REACH_PX = 6;
@@ -104,6 +106,21 @@
 	const dragging = $derived((drag?.draggedIds.length ?? 0) > 0);
 	/** Border under the pointer that shows the "+"; undefined = none. */
 	let hoverGap = $state<number>();
+
+	// Index of each item when the list last changed: a new order glides from there. Scrolling
+	// never changes `items`, so it never animates; the first render has nothing to glide from.
+	let lastIndexById = new Map<string, number>();
+	$effect(() => {
+		const next = new Map(items.map((item, index) => [item.id, index]));
+		const before = lastIndexById;
+		lastIndexById = next;
+		if (before.size === 0 || !element || prefersReducedMotion()) return;
+		const body = element;
+		const viewport = body.parentElement?.clientHeight ?? 0;
+		untrack(() =>
+			glideRows(body, domPrefix, before, next, (index) => index * ROW_HEIGHT_PX, viewport)
+		);
+	});
 
 	function trackGap(event: PointerEvent): void {
 		if (!create || dragging || !element) return;
