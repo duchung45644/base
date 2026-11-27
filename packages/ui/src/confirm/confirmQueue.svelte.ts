@@ -18,9 +18,12 @@ interface Request extends ConfirmOptions {
 
 class ConfirmQueue {
 	current = $state<Request | null>(null);
+	/** How many confirms were asked: each one is a reason to (re)fetch the lazy host. */
+	asked = $state(0);
 	private waiting: Request[] = [];
 
 	ask(options: ConfirmOptions): Promise<boolean> {
+		this.asked += 1;
 		return new Promise((resolve) => {
 			this.waiting.push({ ...options, answer: resolve });
 			if (!this.current) this.next();

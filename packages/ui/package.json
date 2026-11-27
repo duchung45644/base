@@ -3,6 +3,9 @@
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
+	"sideEffects": [
+		"**/*.css"
+	],
 	"description": "EIOL design system: tokens, shadcn-svelte parts, confirm, FormDialog, DataTable. Knows nothing of the app.",
 	"exports": {
 		"./styles.css": "./src/styles.css",

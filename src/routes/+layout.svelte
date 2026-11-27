@@ -3,8 +3,8 @@
 	import { ModeWatcher } from '@eiol/ui/theme';
 	import favicon from '#lib/assets/favicon.svg';
 	import { m } from '#lib/core/i18n/locale.ts';
-	import { ConfirmHost } from '@eiol/ui/confirm';
-	import { Toaster } from '@eiol/ui/sonner';
+	import { LazyConfirmHost } from '@eiol/ui/confirm';
+	import { LazyToaster } from '@eiol/ui/sonner';
 	import { setUiText } from '@eiol/ui/text';
 	import type { LayoutProps } from './$types';
 
@@ -85,6 +85,7 @@
 </svelte:head>
 
 <ModeWatcher />
-<Toaster />
-<ConfirmHost />
+<!-- Both fetched on first use or when idle: they are not needed to paint the first screen. -->
+<LazyToaster />
+<LazyConfirmHost />
 {@render children()}

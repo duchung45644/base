@@ -31,7 +31,7 @@ import { toast } from '@eiol/ui/sonner';
 | Import                   | What                                                                                                                                                                                        |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@eiol/ui/<shadcn part>` | button, input, label, checkbox, switch, select, dialog, alert-dialog, dropdown-menu, popover, tooltip, badge, card, separator, skeleton, avatar, sonner                                     |
-| `@eiol/ui/confirm`       | `await confirm({ title, description, tone: 'danger' })` → boolean; mount `<ConfirmHost />` once                                                                                             |
+| `@eiol/ui/confirm`       | `await confirm({ title, description, tone: 'danger' })` → boolean; mount `<LazyConfirmHost />` once                                                                                         |
 | `@eiol/ui/form-dialog`   | dialog with a form; asks before discarding unsaved changes                                                                                                                                  |
 | `@eiol/ui/data-table`    | virtual rows, sorting, selection + bulk bar, resize, column menu/order, filters, cell editing, keyboard, pinned columns, groups, tree rows, drag, add, pages, saved layout, motion, marquee |
 | `@eiol/ui/text`          | `setUiText()`                                                                                                                                                                               |
@@ -293,6 +293,17 @@ pinnedColumnIds, sorting? }` — plain JSON. `columnIds` records the columns it 
 On a group header, ArrowRight opens it (or steps to its first row), ArrowLeft closes it, Enter
 folds it, Space selects its rows. This follows the WAI-ARIA treegrid pattern: rows are focused
 first, cells after ArrowRight.
+
+## Hosts load on first use
+
+`<LazyToaster />` and `<LazyConfirmHost />` (mount each once at the app root) fetch the real
+`Toaster` / `ConfirmHost` on the first `toast()` / `confirm()`, or when the browser is idle,
+whichever comes first — together with bits-ui they are about 40 KB gzip the first screen does
+not need. Nothing is lost on the way: a toast waits in svelte-sonner's store and a confirm in
+`confirmQueue` until the host mounts. Both rest on the library-internal, generic `src/lazy/LazyHost.svelte`
+(`load`, `demand`). The package declares `"sideEffects": ["**/*.css"]`; that is what lets the
+build drop an index's unused exports (such as the eager `Toaster`), so a module here must not do
+work at import time beyond defining things.
 
 ## Toast conventions
 

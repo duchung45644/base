@@ -24,5 +24,10 @@ export default defineConfig({
 			adapter: adapter({ fallback: 'index.html' })
 		})
 	],
+	optimizeDeps: {
+		// Reached only through import() (loaded after the first paint), so Vite's start-up scan
+		// misses them; found later, they are optimised mid-session and the page reloads.
+		include: ['@sentry/svelte', 'svelte-sonner']
+	},
 	test: { include: ['src/**/*.test.ts', 'packages/*/src/**/*.test.ts'] }
 });
