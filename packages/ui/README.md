@@ -61,8 +61,7 @@ Both are optional and work together: a group holds top-level rows, each with its
 
 - **Groups**: `groupBy` is a column id (its value is key and label) or
   `row => { key, label, tone? }`. Each group has a header row: chevron, the label in a pill
-  coloured by `tone` (`neutral` | `info` | `success` | `warning` | `danger`; `success` and
-  `warning` show as neutral until tokens.css has those colours), a "+" that opens the add input at
+  coloured by `tone` (`neutral` | `info` | `success` | `warning` | `danger`, from the tokens of the same names), a "+" that opens the add input at
   the end of the group (with `oncreate`), the count (`count/total` when `groupTotals` says more
   exist), and its own "select all in group" checkbox. Sorting applies inside each group.
   `groupOrder` entries may carry a `tone` too.
