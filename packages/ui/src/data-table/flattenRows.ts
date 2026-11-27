@@ -85,6 +85,8 @@ export interface FlattenInput<TRow> {
 	collapsedGroupKeys: ReadonlySet<string>;
 	/** Label of the group of rows without a key, e.g. "(None)". */
 	noneLabel?: string;
+	/** Ancestors shown only as filter context: left out of a group's selectable `rowIds`. */
+	contextIds?: ReadonlySet<string>;
 }
 
 /** Walks the caller's tree: `getChildren` returning undefined means "not loaded yet". */
@@ -210,7 +212,7 @@ export function flattenRows<TRow>(input: FlattenInput<TRow>): FlatItem<TRow>[] {
 			count: rows.length,
 			total: input.groupTotals?.[key],
 			collapsed,
-			rowIds: rows.flatMap(descendantIds),
+			rowIds: rows.flatMap(descendantIds).filter((id) => !input.contextIds?.has(id)),
 			position: index + 1,
 			siblingCount: keys.length
 		};

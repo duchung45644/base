@@ -30,3 +30,16 @@ export function listContextIds(
 		rows.flatMap((row) => (Object.values(row.columnFilters ?? {}).includes(false) ? [row.id] : []))
 	);
 }
+
+/**
+ * `selectedIds` without the rows the filters reject (gone from the model, or only context).
+ * Returns the same array when nothing is dropped, so writing it back does not re-trigger.
+ */
+export function keepMatched(
+	selectedIds: string[],
+	modelRowIds: ReadonlyMap<string, unknown>,
+	contextIds: ReadonlySet<string>
+): string[] {
+	const kept = selectedIds.filter((id) => modelRowIds.has(id) && !contextIds.has(id));
+	return kept.length === selectedIds.length ? selectedIds : kept;
+}

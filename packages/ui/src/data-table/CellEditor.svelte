@@ -49,8 +49,6 @@
 	}
 
 	function handleKeydown(event: KeyboardEvent): void {
-		// Typing is the editor's business: the grid must not move or select on these keys.
-		event.stopPropagation();
 		if (event.key === 'Enter') {
 			event.preventDefault();
 			finish(parse(), 0);
@@ -67,9 +65,14 @@
 		'h-7 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
 </script>
 
-<!-- Clicks inside the editor must not open the row. -->
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class="flex w-full min-w-0" onclick={(event) => event.stopPropagation()}>
+<!-- Clicks and keys inside any editor, a caller's snippet included, belong to it: the grid
+     must not open, move or select on them. -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+	class="flex w-full min-w-0"
+	onclick={(event) => event.stopPropagation()}
+	onkeydown={(event) => event.stopPropagation()}
+>
 	{#if typeof kind === 'function'}
 		{@render kind({
 			row,

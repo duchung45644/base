@@ -91,6 +91,16 @@ describe('flattenRows', () => {
 		]);
 	});
 
+	it('leaves filter context rows out of what a group checkbox selects', () => {
+		const items = build({
+			groupBy: (row) => ({ key: row.status, label: row.status }),
+			expandedIds: new Set(['a']),
+			contextIds: new Set(['a'])
+		});
+		const todo = items.find((item) => item.kind === 'group' && item.key === 'todo');
+		expect(todo?.kind === 'group' && todo.rowIds).toEqual(['a1', 'a2', 'c']);
+	});
+
 	it('drops the rows of a collapsed group but keeps its header', () => {
 		const items = build({
 			groupBy: (row) => ({ key: row.status, label: row.status }),

@@ -120,6 +120,36 @@ describe('dispatchGridKey on cells', () => {
 		return log;
 	};
 
+	it('ignores keys pressed on a header control', () => {
+		const log: string[] = [];
+		const fromHeader = {
+			key: 'Enter',
+			target: { closest: (selector: string) => selector === '[role=columnheader]' },
+			preventDefault: () => log.push('prevented')
+		} as unknown as KeyboardEvent;
+		dispatchGridKey(fromHeader, {
+			items,
+			activeIndex: 0,
+			anchorIndex: 0,
+			treeMode: false,
+			grouped: false,
+			selectable: true,
+			selectedIds: [],
+			visibleRowIds: ['a'],
+			setSelectedIds: noop,
+			moveTo: noop,
+			toggleRowSelected: noop,
+			openRow: (id) => log.push(`open ${id}`),
+			expandRow: noop,
+			collapseRow: noop,
+			toggleGroup: noop,
+			columnIds: [],
+			activeColumnId: undefined,
+			setActiveColumn: noop
+		});
+		expect(log).toEqual([]);
+	});
+
 	it('ArrowRight on a flat row goes into its first cell, ArrowLeft comes back', () => {
 		expect(run('ArrowRight', undefined, false)).toEqual(['cell title']);
 		expect(run('ArrowRight', 'title', false)).toEqual(['cell due']);

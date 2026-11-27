@@ -8,7 +8,7 @@
 	import { CellEditing } from './cellEditing.svelte.ts';
 	import { ColumnControls } from './columnControls.svelte.ts';
 	import FilterBar from './FilterBar.svelte';
-	import { listContextIds } from './filterContext.ts';
+	import { keepMatched, listContextIds } from './filterContext.ts';
 	import { createDataTable } from './createDataTable.svelte.ts';
 	import type { DataTableProps, RowMove } from './dataTable.types.ts';
 	import type { DataTableInputs } from './createDataTable.svelte.ts';
@@ -136,6 +136,7 @@
 			showEmptyGroups,
 			groupTotals,
 			collapsedGroupKeys: new Set(collapsedGroupKeys),
+			contextIds,
 			noneLabel: uiText.current.none
 		})
 	);
@@ -166,10 +167,15 @@
 		treeMode || grouped ? expansion.foldAll(tree.all, groupKeys) : undefined
 	);
 	const selectedSet = $derived(new Set(selectedIds));
-	// Select-all covers the rows on screen, the same as a Shift range: never rows hidden
-	// inside a closed parent or group.
+	// Select-all covers rows on screen (as a Shift range): never rows in a closed parent or group,
+	// nor dimmed context ancestors, which are viewable but are not filter results.
 	const visibleRowIds = $derived(items.flatMap((item) => (item.kind === 'row' ? [item.id] : [])));
-	const visibleSelected = $derived(visibleRowIds.filter((id) => selectedSet.has(id)).length);
+	const matchIds = $derived(visibleRowIds.filter((id) => !contextIds.has(id)));
+	const visibleSelected = $derived(matchIds.filter((id) => selectedSet.has(id)).length);
+	// Rows a filter hides leave the selection (Linear, Airtable): bulk actions only touch results.
+	$effect(() => {
+		if (controls.filtersActive) selectedIds = keepMatched(selectedIds, modelRowsById, contextIds);
+	});
 	const failedSet = $derived(new Set(expansion.failedIds));
 	const withActions = $derived(actions.length > 0);
 	const visibleColumns = $derived(table.getVisibleLeafColumns());
@@ -230,7 +236,7 @@
 			grouped,
 			selectable,
 			selectedIds,
-			visibleRowIds,
+			visibleRowIds: matchIds,
 			setSelectedIds: (ids) => (selectedIds = ids),
 			moveTo,
 			toggleRowSelected: (id) => modelRowsById.get(id)?.toggleSelected(),
@@ -310,7 +316,7 @@
 >
 	{#if controls.filtersActive}
 		<FilterBar
-			shown={visibleRowIds.length}
+			shown={matchIds.length}
 			total={manualFiltering ? undefined : tree.all.length}
 			onclear={() => controls.clearFilters()}
 		/>
@@ -333,14 +339,14 @@
 			{selectable}
 			{withActions}
 			selectedCount={visibleSelected}
-			rowCount={visibleRowIds.length}
-			onselectall={(selected) => selectRows(visibleRowIds, selected)}
+			rowCount={matchIds.length}
+			onselectall={(selected) => selectRows(matchIds, selected)}
 			{foldAll}
 			{columnsById}
 			{controls}
 		/>
 
-		{#if controls.filtersActive && visibleRowIds.length === 0}
+		{#if controls.filtersActive && matchIds.length === 0}
 			<FilterBar noMatches onclear={() => controls.clearFilters()} />
 		{:else if items.length === 0}
 			<div class="flex min-h-32 items-center justify-center p-6 text-sm text-muted-foreground">

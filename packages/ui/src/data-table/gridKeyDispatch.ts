@@ -38,6 +38,8 @@ export interface GridKeyContext<TRow> {
 }
 
 export function dispatchGridKey<TRow>(event: KeyboardEvent, context: GridKeyContext<TRow>): void {
+	// Header controls (sort, filter, column menu) own their keys; only body keys drive the grid.
+	if (isFromHeader(event.target)) return;
 	const { items, activeIndex } = context;
 	const action = mapTableKey(event, activeIndex, items.length);
 	if (action.kind === 'none') return;
@@ -159,4 +161,9 @@ export function selectGroup<TRow>(
 	const ids = new Set(rowIds);
 	const rest = context.selectedIds.filter((id) => !ids.has(id));
 	context.setSelectedIds(selected ? [...rest, ...rowIds] : rest);
+}
+
+/** True for a key pressed on a header control. Duck-typed: the unit tests run without a DOM. */
+function isFromHeader(target: EventTarget | null): boolean {
+	return !!target && 'closest' in target && !!(target as Element).closest('[role=columnheader]');
 }
