@@ -64,3 +64,16 @@ export function formatNumber(value: number, options: Intl.NumberFormatOptions = 
 		value
 	);
 }
+
+const FILE_SIZE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'];
+
+/** 532 B, 1.5 MB (1,5 MB in Vietnamese): powers of 1024, one decimal from KB on. */
+export function formatFileSize(bytes: number): string {
+	let size = bytes;
+	let unit = 0;
+	while (size >= 1024 && unit < FILE_SIZE_UNITS.length - 1) {
+		size /= 1024;
+		unit++;
+	}
+	return `${formatNumber(size, { maximumFractionDigits: unit === 0 ? 0 : 1 })} ${FILE_SIZE_UNITS[unit]}`;
+}

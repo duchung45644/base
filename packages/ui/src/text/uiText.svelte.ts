@@ -85,6 +85,15 @@ export interface UiText {
 	choose: string;
 	noResults: string;
 	searchFailed: string;
+	dropFilesHere: string;
+	chooseFiles: string;
+	chosenFiles: string;
+	removeFile: (name: string) => string;
+	fileTypeNotAllowed: (name: string) => string;
+	fileTooLarge: (name: string, max: string) => string;
+	tooManyFiles: (max: number) => string;
+	/** 1.5 MB / 1,5 MB: numbers are the app's to format. */
+	formatFileSize: (bytes: number) => string;
 }
 
 class UiTextStore {
@@ -162,7 +171,15 @@ class UiTextStore {
 		dateTooLate: (date) => `Pick ${date} or earlier`,
 		choose: 'Select…',
 		noResults: 'No results',
-		searchFailed: 'Could not search. Type again to retry.'
+		searchFailed: 'Could not search. Type again to retry.',
+		dropFilesHere: 'Drag files here, or',
+		chooseFiles: 'Choose files',
+		chosenFiles: 'Chosen files',
+		removeFile: (name) => `Remove ${name}`,
+		fileTypeNotAllowed: (name) => `${name}: this type of file is not accepted`,
+		fileTooLarge: (name, max) => `${name}: larger than ${max}`,
+		tooManyFiles: (max) => `At most ${max} files`,
+		formatFileSize: (bytes) => `${bytes} B`
 	});
 }
 

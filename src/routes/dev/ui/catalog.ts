@@ -162,6 +162,13 @@ export const CATALOG: readonly CatalogEntry[] = [
 	),
 	entry(
 		'forms',
+		'file-upload',
+		'File upload',
+		'Pick or drop files, with type, size and count limits. Collects File objects; never uploads.',
+		"import { FileUpload } from '@eiol/ui/file-upload';"
+	),
+	entry(
+		'forms',
 		'switch',
 		'Switch',
 		'On or off, taking effect at once.',

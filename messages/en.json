@@ -84,5 +84,12 @@
 	"common_date_too_late": "Pick {date} or earlier",
 	"common_choose": "Select…",
 	"common_no_results": "No results",
-	"common_search_failed": "Could not search. Type again to retry."
+	"common_search_failed": "Could not search. Type again to retry.",
+	"common_drop_files_here": "Drag files here, or",
+	"common_choose_files": "Choose files",
+	"common_chosen_files": "Chosen files",
+	"common_remove_file": "Remove {name}",
+	"common_file_type_not_allowed": "{name}: this type of file is not accepted",
+	"common_file_too_large": "{name}: larger than {max}",
+	"common_too_many_files": "At most {max} files"
 }
