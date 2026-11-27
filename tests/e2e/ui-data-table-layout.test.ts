@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { FLAT_TABLE_URL } from './catalogUrls.ts';
 
 // The saved column layout: kept through a reload (the workbench remounts the table, which
 // reads the layout back from the store) and reset from the column picker.
@@ -17,7 +18,7 @@ const menuAction = async (page: Page, column: string, action: string) => {
 };
 
 test.beforeEach(async ({ page }) => {
-	await page.goto('/dev/ui');
+	await page.goto(FLAT_TABLE_URL);
 	await expect(grid(page).getByText('Work item 0001')).toBeVisible();
 });
 

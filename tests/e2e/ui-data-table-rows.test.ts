@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { FLAT_TABLE_URL } from './catalogUrls.ts';
 
 // Row affordances: the "open" (↗) button, and rubber-band (marquee) selection.
 const grid = (page: Page) => page.getByRole('grid', { name: 'Work items' });
@@ -27,11 +28,11 @@ const drawBox = async (page: Page, from: string, to: string, modifier?: 'Shift')
 };
 
 test.beforeEach(async ({ page }) => {
-	await page.goto('/dev/ui');
+	await page.goto(FLAT_TABLE_URL);
 	await expect(grid(page).getByText('Work item 0001')).toBeVisible();
 	// The whole table on screen: mouse coordinates below the fold would hit the page instead.
 	await page
-		.getByRole('heading', { name: 'Data table', exact: true })
+		.getByRole('heading', { name: 'Data table', exact: true, level: 2 })
 		.evaluate((heading) => heading.scrollIntoView({ block: 'start' }));
 });
 

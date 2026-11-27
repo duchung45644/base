@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { FLAT_TABLE_URL } from './catalogUrls.ts';
 
 // Column header menu, reordering by drag, and the "+" that shows a hidden column.
 const grid = (page: Page) => page.getByRole('grid', { name: 'Work items' });
@@ -15,7 +16,7 @@ const openMenu = async (page: Page, name: string) => {
 };
 
 test.beforeEach(async ({ page }) => {
-	await page.goto('/dev/ui');
+	await page.goto(FLAT_TABLE_URL);
 	await expect(grid(page).getByText('Work item 0001')).toBeVisible();
 });
 

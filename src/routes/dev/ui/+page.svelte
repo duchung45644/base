@@ -1,33 +1,38 @@
 <script lang="ts">
-	import ClientPagedSection from './sections/ClientPagedSection.svelte';
-	import DialogsSection from './sections/DialogsSection.svelte';
-	import ServerTableSection from './sections/ServerTableSection.svelte';
-	import TableSection from './sections/TableSection.svelte';
-	import TreeTableSection from './sections/TreeTableSection.svelte';
-	import { tick } from 'svelte';
-
-	// Unmounting, then mounting the table again stands in for a page reload: the layout must
-	// come back from the store. Two steps, as a reload: the old table is gone (and has written
-	// its pending save) before the new one reads.
-	let mounted = $state(true);
-	async function simulateReload(): Promise<void> {
-		mounted = false;
-		await tick();
-		mounted = true;
-	}
+	import { resolve } from '$app/paths';
+	import * as Card from '@eiol/ui/card';
+	import { CATALOG, CATALOG_GROUPS, GROUP_TITLES } from './catalog.ts';
 </script>
 
-<!-- Dev-only workbench: its labels are for developers, so they are not in messages/. -->
-<main class="mx-auto grid max-w-4xl gap-10 p-6">
-	<h1 class="text-2xl font-semibold">UI workbench</h1>
-	<DialogsSection />
-	<button type="button" class="justify-self-start text-sm underline" onclick={simulateReload}>
-		Simulate reload
-	</button>
-	{#if mounted}
-		<TableSection />
-	{/if}
-	<TreeTableSection />
-	<ClientPagedSection />
-	<ServerTableSection />
-</main>
+<svelte:head><title>@eiol/ui catalog</title></svelte:head>
+
+<header class="grid gap-2">
+	<h1 class="text-2xl font-semibold">@eiol/ui catalog</h1>
+	<p class="text-muted-foreground">
+		Every part of the design system, one page each, to look at and try. A component added to
+		packages/ui without a page here fails the unit tests.
+	</p>
+</header>
+
+{#each CATALOG_GROUPS as group (group)}
+	<section class="grid gap-3" aria-labelledby="group-{group}">
+		<h2 id="group-{group}" class="text-lg font-semibold">{GROUP_TITLES[group]}</h2>
+		<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="catalog-index">
+			{#each CATALOG.filter((item) => item.group === group) as item (item.id)}
+				<li>
+					<a
+						href={resolve('/dev/ui/[group]/[name]', { group, name: item.id })}
+						class="block h-full"
+					>
+						<Card.Root class="h-full transition-colors hover:bg-accent">
+							<Card.Header>
+								<Card.Title>{item.title}</Card.Title>
+								<Card.Description>{item.description}</Card.Description>
+							</Card.Header>
+						</Card.Root>
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</section>
+{/each}

@@ -35,7 +35,7 @@ import { toast } from '@eiol/ui/sonner';
 | `@eiol/ui/form-dialog`   | dialog with a form; asks before discarding unsaved changes                                                                                                                                  |
 | `@eiol/ui/data-table`    | virtual rows, sorting, selection + bulk bar, resize, column menu/order, filters, cell editing, keyboard, pinned columns, groups, tree rows, drag, add, pages, saved layout, motion, marquee |
 | `@eiol/ui/text`          | `setUiText()`                                                                                                                                                                               |
-| `@eiol/ui/theme`         | `ModeWatcher` (dark mode)                                                                                                                                                                   |
+| `@eiol/ui/theme`         | `ModeWatcher`, `mode`, `setMode`, `userPrefersMode` (dark mode)                                                                                                                             |
 | `@eiol/ui/cn`            | class-name merge helper                                                                                                                                                                     |
 
 ## DataTable: groups and tree rows
@@ -293,6 +293,39 @@ pinnedColumnIds, sorting? }` — plain JSON. `columnIds` records the columns it 
 On a group header, ArrowRight opens it (or steps to its first row), ArrowLeft closes it, Enter
 folds it, Space selects its rows. This follows the WAI-ARIA treegrid pattern: rows are focused
 first, cells after ArrowRight.
+
+## Toast conventions
+
+_Proposal — wording to agree on; no helper exists for it yet._ Try every kind at
+`/dev/ui/overlays/sonner`.
+
+- **Success closes itself** after about 4 seconds (svelte-sonner's default). It confirms what the
+  user just did; it never carries information they must read.
+- **Errors stay longer** (about 8 seconds, or until closed) and say what to do next in
+  `description`: "Your text is kept; try again."
+- **Undo instead of asking first.** After a delete or a move, show a toast with an "Undo" action
+  (as Linear and Gmail do) rather than a confirm dialog. Keep `confirm()` for what cannot be undone.
+- **An API error gets a toast only when there is no place for it inline.** A field shows its own
+  error, a row its own failed state, a form its own message; a toast is for failures with no
+  place on screen (a background save, a drag that did not stick).
+- **Words come from messages/**, like every other text: `toast.success(m.task_saved())`.
+
+```ts
+toast.success(m.task_saved());
+toast.error(m.task_save_failed(), { description: m.task_text_kept(), duration: 8000 });
+toast(m.task_deleted(), { action: { label: m.common_undo(), onClick: restore } });
+toast.promise(save(), {
+	loading: m.common_saving(),
+	success: m.task_saved(),
+	error: m.task_save_failed()
+});
+```
+
+## Catalog
+
+Every part has a page at `/dev/ui/<group>/<name>` (dev only), registered in
+`src/routes/dev/ui/catalog.ts`. A folder added here without a catalog entry and page fails
+`catalog.test.ts`, so each new part is seen — in light and dark — before a screen uses it.
 
 ## Adding a shadcn-svelte part
 

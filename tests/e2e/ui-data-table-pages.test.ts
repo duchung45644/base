@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PAGED_TABLE_URL } from './catalogUrls.ts';
 
 // Pagination: the footer in client mode, and server mode with a slow fake endpoint.
 const pagedGrid = (page: Page) => page.getByRole('grid', { name: 'Paged items' });
@@ -19,7 +20,7 @@ const pickPageSize = async (page: Page, nav: ReturnType<typeof footer>, size: st
 };
 
 test.beforeEach(async ({ page }) => {
-	await page.goto('/dev/ui');
+	await page.goto(PAGED_TABLE_URL);
 	await expect(pagedGrid(page).getByText('Work item 0001')).toBeVisible();
 });
 
@@ -64,7 +65,7 @@ test.describe('server pagination', () => {
 
 	test('keeps the previous rows on screen, dimmed, while the next page loads', async ({ page }) => {
 		// A slow endpoint, so the in-between state is long enough to look at.
-		await page.goto('/dev/ui?serverLatency=1500');
+		await page.goto(`${PAGED_TABLE_URL}?serverLatency=1500`);
 		await expect(serverGrid(page).getByText('Work item 0001')).toBeVisible();
 		const nav = footer(page, 'Server items');
 		await expect(nav).toContainText('Showing 1–25 of 300');
@@ -105,7 +106,7 @@ test.describe('server pagination', () => {
 });
 
 test('the first server load shows placeholder rows', async ({ page }) => {
-	await page.goto('/dev/ui?serverLatency=1500');
+	await page.goto(`${PAGED_TABLE_URL}?serverLatency=1500`);
 	await expect(serverGrid(page).getByTestId('dt-skeleton')).toBeVisible();
 	await expect(serverGrid(page)).toHaveAttribute('aria-busy', 'true');
 	await expect(serverGrid(page).getByText('Work item 0001')).toBeVisible();

@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { FLAT_TABLE_URL, TREE_TABLE_URL } from './catalogUrls.ts';
 
 const grid = (page: Page) => page.getByRole('grid', { name: 'Work items' });
 const bodyRows = (page: Page) =>
@@ -14,7 +15,7 @@ async function boxOf(locator: Locator) {
 }
 
 test.beforeEach(async ({ page }) => {
-	await page.goto('/dev/ui');
+	await page.goto(FLAT_TABLE_URL);
 	await expect(rowNamed(page, 'Work item 0001')).toBeVisible();
 });
 
@@ -128,7 +129,9 @@ test.describe('groups and tree rows', () => {
 			.getByRole('row')
 			.filter({ has: page.getByText(title, { exact: true }) });
 
+	// The flat table's beforeEach ran first; these tests use the tree page.
 	test.beforeEach(async ({ page }) => {
+		await page.goto(TREE_TABLE_URL);
 		await treeGrid(page).scrollIntoViewIfNeeded();
 	});
 

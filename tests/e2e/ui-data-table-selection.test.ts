@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { FLAT_TABLE_URL, TREE_TABLE_URL } from './catalogUrls.ts';
 
 // Selection with filters (hidden and context rows never stay selected), header controls owning
 // their keys, and a caller's custom cell editor owning its keys.
@@ -8,7 +9,7 @@ const rowIn = (table: ReturnType<typeof grid>, page: Page, title: string) =>
 	table.getByRole('row').filter({ has: page.getByText(title, { exact: true }) });
 
 test.beforeEach(async ({ page }) => {
-	await page.goto('/dev/ui');
+	await page.goto(FLAT_TABLE_URL);
 	await expect(rowIn(grid(page), page, 'Work item 0001')).toBeVisible();
 });
 
@@ -36,6 +37,7 @@ test('a filter drops the rows it hides from the selection; the bar acts on the r
 });
 
 test('select-all skips dimmed context rows', async ({ page }) => {
+	await page.goto(TREE_TABLE_URL);
 	const tree = treeGrid(page);
 	await tree.scrollIntoViewIfNeeded();
 	await rowIn(tree, page, 'Work item 0004').getByRole('button', { name: 'Expand' }).click();
@@ -70,6 +72,7 @@ test('Enter on a header control works it; the grid does not open the active row'
 test('a custom editor gets its own keys: Space types, arrows stay in the input', async ({
 	page
 }) => {
+	await page.goto(TREE_TABLE_URL);
 	const tree = treeGrid(page);
 	await tree.scrollIntoViewIfNeeded();
 	await rowIn(tree, page, 'Work item 0001').locator('[data-column-id="assignee"]').dblclick();

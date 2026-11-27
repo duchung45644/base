@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { FLAT_TABLE_URL } from './catalogUrls.ts';
 
 // Rows and columns glide to a new order; never under reduced motion, never on scroll, and a
 // row is still clicked where it is drawn.
@@ -18,7 +19,7 @@ const sortByHours = (page: Page) =>
 		.click();
 
 test.beforeEach(async ({ page }) => {
-	await page.goto('/dev/ui');
+	await page.goto(FLAT_TABLE_URL);
 	await expect(grid(page).getByText('Work item 0001')).toBeVisible();
 });
 

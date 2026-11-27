@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { FLAT_TABLE_URL, TREE_TABLE_URL } from './catalogUrls.ts';
 
 // Header filters: values with faceted counts, text, ranges, the no-match state, and filters
 // together with groups and tree rows.
@@ -13,7 +14,7 @@ const facetCount = (page: Page, key: string) =>
 const filterBar = (page: Page) => page.locator('[data-filter-bar]').first();
 
 test.beforeEach(async ({ page }) => {
-	await page.goto('/dev/ui');
+	await page.goto(FLAT_TABLE_URL);
 	await expect(grid(page).getByText('Work item 0001')).toBeVisible();
 });
 
@@ -88,7 +89,9 @@ test.describe('with groups and tree rows', () => {
 			.getByRole('row')
 			.filter({ has: page.getByText(title, { exact: true }) });
 
+	// The flat table's beforeEach ran first; these tests use the tree page.
 	test.beforeEach(async ({ page }) => {
+		await page.goto(TREE_TABLE_URL);
 		await treeGrid(page).scrollIntoViewIfNeeded();
 	});
 
