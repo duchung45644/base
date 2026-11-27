@@ -22,6 +22,15 @@ export function buildGridTemplate(
 		.join(' ');
 }
 
+/** Total width of the grid: every column plus the checkbox and ⋮ columns. */
+export function buildGridWidth(sizes: number[], selectable: boolean, withActions: boolean): number {
+	return (
+		sizes.reduce((sum, size) => sum + size, 0) +
+		(selectable ? SELECTION_COLUMN_PX : 0) +
+		(withActions ? ACTIONS_COLUMN_PX : 0)
+	);
+}
+
 /** Sticky offset of a pinned column: everything pinned before it, plus the checkbox column. */
 export function buildPinnedStyle(start: number | false, selectable: boolean): string {
 	if (start === false) return '';

@@ -9,7 +9,8 @@
 	import type { DataTableProps, RowMove } from './dataTable.types.ts';
 	import DataTableBody from './DataTableBody.svelte';
 	import DataTableHeader from './DataTableHeader.svelte';
-	import { collectTree, flattenRows, type FlatItem, type RowGroup } from './flattenRows.ts';
+	import { collectTree, flattenRows, type FlatItem } from './flattenRows.ts';
+	import { resolveGroupBy } from './resolveGroupBy.ts';
 	import { GridFocus } from './gridFocus.svelte.ts';
 	import { resolveKeyboardMove } from './dropTarget.ts';
 	import { dispatchGridKey, selectGroup } from './gridKeyDispatch.ts';
@@ -19,12 +20,7 @@
 	import { INPUT_ITEM_ID, withCreateItems } from './inlineItems.ts';
 	import { RowDrag } from './rowDrag.svelte.ts';
 	import { RowExpansion } from './rowExpansion.svelte.ts';
-	import {
-		buildGridTemplate,
-		ROW_HEIGHT_PX,
-		SELECTION_COLUMN_PX,
-		ACTIONS_COLUMN_PX
-	} from './layout.ts';
+	import { buildGridTemplate, buildGridWidth, ROW_HEIGHT_PX } from './layout.ts';
 
 	type Props = DataTableProps<TRow>;
 
@@ -92,14 +88,7 @@
 	const modelRowsById = $derived(new Map(sortedRows.map((row) => [row.id, row])));
 	const treeMode = $derived(getChildren !== undefined);
 	const grouped = $derived(groupBy !== undefined);
-	const resolveGroup = $derived.by(() => {
-		if (groupBy === undefined || typeof groupBy === 'function') return groupBy;
-		const column = columnsById.get(groupBy);
-		return (row: TRow): RowGroup => {
-			const label = String(column?.value?.(row) ?? '');
-			return { key: label, label };
-		};
-	});
+	const resolveGroup = $derived(resolveGroupBy(groupBy, columnsById));
 	const announcer = new LiveAnnouncer();
 	const create = new InlineCreate(
 		() => oncreate,
@@ -157,11 +146,7 @@
 	const withActions = $derived(actions.length > 0);
 	const sizes = $derived(table.getVisibleLeafColumns().map((column) => column.getSize()));
 	const gridTemplate = $derived(buildGridTemplate(sizes, selectable, withActions));
-	const gridWidth = $derived(
-		sizes.reduce((sum, size) => sum + size, 0) +
-			(selectable ? SELECTION_COLUMN_PX : 0) +
-			(withActions ? ACTIONS_COLUMN_PX : 0)
-	);
+	const gridWidth = $derived(buildGridWidth(sizes, selectable, withActions));
 
 	// Prefix keeps row element ids unique when two tables share a page.
 	const domPrefix = `dt-${Math.random().toString(36).slice(2, 8)}`;
@@ -326,11 +311,7 @@
 	</div>
 
 	{#if selectable && selectedIds.length > 0}
-		<div class="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
-			<div class="pointer-events-auto">
-				<BulkBar {selectedIds} actions={bulkActions} onclear={() => (selectedIds = [])} />
-			</div>
-		</div>
+		<BulkBar {selectedIds} actions={bulkActions} onclear={() => (selectedIds = [])} />
 	{/if}
 	<div role="status" aria-live="polite" class="sr-only">{announcer.message}</div>
 </div>
