@@ -28,12 +28,12 @@
 	--muted-foreground: oklch(0.556 0 0);
 	--accent: oklch(0.97 0 0);
 	--accent-foreground: oklch(0.205 0 0);
-	--destructive: oklch(0.577 0.245 27.325);
+	--destructive: oklch(0.505 0.213 27.518);
 	/* Status colours (done, in progress, at risk) for labels and badges. Light values are dark
-	   enough for small text on a 15% tint of themselves (WCAG AA). */
-	--success: oklch(0.527 0.154 150.069);
-	--warning: oklch(0.555 0.163 48.998);
-	--info: oklch(0.546 0.245 262.881);
+	   enough for 12px text on a 15% tint of themselves: measured >= 4.5:1 (WCAG AA). */
+	--success: oklch(0.448 0.119 151.328);
+	--warning: oklch(0.473 0.137 46.201);
+	--info: oklch(0.424 0.199 265.638);
 	--border: oklch(0.922 0 0);
 	--input: oklch(0.922 0 0);
 	--ring: oklch(0.708 0 0);
