@@ -171,6 +171,43 @@ export const CATALOG: readonly CatalogEntry[] = [
 		"import { Skeleton } from '@eiol/ui/skeleton';"
 	),
 	entry(
+		'display',
+		'empty-state',
+		'Empty state',
+		'Icon, what is missing, what to do, and one primary action.',
+		"import { EmptyState } from '@eiol/ui/empty';",
+		'empty'
+	),
+	entry(
+		'display',
+		'progress',
+		'Progress',
+		'How far along: a bar with a value, or a pulse when the end is unknown.',
+		"import { Progress } from '@eiol/ui/progress';"
+	),
+	entry(
+		'display',
+		'avatar-group',
+		'Avatar group',
+		'Overlapping avatars; the rest as "+N" with their names on hover or focus.',
+		"import { AvatarStack } from '@eiol/ui/avatar';",
+		'avatar'
+	),
+	entry(
+		'display',
+		'scroll-area',
+		'Scroll area',
+		'A scrolling box with thin scrollbars that look the same on every system.',
+		"import { ScrollArea } from '@eiol/ui/scroll-area';"
+	),
+	entry(
+		'display',
+		'resizable',
+		'Resizable',
+		'Panes split by a handle: drag or arrow keys; sizes are bindable.',
+		"import * as Resizable from '@eiol/ui/resizable';"
+	),
+	entry(
 		'data',
 		'data-table',
 		'Data table',
