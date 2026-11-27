@@ -5,7 +5,7 @@
 // The SDK is not part of the first load: it is imported once the browser is idle after start-up
 // (Sentry's documented lazy-loading pattern). Until then, reported errors and uncaught ones wait
 // in a small queue and go through the same SDK and the same beforeSend once it is in.
-import type * as SentrySdk from '@sentry/svelte';
+import type * as SentrySdk from './sentrySdk.ts';
 import { version } from '$app/env';
 import { ApiError } from '../../api/transport/http.ts';
 import { onScopeChange } from '../session/scope.ts';
@@ -54,7 +54,7 @@ function whenIdle(run: () => void): void {
 }
 
 async function loadSdk(dsn: string): Promise<void> {
-	const Sentry = await import('@sentry/svelte');
+	const Sentry = await import('./sentrySdk.ts');
 	window.removeEventListener('error', onEarlyError);
 	window.removeEventListener('unhandledrejection', onEarlyRejection);
 	Sentry.init({
