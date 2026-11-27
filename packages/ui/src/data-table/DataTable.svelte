@@ -23,7 +23,7 @@
 	import { InlineAdd } from './inlineAdd.svelte.ts';
 	import { InlineCreate } from './inlineCreate.svelte.ts';
 	import { withCreateItems } from './inlineItems.ts';
-	import { PAGE_SIZE_OPTIONS, slicePage } from './pagination.ts';
+	import { PAGE_SIZE_OPTIONS, buildPageWindow, slicePage } from './pagination.ts';
 	import DataTablePagination from './DataTablePagination.svelte';
 	import DataTableSkeleton from './DataTableSkeleton.svelte';
 	import { RowDrag } from './rowDrag.svelte.ts';
@@ -103,6 +103,12 @@
 	function resetPage(): void {
 		if (pagination && pagination.pageIndex !== 0) pagination = { ...pagination, pageIndex: 0 };
 	}
+	// A shrunk total can leave the page past the end: follow the last real page (TanStack's
+	// autoResetPageIndex), so the caller's query asks for what is shown.
+	$effect(() => {
+		if (pagination && !loading && pageWindow.pageIndex !== pagination.pageIndex)
+			pagination = { ...pagination, pageIndex: pageWindow.pageIndex };
+	});
 	const controls = new ColumnControls<TRow>(table, tableState, () => facets);
 
 	const expansion = new RowExpansion<TRow>({
@@ -142,6 +148,10 @@
 			manualPagination ? undefined : pagination
 		)
 	);
+	const pageWindow = $derived(
+		buildPageWindow(pagination, manualPagination ? (rowCount ?? rows.length) : page.total)
+	);
+
 	const rowItems: FlatItem<TRow>[] = $derived(
 		flattenRows({
 			sorted: page.rows,
@@ -304,7 +314,7 @@
 		bind:this={scrollElement}
 		role={treeMode || grouped ? 'treegrid' : 'grid'}
 		aria-label={label}
-		aria-rowcount={items.length + 1}
+		aria-rowcount={Math.max(pageWindow.total, pageWindow.offset + items.length) + 1}
 		aria-multiselectable={selectable || undefined}
 		aria-activedescendant={rowDomId(activeIndex)}
 		aria-busy={loading || undefined}
@@ -338,6 +348,7 @@
 				busy={loading}
 				virtualItems={$virtualizer.getVirtualItems()}
 				totalSize={$virtualizer.getTotalSize()}
+				rowOffset={pageWindow.offset}
 				{domPrefix}
 				{activeIndex}
 				{modelRowsById}
@@ -374,7 +385,7 @@
 	{#if pagination}
 		<DataTablePagination
 			{pagination}
-			total={manualPagination ? (rowCount ?? rows.length) : page.total}
+			total={pageWindow.total}
 			{pageSizes}
 			onchange={(next) => {
 				pagination = next;

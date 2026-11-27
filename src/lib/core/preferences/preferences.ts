@@ -27,9 +27,12 @@ export function createMemoryPreferenceStorage(): PreferenceStorage {
 export const memoryPreferences = createMemoryPreferenceStorage();
 
 export interface UserPreference {
-	/** undefined when nothing is saved, or nobody is signed in. */
-	load: () => Promise<unknown>;
-	save: (value: unknown) => Promise<void>;
+	/** The storage key of the current user + workspace; null when nobody is signed in. */
+	key: () => string | null;
+	/** undefined when nothing is saved under that key. */
+	load: (key: string) => Promise<unknown>;
+	/** Writes to the key the value was read from, never to whoever is signed in now. */
+	save: (key: string, value: unknown) => Promise<void>;
 }
 
 export interface UserPreferenceOptions {
@@ -45,8 +48,9 @@ export function buildPreferenceKey(
 	return JSON.stringify([scope.userId, scope.workspaceId, name]);
 }
 
-/** A named preference of the current user in the current workspace (read at each call, so a
- *  workspace switch reads that workspace's value). */
+/** A named preference of the current user in the current workspace. The key is taken once per
+ *  read and the save goes back to that key, so a workspace switch between the two can never
+ *  write one workspace's value into another. */
 export function createUserPreference(
 	name: string,
 	options: UserPreferenceOptions = {}
@@ -54,13 +58,11 @@ export function createUserPreference(
 	const storage = options.storage ?? memoryPreferences;
 	const scope = options.scope ?? (() => session.claims);
 	return {
-		load: async () => {
+		key: () => {
 			const owner = scope();
-			return owner ? storage.read(buildPreferenceKey(owner, name)) : undefined;
+			return owner ? buildPreferenceKey(owner, name) : null;
 		},
-		save: async (value) => {
-			const owner = scope();
-			if (owner) await storage.write(buildPreferenceKey(owner, name), value);
-		}
+		load: (key) => storage.read(key),
+		save: (key, value) => storage.write(key, value)
 	};
 }

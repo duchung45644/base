@@ -23,6 +23,24 @@ export function clampPageIndex(pageIndex: number, total: number, pageSize: numbe
 	return Math.min(Math.max(0, pageIndex), countPages(total, pageSize) - 1);
 }
 
+export interface PageWindow {
+	/** Rows across every page (0 when the table is not paged). */
+	total: number;
+	/** The page actually shown: the bound index clamped to the last page. */
+	pageIndex: number;
+	/** Rows on earlier pages, so aria-rowindex counts across the whole set. */
+	offset: number;
+}
+
+export function buildPageWindow(
+	pagination: PaginationState | undefined,
+	total: number
+): PageWindow {
+	if (!pagination) return { total: 0, pageIndex: 0, offset: 0 };
+	const pageIndex = clampPageIndex(pagination.pageIndex, total, pagination.pageSize);
+	return { total, pageIndex, offset: pageIndex * pagination.pageSize };
+}
+
 /** 1-based first and last row number on the page; both 0 when there are no rows. */
 export function buildPageRange(
 	pagination: PaginationState,

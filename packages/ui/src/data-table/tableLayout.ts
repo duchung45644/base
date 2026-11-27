@@ -19,9 +19,12 @@ export interface TableLayout {
 
 /** Where a layout is kept. The library never stores anything itself: the app passes one in. */
 export interface LayoutStore {
+	/** Whose layout this is (e.g. user + workspace); null = nobody, nothing is kept. Read in an
+	 *  effect: when it changes, the old key's pending save is written and the new key is loaded. */
+	key: () => string | null;
 	/** undefined when nothing was saved; anything else is checked by mergeLayout. */
-	load: () => Promise<unknown>;
-	save: (layout: TableLayout) => Promise<void>;
+	load: (key: string) => Promise<unknown>;
+	save: (key: string, layout: TableLayout) => Promise<void>;
 }
 
 export function buildDefaultLayout<TRow>(columns: DataColumn<TRow>[]): TableLayout {

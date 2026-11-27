@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildPageList, buildPageRange, clampPageIndex, slicePage } from './pagination.ts';
+import {
+	buildPageList,
+	buildPageRange,
+	buildPageWindow,
+	clampPageIndex,
+	slicePage
+} from './pagination.ts';
 
 describe('buildPageList', () => {
 	it('lists every page when there are 7 or fewer', () => {
@@ -52,5 +58,27 @@ describe('slicePage', () => {
 
 	it('returns every row without pagination', () => {
 		expect(slicePage(rows, id, parentOf, undefined)).toEqual({ rows, total: 3 });
+	});
+});
+
+describe('buildPageWindow', () => {
+	it('is empty when the table is not paged', () => {
+		expect(buildPageWindow(undefined, 500)).toEqual({ total: 0, pageIndex: 0, offset: 0 });
+	});
+
+	it('offsets row numbers by the rows on earlier pages', () => {
+		expect(buildPageWindow({ pageIndex: 2, pageSize: 50 }, 500)).toEqual({
+			total: 500,
+			pageIndex: 2,
+			offset: 100
+		});
+	});
+
+	it('moves a page past the end back to the last page when the total shrinks', () => {
+		expect(buildPageWindow({ pageIndex: 11, pageSize: 25 }, 250)).toEqual({
+			total: 250,
+			pageIndex: 9,
+			offset: 225
+		});
 	});
 });

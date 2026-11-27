@@ -29,6 +29,8 @@
 		busy?: boolean;
 		virtualItems: VirtualItem[];
 		totalSize: number;
+		/** Rows on earlier pages: aria-rowindex counts across the whole set. */
+		rowOffset?: number;
 		domPrefix: string;
 		activeIndex: number;
 		modelRowsById: Map<string, Row<DataTableFeatures, TRow>>;
@@ -77,6 +79,7 @@
 		busy = false,
 		virtualItems,
 		totalSize,
+		rowOffset = 0,
 		domPrefix,
 		activeIndex,
 		modelRowsById,
@@ -165,7 +168,7 @@
 		{@const item = items[virtualItem.index]}
 		{@const domId = `${domPrefix}-${item?.id}`}
 		{@const active = virtualItem.index === activeIndex}
-		{@const rowIndex = virtualItem.index + 2}
+		{@const rowIndex = rowOffset + virtualItem.index + 2}
 		{#if item?.kind === 'group'}
 			<DataTableGroupRow
 				{domId}
