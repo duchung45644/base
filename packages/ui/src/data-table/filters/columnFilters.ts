@@ -1,5 +1,6 @@
 // What each header filter kind keeps. Pure, so every rule is unit-tested; createDataTable hands
 // these to TanStack's column filtering as filterFns.
+import { foldText } from '../../text/index.ts';
 import type { ColumnFilterKind, ColumnFilterRule, ColumnFilterValue } from '../dataTable.types.ts';
 
 type Cell = unknown;
@@ -9,16 +10,6 @@ export function toFacetKey(value: Cell): string {
 	if (value === null || value === undefined) return '';
 	if (value instanceof Date) return toDateKey(value) ?? '';
 	return String(value);
-}
-
-/** Case and accent insensitive, so "binh" finds "Bình". */
-export function foldText(text: string): string {
-	return text
-		.normalize('NFD')
-		.replace(/\p{Diacritic}/gu, '')
-		.replace(/đ/g, 'd')
-		.replace(/Đ/g, 'D')
-		.toLowerCase();
 }
 
 /** A date (or an ISO string) as YYYY-MM-DD in local time; undefined when it is not one. */

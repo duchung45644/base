@@ -79,6 +79,30 @@ export interface UiText {
 	/** "3 more people" — the "+3" at the end of an avatar group. */
 	morePeople: (count: number) => string;
 	resizeHandle: string;
+	/** BCP 47 tag of the user's language: month and weekday names in calendars. */
+	locale: string;
+	/** How the user types a date, e.g. 'dd/mm/yyyy' (vi) or 'mm/dd/yyyy' (en); from the app's locale. */
+	datePattern: string;
+	chooseDate: string;
+	clearDate: string;
+	previousMonth: string;
+	nextMonth: string;
+	dateInvalid: (pattern: string) => string;
+	dateTooEarly: (date: string) => string;
+	dateTooLate: (date: string) => string;
+	/** A picker's empty trigger when the caller gives no placeholder. */
+	choose: string;
+	noResults: string;
+	searchFailed: string;
+	dropFilesHere: string;
+	chooseFiles: string;
+	chosenFiles: string;
+	removeFile: (name: string) => string;
+	fileTypeNotAllowed: (name: string) => string;
+	fileTooLarge: (name: string, max: string) => string;
+	tooManyFiles: (max: number) => string;
+	/** 1.5 MB / 1,5 MB: numbers are the app's to format. */
+	formatFileSize: (bytes: number) => string;
 }
 
 class UiTextStore {
@@ -149,7 +173,27 @@ class UiTextStore {
 		breadcrumb: 'Breadcrumb',
 		showHiddenPath: 'Show hidden levels',
 		morePeople: (count) => `${count} more people`,
-		resizeHandle: 'Drag to resize'
+		resizeHandle: 'Drag to resize',
+		locale: 'en',
+		datePattern: 'mm/dd/yyyy',
+		chooseDate: 'Choose date',
+		clearDate: 'Clear date',
+		previousMonth: 'Previous month',
+		nextMonth: 'Next month',
+		dateInvalid: (pattern) => `Enter a date as ${pattern}`,
+		dateTooEarly: (date) => `Pick ${date} or later`,
+		dateTooLate: (date) => `Pick ${date} or earlier`,
+		choose: 'Select…',
+		noResults: 'No results',
+		searchFailed: 'Could not search. Type again to retry.',
+		dropFilesHere: 'Drag files here, or',
+		chooseFiles: 'Choose files',
+		chosenFiles: 'Chosen files',
+		removeFile: (name) => `Remove ${name}`,
+		fileTypeNotAllowed: (name) => `${name}: this type of file is not accepted`,
+		fileTooLarge: (name, max) => `${name}: larger than ${max}`,
+		tooManyFiles: (max) => `At most ${max} files`,
+		formatFileSize: (bytes) => `${bytes} B`
 	});
 }
 

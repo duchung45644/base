@@ -79,5 +79,22 @@
 	"common_breadcrumb": "Breadcrumb",
 	"common_show_hidden_path": "Show hidden levels",
 	"common_more_people": "{count} more people",
-	"common_resize_handle": "Drag to resize"
+	"common_resize_handle": "Drag to resize",
+	"common_choose_date": "Choose date",
+	"common_clear_date": "Clear date",
+	"common_previous_month": "Previous month",
+	"common_next_month": "Next month",
+	"common_date_invalid": "Enter a date as {pattern}",
+	"common_date_too_early": "Pick {date} or later",
+	"common_date_too_late": "Pick {date} or earlier",
+	"common_choose": "Select…",
+	"common_no_results": "No results",
+	"common_search_failed": "Could not search. Type again to retry.",
+	"common_drop_files_here": "Drag files here, or",
+	"common_choose_files": "Choose files",
+	"common_chosen_files": "Chosen files",
+	"common_remove_file": "Remove {name}",
+	"common_file_type_not_allowed": "{name}: this type of file is not accepted",
+	"common_file_too_large": "{name}: larger than {max}",
+	"common_too_many_files": "At most {max} files"
 }

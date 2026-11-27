@@ -79,5 +79,22 @@
 	"common_breadcrumb": "Đường dẫn",
 	"common_show_hidden_path": "Hiện các cấp bị ẩn",
 	"common_more_people": "Còn {count} người nữa",
-	"common_resize_handle": "Kéo để đổi kích thước"
+	"common_resize_handle": "Kéo để đổi kích thước",
+	"common_choose_date": "Chọn ngày",
+	"common_clear_date": "Xóa ngày",
+	"common_previous_month": "Tháng trước",
+	"common_next_month": "Tháng sau",
+	"common_date_invalid": "Nhập ngày theo dạng {pattern}",
+	"common_date_too_early": "Chọn từ ngày {date} trở đi",
+	"common_date_too_late": "Chọn từ ngày {date} trở về trước",
+	"common_choose": "Chọn…",
+	"common_no_results": "Không có kết quả",
+	"common_search_failed": "Không tìm được. Gõ lại để thử lần nữa.",
+	"common_drop_files_here": "Kéo thả tệp vào đây, hoặc",
+	"common_choose_files": "Chọn tệp",
+	"common_chosen_files": "Tệp đã chọn",
+	"common_remove_file": "Bỏ {name}",
+	"common_file_type_not_allowed": "{name}: không nhận loại tệp này",
+	"common_file_too_large": "{name}: lớn hơn {max}",
+	"common_too_many_files": "Chỉ chọn được tối đa {max} tệp"
 }

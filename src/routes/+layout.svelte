@@ -2,7 +2,7 @@
 	import '../app.css';
 	import { ModeWatcher } from '@eiol/ui/theme';
 	import favicon from '#lib/assets/favicon.svg';
-	import { m } from '#lib/core/i18n/locale.ts';
+	import { formatFileSize, getDatePattern, getLocale, m } from '#lib/core/i18n/locale.ts';
 	import { LazyConfirmHost } from '@eiol/ui/confirm';
 	import { LazyToaster } from '@eiol/ui/sonner';
 	import { setUiText } from '@eiol/ui/text';
@@ -80,7 +80,27 @@
 			breadcrumb: m.common_breadcrumb(),
 			showHiddenPath: m.common_show_hidden_path(),
 			morePeople: (count) => m.common_more_people({ count }),
-			resizeHandle: m.common_resize_handle()
+			resizeHandle: m.common_resize_handle(),
+			locale: getLocale(),
+			datePattern: getDatePattern(),
+			chooseDate: m.common_choose_date(),
+			clearDate: m.common_clear_date(),
+			previousMonth: m.common_previous_month(),
+			nextMonth: m.common_next_month(),
+			dateInvalid: (pattern) => m.common_date_invalid({ pattern }),
+			dateTooEarly: (date) => m.common_date_too_early({ date }),
+			dateTooLate: (date) => m.common_date_too_late({ date }),
+			choose: m.common_choose(),
+			noResults: m.common_no_results(),
+			searchFailed: m.common_search_failed(),
+			dropFilesHere: m.common_drop_files_here(),
+			chooseFiles: m.common_choose_files(),
+			chosenFiles: m.common_chosen_files(),
+			removeFile: (name) => m.common_remove_file({ name }),
+			fileTypeNotAllowed: (name) => m.common_file_type_not_allowed({ name }),
+			fileTooLarge: (name, max) => m.common_file_too_large({ name, max }),
+			tooManyFiles: (max) => m.common_too_many_files({ max }),
+			formatFileSize
 		})
 	);
 </script>
