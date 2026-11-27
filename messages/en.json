@@ -74,5 +74,10 @@
 	"common_pagination": "Pagination",
 	"common_reset_layout": "Reset layout",
 	"common_open": "Open",
-	"common_loading_rows": "Loading rows…"
+	"common_loading_rows": "Loading rows…",
+	"common_undo": "Undo",
+	"common_breadcrumb": "Breadcrumb",
+	"common_show_hidden_path": "Show hidden levels",
+	"common_more_people": "{count} more people",
+	"common_resize_handle": "Drag to resize"
 }

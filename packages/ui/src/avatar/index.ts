@@ -20,3 +20,6 @@ export {
 	Group as AvatarGroup,
 	GroupCount as AvatarGroupCount
 };
+
+/** Overlapping avatars with a "+N" whose names show in a tooltip. */
+export { default as AvatarStack, type AvatarStackPerson } from './AvatarStack.svelte';

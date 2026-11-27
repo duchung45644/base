@@ -74,5 +74,10 @@
 	"common_pagination": "Phân trang",
 	"common_reset_layout": "Khôi phục cách bày cột",
 	"common_open": "Mở",
-	"common_loading_rows": "Đang tải dòng…"
+	"common_loading_rows": "Đang tải dòng…",
+	"common_undo": "Hoàn tác",
+	"common_breadcrumb": "Đường dẫn",
+	"common_show_hidden_path": "Hiện các cấp bị ẩn",
+	"common_more_people": "Còn {count} người nữa",
+	"common_resize_handle": "Kéo để đổi kích thước"
 }

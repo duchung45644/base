@@ -75,7 +75,12 @@
 			pagination: m.common_pagination(),
 			resetLayout: m.common_reset_layout(),
 			open: m.common_open(),
-			loadingRows: m.common_loading_rows()
+			loadingRows: m.common_loading_rows(),
+			undo: m.common_undo(),
+			breadcrumb: m.common_breadcrumb(),
+			showHiddenPath: m.common_show_hidden_path(),
+			morePeople: (count) => m.common_more_people({ count }),
+			resizeHandle: m.common_resize_handle()
 		})
 	);
 </script>

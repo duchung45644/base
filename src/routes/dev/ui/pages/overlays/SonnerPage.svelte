@@ -1,9 +1,21 @@
 <script lang="ts">
 	import { Button } from '@eiol/ui/button';
-	import { toast } from '@eiol/ui/sonner';
+	import { notifyUndo, toast } from '@eiol/ui/sonner';
 	import Example from '../../catalog/Example.svelte';
 
 	let undone = $state(0);
+	let tasks = $state(['Plan Q1 roadmap', 'Review the hiring brief', 'Ship the invoice export']);
+
+	function deleteTask(title: string): void {
+		const index = tasks.indexOf(title);
+		tasks = tasks.filter((task) => task !== title);
+		// Put it back where it was: Undo restores the place, not only the item.
+		notifyUndo(`Deleted “${title}”`, {
+			onUndo: () => {
+				tasks = [...tasks.slice(0, index), title, ...tasks.slice(index)];
+			}
+		});
+	}
 
 	function settleAfter(ms: number, fail: boolean): Promise<string> {
 		return new Promise((done, failWith) =>
@@ -61,6 +73,19 @@
 		<Button variant="outline" onclick={kind.show}>{kind.label}</Button>
 	{/each}
 	<span class="text-sm text-muted-foreground" data-testid="toast-undone">Undone: {undone}</span>
+</Example>
+
+<Example title="notifyUndo(): delete at once, Undo for 8 seconds">
+	<ul class="grid w-full max-w-md gap-1" aria-label="Undo demo tasks">
+		{#each tasks as task (task)}
+			<li
+				class="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-1.5"
+			>
+				<span class="text-sm">{task}</span>
+				<Button size="sm" variant="ghost" onclick={() => deleteTask(task)}>Delete</Button>
+			</li>
+		{/each}
+	</ul>
 </Example>
 
 <section class="grid gap-2 text-sm">

@@ -28,15 +28,22 @@ import { toast } from '@eiol/ui/sonner';
 
 ## Parts
 
-| Import                   | What                                                                                                                                                                                        |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@eiol/ui/<shadcn part>` | button, input, label, checkbox, switch, select, dialog, alert-dialog, dropdown-menu, popover, tooltip, badge, card, separator, skeleton, avatar, sonner                                     |
-| `@eiol/ui/confirm`       | `await confirm({ title, description, tone: 'danger' })` → boolean; mount `<LazyConfirmHost />` once                                                                                         |
-| `@eiol/ui/form-dialog`   | dialog with a form; asks before discarding unsaved changes                                                                                                                                  |
-| `@eiol/ui/data-table`    | virtual rows, sorting, selection + bulk bar, resize, column menu/order, filters, cell editing, keyboard, pinned columns, groups, tree rows, drag, add, pages, saved layout, motion, marquee |
-| `@eiol/ui/text`          | `setUiText()`                                                                                                                                                                               |
-| `@eiol/ui/theme`         | `ModeWatcher`, `mode`, `setMode`, `userPrefersMode` (dark mode)                                                                                                                             |
-| `@eiol/ui/cn`            | class-name merge helper                                                                                                                                                                     |
+| Import                   | What                                                                                                                                                                                                                                                |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@eiol/ui/<shadcn part>` | button, input, label, checkbox, switch, select, dialog, alert-dialog, dropdown-menu, popover, tooltip, badge, card, separator, skeleton, avatar, sonner, sheet, hover-card, context-menu, tabs, breadcrumb, empty, progress, scroll-area, resizable |
+| `@eiol/ui/confirm`       | `await confirm({ title, description, tone: 'danger' })` → boolean; mount `<LazyConfirmHost />` once                                                                                                                                                 |
+| `@eiol/ui/form-dialog`   | dialog with a form; asks before discarding unsaved changes                                                                                                                                                                                          |
+| `@eiol/ui/data-table`    | virtual rows, sorting, selection + bulk bar, resize, column menu/order, filters, cell editing, keyboard, pinned columns, groups, tree rows, drag, add, pages, saved layout, motion, marquee                                                         |
+| `@eiol/ui/sheet`         | side panel (`side`: right / left / bottom / top, `size`: sm / md / lg / xl / full); hosts the task peek (S-P7)                                                                                                                                      |
+| `@eiol/ui/tabs`          | bindable `value` (keep it in the URL with `goto(..., { replace: true })`), `activationMode`, `orientation`; list `variant`: default / line                                                                                                          |
+| `@eiol/ui/breadcrumb`    | `BreadcrumbTrail` (`items`, `maxItems`): first and last levels stay, the middle folds into a "…" menu                                                                                                                                               |
+| `@eiol/ui/empty`         | `EmptyState` (`icon`, `title`, `description`, `action` snippet, `size`); fits DataTable's `empty` slot                                                                                                                                              |
+| `@eiol/ui/avatar`        | `AvatarStack` (`people`, `max`): overlapping avatars, "+N" with the hidden names in a tooltip                                                                                                                                                       |
+| `@eiol/ui/progress`      | `value` (null = indeterminate), `tone`: default / success / warning / destructive                                                                                                                                                                   |
+| `@eiol/ui/resizable`     | `PaneGroup` with bindable `layout` (percent per pane); keep it in a user preference, not paneforge's `autoSaveId` (localStorage)                                                                                                                    |
+| `@eiol/ui/text`          | `setUiText()`                                                                                                                                                                                                                                       |
+| `@eiol/ui/theme`         | `ModeWatcher`, `mode`, `setMode`, `userPrefersMode` (dark mode)                                                                                                                                                                                     |
+| `@eiol/ui/cn`            | class-name merge helper                                                                                                                                                                                                                             |
 
 ## DataTable: groups and tree rows
 
@@ -307,7 +314,7 @@ work at import time beyond defining things.
 
 ## Toast conventions
 
-_Proposal — wording to agree on; no helper exists for it yet._ Try every kind at
+_Proposal — wording to agree on._ `notifyUndo()` implements the undo rule; try every kind at
 `/dev/ui/overlays/sonner`.
 
 - **Success closes itself** after about 4 seconds (svelte-sonner's default). It confirms what the
@@ -324,7 +331,7 @@ _Proposal — wording to agree on; no helper exists for it yet._ Try every kind 
 ```ts
 toast.success(m.task_saved());
 toast.error(m.task_save_failed(), { description: m.task_text_kept(), duration: 8000 });
-toast(m.task_deleted(), { action: { label: m.common_undo(), onClick: restore } });
+notifyUndo(m.task_deleted(), { onUndo: restore }); // "Undo" from uiText, 8 s, onUndo at most once
 toast.promise(save(), {
 	loading: m.common_saving(),
 	success: m.task_saved(),
