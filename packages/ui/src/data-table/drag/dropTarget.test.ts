@@ -7,7 +7,7 @@ import {
 	resolveKeyboardMove,
 	resolveSlot
 } from './dropTarget.ts';
-import type { FlatItem } from './flattenRows.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
 
 const H = 40;
 

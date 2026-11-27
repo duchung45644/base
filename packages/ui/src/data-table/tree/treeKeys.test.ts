@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FlatItem } from './flattenRows.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
 import { findVisibleOwner, resolveTreeKey } from './treeKeys.ts';
 
 const row = (

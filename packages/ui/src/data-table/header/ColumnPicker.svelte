@@ -2,10 +2,10 @@
 	import type { RowData } from '@tanstack/svelte-table';
 	import Columns3 from '@lucide/svelte/icons/columns-3';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
-	import { buttonVariants } from '../button/index.ts';
-	import * as DropdownMenu from '../dropdown-menu/index.ts';
-	import { uiText } from '../text/uiText.svelte.ts';
-	import type { DataTableModel } from './createDataTable.svelte.ts';
+	import { buttonVariants } from '../../button/index.ts';
+	import * as DropdownMenu from '../../dropdown-menu/index.ts';
+	import { uiText } from '../../text/uiText.svelte.ts';
+	import type { DataTableModel } from '../createDataTable.svelte.ts';
 
 	let { table, onreset }: { table: DataTableModel<TRow>; onreset: () => void } = $props();
 

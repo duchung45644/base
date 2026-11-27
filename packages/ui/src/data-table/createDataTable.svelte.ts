@@ -30,14 +30,14 @@ import {
 	type SortingState,
 	type Updater
 } from '@tanstack/svelte-table';
-import { dataTableFilterFns, FILTER_FN_BY_KIND } from './columnFilters.ts';
+import { dataTableFilterFns, FILTER_FN_BY_KIND } from './filters/columnFilters.ts';
 import type {
 	ColumnFilterRule,
 	ColumnFilterValue,
 	DataColumn,
 	SortRule
 } from './dataTable.types.ts';
-import { keepWithAncestors } from './filterContext.ts';
+import { keepWithAncestors } from './filters/filterContext.ts';
 
 /** TanStack's filtered rows, plus the ancestors of each match (filterContext.ts). */
 function createContextFilteredRowModel(parentOf: () => ReadonlyMap<string, string>) {

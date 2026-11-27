@@ -1,23 +1,23 @@
 <script lang="ts" generics="TRow extends RowData">
 	import type { Row, RowData } from '@tanstack/svelte-table';
 	import type { VirtualItem } from '@tanstack/svelte-virtual';
-	import type { DataTableFeatures } from './createDataTable.svelte.ts';
-	import type { CellEditing } from './cellEditing.svelte.ts';
-	import DataTableAddRow from './DataTableAddRow.svelte';
-	import type { DataColumn, RowAction } from './dataTable.types.ts';
+	import type { DataTableFeatures } from '../createDataTable.svelte.ts';
+	import type { CellEditing } from '../editing/cellEditing.svelte.ts';
+	import DataTableAddRow from '../inline-add/DataTableAddRow.svelte';
+	import type { DataColumn, RowAction } from '../dataTable.types.ts';
 	import DataTableGroupRow from './DataTableGroupRow.svelte';
-	import DataTableInputRow from './DataTableInputRow.svelte';
+	import DataTableInputRow from '../inline-add/DataTableInputRow.svelte';
 	import DataTableLoadingRow from './DataTableLoadingRow.svelte';
 	import DataTableRow from './DataTableRow.svelte';
-	import { resolveSlot } from './dropTarget.ts';
+	import { resolveSlot } from '../drag/dropTarget.ts';
 	import type { FlatItem } from './flattenRows.ts';
-	import type { InlineCreate } from './inlineCreate.svelte.ts';
+	import type { InlineCreate } from '../inline-add/inlineCreate.svelte.ts';
 	import { INDENT_PX, ROW_HEIGHT_PX, SELECTION_COLUMN_PX } from './layout.ts';
-	import type { RowDrag } from './rowDrag.svelte.ts';
-	import RowGapAdd from './RowGapAdd.svelte';
+	import type { RowDrag } from '../drag/rowDrag.svelte.ts';
+	import RowGapAdd from '../inline-add/RowGapAdd.svelte';
 	import { untrack } from 'svelte';
 	import { finishGlides, glideRows, prefersReducedMotion } from './motion.ts';
-	import { MarqueeSelect } from './marquee.svelte.ts';
+	import { MarqueeSelect } from '../drag/marquee.svelte.ts';
 
 	/** How close to a border the pointer must be for the "+" to show there. */
 	const GAP_REACH_PX = 6;

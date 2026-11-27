@@ -1,6 +1,6 @@
 // A user's column layout as one serialisable object, and how a saved one meets the columns
 // the code declares today (columns are added, removed and renamed between releases).
-import type { DataColumn, SortRule } from './dataTable.types.ts';
+import type { DataColumn, SortRule } from '../dataTable.types.ts';
 
 /** Bump when the shape changes in a way mergeLayout cannot read; older saves then reset. */
 export const TABLE_LAYOUT_VERSION = 1;

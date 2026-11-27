@@ -1,7 +1,7 @@
 // What the header menu, header drag, "+" and filters do to the column state DataTable exposes
 // (order, visibility, pinning, filters). Each change goes through the caller's bindable state.
-import { uiText } from '../text/uiText.svelte.ts';
-import { setFilter, toFacetKey } from './columnFilters.ts';
+import { uiText } from '../../text/uiText.svelte.ts';
+import { setFilter, toFacetKey } from '../filters/columnFilters.ts';
 import {
 	neighbourPlace,
 	placeColumn,
@@ -9,9 +9,9 @@ import {
 	type ColumnPlace
 } from './columnOrder.ts';
 import type { RowData } from '@tanstack/svelte-table';
-import type { DataTableInputs, DataTableModel } from './createDataTable.svelte.ts';
-import type { ColumnFilterValue, DataColumn } from './dataTable.types.ts';
-import { buildDefaultLayout } from './tableLayout.ts';
+import type { DataTableInputs, DataTableModel } from '../createDataTable.svelte.ts';
+import type { ColumnFilterValue, DataColumn } from '../dataTable.types.ts';
+import { buildDefaultLayout } from '../saved-layout/tableLayout.ts';
 
 export interface FacetEntry {
 	key: string;

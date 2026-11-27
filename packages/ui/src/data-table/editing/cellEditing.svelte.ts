@@ -2,11 +2,11 @@
 // never changes the row itself: `onedit` saves and the caller's rows bring the new value back.
 // While the save is pending the cell shows the typed value dimmed; when it is rejected the
 // cell shows the old value again, marked, and the error is reported (toast).
-import { toast } from '../sonner/index.ts';
-import { uiText } from '../text/uiText.svelte.ts';
+import { toast } from '../../sonner/index.ts';
+import { uiText } from '../../text/uiText.svelte.ts';
 import { findEditableCell, type CellPlace } from './cellKeys.ts';
-import type { CellEditHandler, DataColumn } from './dataTable.types.ts';
-import type { FlatItem } from './flattenRows.ts';
+import type { CellEditHandler, DataColumn } from '../dataTable.types.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
 
 export interface CellRef {
 	rowId: string;

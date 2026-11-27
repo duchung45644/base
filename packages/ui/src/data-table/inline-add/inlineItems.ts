@@ -1,8 +1,8 @@
 // Adds the inline-create items to the flat list: the "new row" input where the user opened it,
 // and an "Add row" item in an empty table or an empty open group. Pure and unit-tested; the
 // virtualizer draws them like any other item, so the input scrolls with the rows.
-import type { MoveTarget } from './dataTable.types.ts';
-import type { FlatItem } from './flattenRows.ts';
+import type { MoveTarget } from '../dataTable.types.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
 
 /**
  * Where the input row is drawn and where the row typed into it will go. The input is drawn

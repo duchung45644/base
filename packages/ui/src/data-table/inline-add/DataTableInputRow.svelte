@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { Input } from '../input/index.ts';
-	import { uiText } from '../text/uiText.svelte.ts';
+	import { Input } from '../../input/index.ts';
+	import { uiText } from '../../text/uiText.svelte.ts';
 	import type { InlineCreate } from './inlineCreate.svelte.ts';
-	import { INDENT_PX, ROW_HEIGHT_PX, SELECTION_COLUMN_PX } from './layout.ts';
+	import { INDENT_PX, ROW_HEIGHT_PX, SELECTION_COLUMN_PX } from '../body/layout.ts';
 
 	interface Props {
 		domId: string;

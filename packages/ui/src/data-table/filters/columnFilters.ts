@@ -1,6 +1,6 @@
 // What each header filter kind keeps. Pure, so every rule is unit-tested; createDataTable hands
 // these to TanStack's column filtering as filterFns.
-import type { ColumnFilterKind, ColumnFilterRule, ColumnFilterValue } from './dataTable.types.ts';
+import type { ColumnFilterKind, ColumnFilterRule, ColumnFilterValue } from '../dataTable.types.ts';
 
 type Cell = unknown;
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { uiText } from '../text/uiText.svelte.ts';
+	import { uiText } from '../../text/uiText.svelte.ts';
 	import { INDENT_PX, ROW_HEIGHT_PX, SELECTION_COLUMN_PX } from './layout.ts';
 
 	interface Props {

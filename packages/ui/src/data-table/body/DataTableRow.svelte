@@ -4,16 +4,16 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import GripVertical from '@lucide/svelte/icons/grip-vertical';
-	import { buttonVariants } from '../button/index.ts';
-	import CellEditor from './CellEditor.svelte';
-	import { formatEditValue, type CellEditing } from './cellEditing.svelte.ts';
-	import { Checkbox } from '../checkbox/index.ts';
-	import * as DropdownMenu from '../dropdown-menu/index.ts';
-	import { uiText } from '../text/uiText.svelte.ts';
-	import type { DataTableFeatures } from './createDataTable.svelte.ts';
-	import type { DataColumn, RowAction } from './dataTable.types.ts';
+	import { buttonVariants } from '../../button/index.ts';
+	import CellEditor from '../editing/CellEditor.svelte';
+	import { formatEditValue, type CellEditing } from '../editing/cellEditing.svelte.ts';
+	import { Checkbox } from '../../checkbox/index.ts';
+	import * as DropdownMenu from '../../dropdown-menu/index.ts';
+	import { uiText } from '../../text/uiText.svelte.ts';
+	import type { DataTableFeatures } from '../createDataTable.svelte.ts';
+	import type { DataColumn, RowAction } from '../dataTable.types.ts';
 	import { buildPinnedStyle, INDENT_PX, ROW_HEIGHT_PX } from './layout.ts';
-	import type { TreeRowPlace } from './treeRowPlace.ts';
+	import type { TreeRowPlace } from '../tree/treeRowPlace.ts';
 
 	interface Props {
 		row: Row<DataTableFeatures, TRow>;

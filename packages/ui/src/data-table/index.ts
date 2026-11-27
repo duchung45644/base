@@ -15,14 +15,17 @@ export type {
 	RowMove,
 	SortRule
 } from './dataTable.types.ts';
-export type { GroupTone, RowGroup } from './flattenRows.ts';
-export type { PaginationState } from './pagination.ts';
-export { PAGE_SIZE_OPTIONS } from './pagination.ts';
+export type { GroupTone, RowGroup } from './body/flattenRows.ts';
+export type { PaginationState } from './pagination/pagination.ts';
+export { PAGE_SIZE_OPTIONS } from './pagination/pagination.ts';
 export {
 	buildDefaultLayout,
 	mergeLayout,
 	TABLE_LAYOUT_VERSION,
 	type LayoutStore,
 	type TableLayout
-} from './tableLayout.ts';
-export { PersistedLayout, type PersistedLayoutOptions } from './persistedLayout.svelte.ts';
+} from './saved-layout/tableLayout.ts';
+export {
+	PersistedLayout,
+	type PersistedLayoutOptions
+} from './saved-layout/persistedLayout.svelte.ts';

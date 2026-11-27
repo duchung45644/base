@@ -1,8 +1,8 @@
 // Which item of a DataTable is active (keyboard focus) and where a Shift range starts.
 // Both are kept by item id, not by position: opening, closing or loading rows above them
 // shifts every index, and an index would then point at a row the user never chose.
-import type { FlatItem } from './flattenRows.ts';
-import { findVisibleOwner } from './treeKeys.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
+import { findVisibleOwner } from '../tree/treeKeys.ts';
 
 export class GridFocus<TRow> {
 	activeId = $state<string | undefined>();

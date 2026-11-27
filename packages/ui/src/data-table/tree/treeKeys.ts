@@ -1,6 +1,6 @@
 // What ArrowRight / ArrowLeft do on a tree or group row (WAI-ARIA treegrid pattern). Pure, so
 // each rule is unit-tested without a browser.
-import { loadingParentId, type FlatItem } from './flattenRows.ts';
+import { loadingParentId, type FlatItem } from '../body/flattenRows.ts';
 
 export type TreeKeyEffect =
 	| { kind: 'expandRow'; id: string }

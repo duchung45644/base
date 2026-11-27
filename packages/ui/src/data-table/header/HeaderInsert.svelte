@@ -1,9 +1,9 @@
 <script lang="ts" generics="TRow extends RowData">
 	import type { RowData } from '@tanstack/svelte-table';
 	import Plus from '@lucide/svelte/icons/plus';
-	import * as DropdownMenu from '../dropdown-menu/index.ts';
-	import { uiText } from '../text/uiText.svelte.ts';
-	import type { DataColumn } from './dataTable.types.ts';
+	import * as DropdownMenu from '../../dropdown-menu/index.ts';
+	import { uiText } from '../../text/uiText.svelte.ts';
+	import type { DataColumn } from '../dataTable.types.ts';
 
 	// The "+" on a header's right border: shows a hidden column right there.
 	interface Props {

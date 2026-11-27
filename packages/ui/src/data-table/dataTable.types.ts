@@ -1,8 +1,8 @@
 // The public shape of DataTable. It knows rows and columns only — never tasks, people or any
 // other business object; a feature maps its data onto these.
 import type { Component, Snippet } from 'svelte';
-import type { RowGroup } from './flattenRows.ts';
-import type { PaginationState } from './pagination.ts';
+import type { RowGroup } from './body/flattenRows.ts';
+import type { PaginationState } from './pagination/pagination.ts';
 
 export interface DataColumn<TRow> {
 	/** Stable id: the key of sorting, sizing and visibility state. */

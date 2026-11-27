@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FlatItem } from './flattenRows.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
 import { INPUT_ITEM_ID, withCreateItems, type InputPlace } from './inlineItems.ts';
 
 const row = (id: string, depth = 0, groupKey?: string): FlatItem<string> => ({

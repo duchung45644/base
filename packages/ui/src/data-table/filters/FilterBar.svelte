@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Button } from '../button/index.ts';
-	import { uiText } from '../text/uiText.svelte.ts';
+	import { Button } from '../../button/index.ts';
+	import { uiText } from '../../text/uiText.svelte.ts';
 
 	// Shown while a header filter is on: how many rows it keeps and the way to clear them all;
 	// with `noMatches`, the body's message when the filters keep no row.

@@ -1,9 +1,9 @@
 // The inline "new row" input of DataTable: where it is open, what is typed, and saving it
 // through the caller's `oncreate`. The text lives here, not in the input element, so it
 // survives the input scrolling out of the virtual window and back.
-import type { RowDraft } from './dataTable.types.ts';
-import { resolveSlot } from './dropTarget.ts';
-import type { FlatItem } from './flattenRows.ts';
+import type { RowDraft } from '../dataTable.types.ts';
+import { resolveSlot } from '../drag/dropTarget.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
 import type { InputPlace } from './inlineItems.ts';
 
 export class InlineCreate {

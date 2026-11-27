@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FlatItem } from './flattenRows.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
 import { InlineCreate } from './inlineCreate.svelte.ts';
 
 describe('InlineCreate.submit', () => {

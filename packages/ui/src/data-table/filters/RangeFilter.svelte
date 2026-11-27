@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Input } from '../input/index.ts';
-	import { uiText } from '../text/uiText.svelte.ts';
+	import { Input } from '../../input/index.ts';
+	import { uiText } from '../../text/uiText.svelte.ts';
 
 	// A 'dateRange' (YYYY-MM-DD) or 'numberRange' filter: two optional, inclusive bounds.
 	type Range = { from?: string; to?: string } | { min?: number; max?: number };

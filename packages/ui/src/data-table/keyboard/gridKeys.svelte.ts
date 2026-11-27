@@ -1,14 +1,14 @@
 // DataTable's key handler: hands the table's live state and actions to dispatchGridKey.
 import type { Row, RowData } from '@tanstack/svelte-table';
-import type { DataTableFeatures } from './createDataTable.svelte.ts';
-import type { RowMove } from './dataTable.types.ts';
-import { resolveKeyboardMove } from './dropTarget.ts';
-import type { EditFlow } from './editFlow.svelte.ts';
-import type { FlatItem } from './flattenRows.ts';
+import type { DataTableFeatures } from '../createDataTable.svelte.ts';
+import type { RowMove } from '../dataTable.types.ts';
+import { resolveKeyboardMove } from '../drag/dropTarget.ts';
+import type { EditFlow } from '../editing/editFlow.svelte.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
 import type { GridFocus } from './gridFocus.svelte.ts';
 import { dispatchGridKey } from './gridKeyDispatch.ts';
-import { INPUT_ITEM_ID } from './inlineItems.ts';
-import type { RowExpansion } from './rowExpansion.svelte.ts';
+import { INPUT_ITEM_ID } from '../inline-add/inlineItems.ts';
+import type { RowExpansion } from '../tree/rowExpansion.svelte.ts';
 
 export interface GridKeysInput<TRow extends RowData> {
 	items: () => FlatItem<TRow>[];

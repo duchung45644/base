@@ -1,6 +1,6 @@
 <script lang="ts" generics="TRow">
 	import { toEditorValue } from './cellEditing.svelte.ts';
-	import type { CellEditorKind } from './dataTable.types.ts';
+	import type { CellEditorKind } from '../dataTable.types.ts';
 
 	// The editor inside a cell (WAI-ARIA grid editing): Enter commits, Esc cancels, Tab commits
 	// and moves to the next editable cell (Shift+Tab: the previous), leaving the cell commits.

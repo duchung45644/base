@@ -1,10 +1,10 @@
 // Dragging rows of DataTable with pointer events (mouse, pen and touch alike). Not HTML5
 // drag and drop: that fires no events while the page scrolls, so the virtual list could not
 // scroll itself near its edges. The table never reorders data: a drop calls `onmove`.
-import type { RowMove } from './dataTable.types.ts';
+import type { RowMove } from '../dataTable.types.ts';
 import { listMovingIds, pickDraggedIds, resolveDrop, type DropResult } from './dropTarget.ts';
-import type { FlatItem } from './flattenRows.ts';
-import { ROW_HEIGHT_PX } from './layout.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
+import { ROW_HEIGHT_PX } from '../body/layout.ts';
 
 /** Movement before a press becomes a drag, so a click on the handle does nothing. */
 const START_DISTANCE_PX = 4;

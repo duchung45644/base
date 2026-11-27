@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Plus from '@lucide/svelte/icons/plus';
-	import { uiText } from '../text/uiText.svelte.ts';
-	import { ROW_HEIGHT_PX, SELECTION_COLUMN_PX } from './layout.ts';
+	import { uiText } from '../../text/uiText.svelte.ts';
+	import { ROW_HEIGHT_PX, SELECTION_COLUMN_PX } from '../body/layout.ts';
 
 	interface Props {
 		domId: string;

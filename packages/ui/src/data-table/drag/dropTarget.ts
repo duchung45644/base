@@ -1,8 +1,8 @@
 // Where moved or new rows land: one rule for the drag drop line, the "+" between rows and the
 // Alt+Arrow keys. Pure, so every rule is unit-tested without a browser. Rows are all
 // ROW_HEIGHT_PX tall (the virtualizer has no measured sizes), so a y maps straight to an item.
-import type { MoveTarget } from './dataTable.types.ts';
-import type { FlatItem } from './flattenRows.ts';
+import type { MoveTarget } from '../dataTable.types.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
 
 export type DropResult =
 	| {

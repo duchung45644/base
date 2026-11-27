@@ -2,8 +2,8 @@
 // step to the next editable cell (Tab / Shift+Tab), give focus back to the grid on cancel.
 // Which cell is open and which saves are pending lives in CellEditing.
 import type { CellEditing } from './cellEditing.svelte.ts';
-import type { FlatItem } from './flattenRows.ts';
-import type { GridFocus } from './gridFocus.svelte.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
+import type { GridFocus } from '../keyboard/gridFocus.svelte.ts';
 
 export interface EditFlowInput<TRow> {
 	items: () => FlatItem<TRow>[];

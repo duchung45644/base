@@ -1,9 +1,9 @@
 // What DataTable does with a key press on its body: maps the key (keyboard.ts), then applies it
 // to focus, selection and open/closed state through the callbacks the table hands over.
-import type { FlatItem } from './flattenRows.ts';
-import { resolveCellKey } from './cellKeys.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
+import { resolveCellKey } from '../editing/cellKeys.ts';
 import { mapTableKey } from './keyboard.ts';
-import { resolveTreeKey } from './treeKeys.ts';
+import { resolveTreeKey } from '../tree/treeKeys.ts';
 
 export interface GridKeyContext<TRow> {
 	items: FlatItem<TRow>[];

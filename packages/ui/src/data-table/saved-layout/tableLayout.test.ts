@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { DataColumn } from './dataTable.types.ts';
+import type { DataColumn } from '../dataTable.types.ts';
 import { buildDefaultLayout, mergeLayout, TABLE_LAYOUT_VERSION } from './tableLayout.ts';
 
 type Row = Record<string, unknown>;

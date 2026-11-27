@@ -4,9 +4,9 @@
 	import ChevronsLeft from '@lucide/svelte/icons/chevrons-left';
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
 	import { tick, type Component } from 'svelte';
-	import { buttonVariants } from '../button/index.ts';
-	import * as Select from '../select/index.ts';
-	import { uiText } from '../text/uiText.svelte.ts';
+	import { buttonVariants } from '../../button/index.ts';
+	import * as Select from '../../select/index.ts';
+	import { uiText } from '../../text/uiText.svelte.ts';
 	import {
 		buildPageList,
 		buildPageRange,

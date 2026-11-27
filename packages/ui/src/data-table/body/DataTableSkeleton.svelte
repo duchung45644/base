@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Skeleton } from '../skeleton/index.ts';
-	import { uiText } from '../text/uiText.svelte.ts';
+	import { Skeleton } from '../../skeleton/index.ts';
+	import { uiText } from '../../text/uiText.svelte.ts';
 	import { ROW_HEIGHT_PX } from './layout.ts';
 
 	/** Placeholder rows: enough to fill a typical viewport without a layout jump. */

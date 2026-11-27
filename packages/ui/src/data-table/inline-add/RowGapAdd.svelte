@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Plus from '@lucide/svelte/icons/plus';
-	import { uiText } from '../text/uiText.svelte.ts';
+	import { uiText } from '../../text/uiText.svelte.ts';
 
 	interface Props {
 		/** y of the border inside the rows. */

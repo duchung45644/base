@@ -2,8 +2,8 @@
 // to draw a box; every row the box crosses is selected. Shift / Ctrl / Cmd adds to the current
 // selection. Near the top or bottom edge the table scrolls on its own. Esc puts the selection
 // back as it was. A press that does not travel MARQUEE_START_PX stays a plain click.
-import type { FlatItem } from './flattenRows.ts';
-import { ROW_HEIGHT_PX } from './layout.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
+import { ROW_HEIGHT_PX } from '../body/layout.ts';
 
 const MARQUEE_START_PX = 5;
 /** Distance from the scroller's edge where auto-scroll starts, and its speed per frame. */

@@ -1,11 +1,11 @@
 <script lang="ts" generics="TRow extends RowData">
 	import type { RowData } from '@tanstack/svelte-table';
 	import Funnel from '@lucide/svelte/icons/funnel';
-	import { Input } from '../input/index.ts';
-	import * as Popover from '../popover/index.ts';
-	import { uiText } from '../text/uiText.svelte.ts';
-	import type { ColumnControls } from './columnControls.svelte.ts';
-	import type { DataColumn } from './dataTable.types.ts';
+	import { Input } from '../../input/index.ts';
+	import * as Popover from '../../popover/index.ts';
+	import { uiText } from '../../text/uiText.svelte.ts';
+	import type { ColumnControls } from '../header/columnControls.svelte.ts';
+	import type { DataColumn } from '../dataTable.types.ts';
 	import RangeFilter from './RangeFilter.svelte';
 	import ValuesFilter from './ValuesFilter.svelte';
 

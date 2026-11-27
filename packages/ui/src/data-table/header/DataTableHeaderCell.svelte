@@ -3,15 +3,15 @@
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
-	import { uiText } from '../text/uiText.svelte.ts';
+	import { uiText } from '../../text/uiText.svelte.ts';
 	import type { ColumnControls } from './columnControls.svelte.ts';
 	import type { ColumnDrag } from './columnDrag.svelte.ts';
-	import ColumnFilter from './ColumnFilter.svelte';
+	import ColumnFilter from '../filters/ColumnFilter.svelte';
 	import ColumnMenu from './ColumnMenu.svelte';
-	import type { DataTableFeatures } from './createDataTable.svelte.ts';
-	import type { DataColumn } from './dataTable.types.ts';
+	import type { DataTableFeatures } from '../createDataTable.svelte.ts';
+	import type { DataColumn } from '../dataTable.types.ts';
 	import HeaderInsert from './HeaderInsert.svelte';
-	import { buildPinnedStyle } from './layout.ts';
+	import { buildPinnedStyle } from '../body/layout.ts';
 
 	// One column header: sort button, filter, ⋯ menu, resize handle, the "+" on its border.
 	// Pressing the label and moving drags the column (columnDrag.svelte.ts).

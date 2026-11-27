@@ -10,10 +10,10 @@
 	import Pin from '@lucide/svelte/icons/pin';
 	import PinOff from '@lucide/svelte/icons/pin-off';
 	import X from '@lucide/svelte/icons/x';
-	import * as DropdownMenu from '../dropdown-menu/index.ts';
-	import { uiText } from '../text/uiText.svelte.ts';
+	import * as DropdownMenu from '../../dropdown-menu/index.ts';
+	import { uiText } from '../../text/uiText.svelte.ts';
 	import type { ColumnControls } from './columnControls.svelte.ts';
-	import type { DataColumn } from './dataTable.types.ts';
+	import type { DataColumn } from '../dataTable.types.ts';
 
 	// The ⋯ menu of a column header: sort, move (the keyboard way to reorder), pin, hide, filter.
 	interface Props {

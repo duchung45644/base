@@ -1,14 +1,14 @@
 <script lang="ts" generics="TRow extends RowData">
 	import type { RowData } from '@tanstack/svelte-table';
-	import { Checkbox } from '../checkbox/index.ts';
-	import { uiText } from '../text/uiText.svelte.ts';
-	import type { DataTableModel } from './createDataTable.svelte.ts';
+	import { Checkbox } from '../../checkbox/index.ts';
+	import { uiText } from '../../text/uiText.svelte.ts';
+	import type { DataTableModel } from '../createDataTable.svelte.ts';
 	import type { ColumnControls } from './columnControls.svelte.ts';
 	import { ColumnDrag } from './columnDrag.svelte.ts';
 	import ColumnPicker from './ColumnPicker.svelte';
-	import type { DataColumn } from './dataTable.types.ts';
+	import type { DataColumn } from '../dataTable.types.ts';
 	import DataTableHeaderCell from './DataTableHeaderCell.svelte';
-	import { finishGlides, glideColumns, isReordered, prefersReducedMotion } from './motion.ts';
+	import { finishGlides, glideColumns, isReordered, prefersReducedMotion } from '../body/motion.ts';
 
 	interface Props {
 		table: DataTableModel<TRow>;

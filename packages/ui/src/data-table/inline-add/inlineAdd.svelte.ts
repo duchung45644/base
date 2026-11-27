@@ -2,12 +2,12 @@
 // the group "+" buttons. The input state itself lives in InlineCreate.
 import Plus from '@lucide/svelte/icons/plus';
 import { tick } from 'svelte';
-import { uiText } from '../text/uiText.svelte.ts';
-import type { RowAction } from './dataTable.types.ts';
-import type { FlatItem } from './flattenRows.ts';
+import { uiText } from '../../text/uiText.svelte.ts';
+import type { RowAction } from '../dataTable.types.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
 import type { InlineCreate } from './inlineCreate.svelte.ts';
 import { INPUT_ITEM_ID } from './inlineItems.ts';
-import type { RowExpansion } from './rowExpansion.svelte.ts';
+import type { RowExpansion } from '../tree/rowExpansion.svelte.ts';
 
 export interface InlineAddInput<TRow> {
 	create: InlineCreate;

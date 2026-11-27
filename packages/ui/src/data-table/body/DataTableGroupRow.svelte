@@ -1,11 +1,11 @@
 <script lang="ts">
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Plus from '@lucide/svelte/icons/plus';
-	import { Badge } from '../badge/index.ts';
-	import { Checkbox } from '../checkbox/index.ts';
-	import { uiText } from '../text/uiText.svelte.ts';
+	import { Badge } from '../../badge/index.ts';
+	import { Checkbox } from '../../checkbox/index.ts';
+	import { uiText } from '../../text/uiText.svelte.ts';
 	import type { GroupTone } from './flattenRows.ts';
-	import { GROUP_TONE_CLASSES } from './groupTone.ts';
+	import { GROUP_TONE_CLASSES } from '../tree/groupTone.ts';
 	import { ROW_HEIGHT_PX } from './layout.ts';
 
 	interface Props {

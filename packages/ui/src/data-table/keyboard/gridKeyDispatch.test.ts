@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { FlatItem } from './flattenRows.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
 import { dispatchGridKey, type GridKeyContext } from './gridKeyDispatch.ts';
-import { INPUT_ITEM_ID } from './inlineItems.ts';
+import { INPUT_ITEM_ID } from '../inline-add/inlineItems.ts';
 
 describe('dispatchGridKey on the input row', () => {
 	it('focuses the text box on Enter', () => {

@@ -3,7 +3,7 @@
 // A row is focused as a whole until ArrowRight goes into its cells (on a tree row: once it is
 // open, or when it is a leaf). Then ArrowLeft/Right step between cells, and ArrowLeft on the
 // first cell goes back to the whole row, where ArrowLeft again closes it or steps to its parent.
-import type { FlatItem } from './flattenRows.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
 
 export type CellKeyEffect =
 	/** Focus moves to this cell; undefined = back to the whole row. */

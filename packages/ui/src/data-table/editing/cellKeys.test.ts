@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findEditableCell, resolveCellKey } from './cellKeys.ts';
-import type { FlatItem } from './flattenRows.ts';
+import type { FlatItem } from '../body/flattenRows.ts';
 
 const columns = ['title', 'status', 'due'];
 

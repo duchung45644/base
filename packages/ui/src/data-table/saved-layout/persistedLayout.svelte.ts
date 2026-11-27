@@ -4,7 +4,7 @@
 // save is written first and the new key's layout is loaded. Create it while a component initialises: it uses
 // effects, and the pending save is written when that component is destroyed.
 import { untrack } from 'svelte';
-import type { DataColumn } from './dataTable.types.ts';
+import type { DataColumn } from '../dataTable.types.ts';
 import {
 	buildDefaultLayout,
 	mergeLayout,
