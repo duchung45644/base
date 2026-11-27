@@ -1,20 +1,12 @@
 <script lang="ts" generics="TRow extends RowData">
 	import type { RowData } from '@tanstack/svelte-table';
 	import { createVirtualizer } from '@tanstack/svelte-virtual';
-	import Plus from '@lucide/svelte/icons/plus';
-	import { tick, type Snippet } from 'svelte';
+	import { tick } from 'svelte';
 	import { get } from 'svelte/store';
 	import { uiText } from '../text/uiText.svelte.ts';
 	import BulkBar from './BulkBar.svelte';
 	import { createDataTable } from './createDataTable.svelte.ts';
-	import type {
-		BulkAction,
-		DataColumn,
-		RowAction,
-		RowDraft,
-		RowMove,
-		SortRule
-	} from './dataTable.types.ts';
+	import type { DataTableProps, RowMove } from './dataTable.types.ts';
 	import DataTableBody from './DataTableBody.svelte';
 	import DataTableHeader from './DataTableHeader.svelte';
 	import { collectTree, flattenRows, type FlatItem, type RowGroup } from './flattenRows.ts';
@@ -22,6 +14,7 @@
 	import { resolveKeyboardMove } from './dropTarget.ts';
 	import { dispatchGridKey, selectGroup } from './gridKeyDispatch.ts';
 	import { LiveAnnouncer } from './liveAnnouncer.svelte.ts';
+	import { InlineAdd } from './inlineAdd.svelte.ts';
 	import { InlineCreate } from './inlineCreate.svelte.ts';
 	import { INPUT_ITEM_ID, withCreateItems } from './inlineItems.ts';
 	import { RowDrag } from './rowDrag.svelte.ts';
@@ -33,57 +26,7 @@
 		ACTIONS_COLUMN_PX
 	} from './layout.ts';
 
-	interface Props {
-		rows: TRow[];
-		columns: DataColumn<TRow>[];
-		getRowId: (row: TRow) => string;
-		/** Accessible name of the grid. */
-		label: string;
-		/** Row click and Enter. */
-		onopen?: (row: TRow) => void;
-		/** Items of each row's ⋮ menu. */
-		rowActions?: RowAction<TRow>[];
-		/** Buttons in the bar shown while rows are selected; with them, rows get checkboxes. */
-		bulkActions?: BulkAction[];
-		selectable?: boolean;
-		/** true: rows arrive sorted by the server; header clicks only update `sorting`. */
-		manualSorting?: boolean;
-		pinnedColumnIds?: string[];
-		sorting?: SortRule[];
-		selectedIds?: string[];
-		/** Widths the user dragged to, by column id — persist them if you want them kept. */
-		columnSizes?: Record<string, number>;
-		hiddenColumnIds?: string[];
-		empty?: Snippet;
-		class?: string;
-		/**
-		 * Groups the top-level rows: a column id (its value is key and label) or a function.
-		 * With a column id, rows without a value share one group with an empty label — pass a
-		 * function to give that group a name (and to translate labels).
-		 */
-		groupBy?: string | ((row: TRow) => RowGroup);
-		/** Group keys in display order; unlisted groups follow in order of first appearance.
-		 *  A `{ key, label }` entry names a group that has no rows. */
-		groupOrder?: (string | RowGroup)[];
-		/** Groups listed in groupOrder show even when empty. */
-		showEmptyGroups?: boolean;
-		/** Row count per group key when more exist than are loaded (e.g. the server's total). */
-		groupTotals?: Record<string, number>;
-		collapsedGroupKeys?: string[];
-		/** Turns on tree rows. undefined = this row's children are not loaded yet. */
-		getChildren?: (row: TRow) => TRow[] | undefined;
-		/** Whether a row shows a chevron; defaults to "has loaded children". */
-		hasChildren?: (row: TRow) => boolean;
-		/** Called once when a row whose children are not loaded is opened; reject to fail. */
-		loadChildren?: (row: TRow) => Promise<void>;
-		/** Open tree rows; all closed by default. */
-		expandedIds?: string[];
-		/** Turns on dragging rows (and Alt+ArrowUp/Down). The table only reports the move; the
-		 *  caller moves its rows. Off while a sort is on: order is manual only when unsorted. */
-		onmove?: (move: RowMove) => void;
-		/** Turns on inline add rows. Resolve with the new row's id; reject to keep the text. */
-		oncreate?: (draft: RowDraft) => Promise<string>;
-	}
+	type Props = DataTableProps<TRow>;
 
 	let {
 		rows,
@@ -190,19 +133,16 @@
 		parentOf: () => tree.parentOf,
 		onmove: emitMove
 	});
-	const addRow = $derived({
-		label: uiText.current.addRow,
-		icon: Plus,
-		run: (row: TRow) => openFromRow(row)
+	const inlineAdd = new InlineAdd<TRow>({
+		create,
+		expansion,
+		items: () => items,
+		getRowId: (row) => getRowId(row),
+		enabled: () => oncreate !== undefined,
+		treeMode: () => treeMode,
+		rowActions: () => rowActions
 	});
-	const addChild = $derived({
-		label: uiText.current.addChild,
-		icon: Plus,
-		run: (row: TRow) => openFromRow(row, true)
-	});
-	const actions: RowAction<TRow>[] = $derived(
-		!oncreate ? rowActions : [...rowActions, addRow, ...(treeMode ? [addChild] : [])]
-	);
+	const actions = $derived(inlineAdd.actions);
 	const selectedSet = $derived(new Set(selectedIds));
 	// Select-all covers the rows on screen, the same as a Shift range: never rows hidden
 	// inside a closed parent or group.
@@ -297,16 +237,7 @@
 		announcer.say(uiText.current.rowMoved);
 	}
 
-	/** Row menu: "Add row" below the row, or "Add child" inside it. */
-	function openFromRow(row: TRow, child = false): void {
-		const item = items.find((candidate) => candidate.id === getRowId(row));
-		if (item?.kind !== 'row') return;
-		if (child) expansion.expand(row);
-		if (child) create.openChild(items, item);
-		else create.openBelow(items, item);
-	}
-
-	const openInGroup = (groupKey: string | undefined) => create.openInGroup(items, groupKey);
+	const openInGroup = inlineAdd.openInGroup;
 
 	// Wherever the input opens (or moves after a save), it is brought into view once the
 	// virtualizer has counted it.
