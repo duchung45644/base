@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { DIALOGS_URL } from './catalogUrls.ts';
 
 test.beforeEach(async ({ page }) => {
-	await page.goto('/dev/ui');
+	await page.goto(DIALOGS_URL);
 });
 
 test('confirm resolves true on confirm, false on cancel and on Esc', async ({ page }) => {

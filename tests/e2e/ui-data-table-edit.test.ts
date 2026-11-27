@@ -1,5 +1,6 @@
 // DataTable drag to move and inline add, on the workbench's grouped tree table.
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { TREE_TABLE_URL } from './catalogUrls.ts';
 
 const treeGrid = (page: Page) => page.getByRole('treegrid', { name: 'Grouped items' });
 const treeRow = (page: Page, title: string) =>
@@ -41,7 +42,7 @@ async function addBelow(page: Page, row: Locator) {
 }
 
 test.beforeEach(async ({ page }) => {
-	await page.goto('/dev/ui');
+	await page.goto(TREE_TABLE_URL);
 	await treeGrid(page).scrollIntoViewIfNeeded();
 	await expect(treeRow(page, 'Work item 0001')).toBeVisible();
 });

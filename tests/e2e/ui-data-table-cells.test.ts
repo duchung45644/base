@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { FLAT_TABLE_URL } from './catalogUrls.ts';
 
 // Inline cell editing (WAI-ARIA grid editing): Enter / F2 / double-click edit, Enter commits,
 // Esc cancels, Tab moves on, blur commits; a refused save restores and reports; canEdit blocks.
@@ -12,7 +13,7 @@ const cell = (page: Page, title: string, columnId: string) =>
 const editor = (page: Page, name: string) => grid(page).getByRole('textbox', { name });
 
 test.beforeEach(async ({ page }) => {
-	await page.goto('/dev/ui');
+	await page.goto(FLAT_TABLE_URL);
 	await expect(row(page, 'Work item 0001')).toBeVisible();
 });
 
@@ -41,7 +42,7 @@ test('Esc cancels; blur commits', async ({ page }) => {
 
 	await cell(page, 'Work item 0003', 'estimate').dblclick();
 	await grid(page).getByRole('spinbutton', { name: 'Hours' }).fill('9');
-	await page.getByRole('heading', { name: 'Data table', exact: true }).click();
+	await page.getByRole('heading', { level: 2, name: 'Data table', exact: true }).click();
 	await expect(page.getByTestId('table-last-edit')).toHaveText('Work item 0003 · estimate = 9');
 });
 
