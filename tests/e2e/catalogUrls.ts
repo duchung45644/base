@@ -7,3 +7,5 @@ export const SHEET_URL = '/dev/ui/overlays/sheet';
 export const HOVER_CARD_URL = '/dev/ui/overlays/hover-card';
 export const CONTEXT_MENU_URL = '/dev/ui/overlays/context-menu';
 export const TOAST_URL = '/dev/ui/overlays/sonner';
+export const TABS_URL = '/dev/ui/navigation/tabs';
+export const BREADCRUMB_URL = '/dev/ui/navigation/breadcrumb';

@@ -1,10 +1,18 @@
 // The shape of the @eiol/ui catalog: its groups and what an entry holds.
 
-export const CATALOG_GROUPS = ['overlays', 'forms', 'display', 'data', 'foundations'] as const;
+export const CATALOG_GROUPS = [
+	'overlays',
+	'navigation',
+	'forms',
+	'display',
+	'data',
+	'foundations'
+] as const;
 export type CatalogGroup = (typeof CATALOG_GROUPS)[number];
 
 export const GROUP_TITLES: Record<CatalogGroup, string> = {
 	overlays: 'Overlays',
+	navigation: 'Navigation',
 	forms: 'Forms',
 	display: 'Display',
 	data: 'Data',
