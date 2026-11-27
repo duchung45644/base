@@ -59,6 +59,27 @@ export const CATALOG: readonly CatalogEntry[] = [
 		"import { toast } from '@eiol/ui/sonner';"
 	),
 	entry(
+		'overlays',
+		'sheet',
+		'Sheet',
+		'A side panel over the page: right, left or bottom, in five sizes. Hosts the task peek.',
+		"import * as Sheet from '@eiol/ui/sheet';"
+	),
+	entry(
+		'overlays',
+		'hover-card',
+		'Hover card',
+		'A preview of a person or a link on hover or focus; never holds the only way to act.',
+		"import * as HoverCard from '@eiol/ui/hover-card';"
+	),
+	entry(
+		'overlays',
+		'context-menu',
+		'Context menu',
+		'The right-click menu of an item; the same actions are also in a visible menu.',
+		"import * as ContextMenu from '@eiol/ui/context-menu';"
+	),
+	entry(
 		'forms',
 		'button',
 		'Button',
