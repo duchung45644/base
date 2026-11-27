@@ -18,7 +18,7 @@ Common to every `(app)` flow:
 - **Permission check points:** the server decides. The client hides or disables actions from
   the `can` object returned with each resource and `me.workspace.can` (`permission-matrix.md`
   sections 3-5, 7), never by re-computing roles itself.
-- **403 vs 404** (PM-P8, *Decided (owner, 27/11/2026)*): an object the caller cannot view answers 404, rendered as "not found" whether
+- **403 vs 404** (PM-P8, _Decided (owner, 27/11/2026)_): an object the caller cannot view answers 404, rendered as "not found" whether
   missing or hidden. A 403 means the object is visible but the action is not allowed: the client
   shows the translated code and refetches the entity so its `can` is current
   (`permission-matrix.md` section 8).
@@ -55,9 +55,9 @@ flowchart TD
 ```
 
 Rules: `next` accepted only as a same-origin relative path. Login is rate-limited per account and
-IP (OWASP ASVS 2.2). *old app: token in localStorage, flat URL + full reload on switch · EIOL:
+IP (OWASP ASVS 2.2). _old app: token in localStorage, flat URL + full reload on switch · EIOL:
 memory token + cookie refresh, workspace from the URL · why: XSS cannot steal a memory token
-(ADR 0004); URL is the truth.*
+(ADR 0004); URL is the truth._
 
 ## 2. Sign up, verify email, forgot password
 
@@ -114,8 +114,8 @@ flowchart TD
   EM -- "yes" --> AC["POST .../accept"] --> WS["/:workspace"]
 ```
 
-*old app: `/accept-invite?token=` · EIOL: `/invite/:token`, email must match · why: an invite link
-forwarded to someone else must not grant access (Slack/Notion behaviour).*
+_old app: `/accept-invite?token=` · EIOL: `/invite/:token`, email must match · why: an invite link
+forwarded to someone else must not grant access (Slack/Notion behaviour)._
 
 ## 4. Create a task
 
@@ -165,13 +165,13 @@ flowchart TD
   R --> SV["Save view"] --> PV["POST .../views"] --> VU["/:workspace/views/:id"]
 ```
 
-Drag is off while the list is sorted by a column (Linear/Jira). *old app: separate URLs for mine/staff ·
-EIOL: filters + saved views.*
+Drag is off while the list is sorted by a column (Linear/Jira). _old app: separate URLs for mine/staff ·
+EIOL: filters + saved views._
 
 ## 6. Task detail
 
-Opens as a peek over the list (`?task=KEY`) and as its own full page (S-P7, *Decided (owner,
-27/11/2026)*). A moved task's old key answers 200 with the canonical key; the client calls
+Opens as a peek over the list (`?task=KEY`) and as its own full page (S-P7, _Decided (owner,
+27/11/2026)_). A moved task's old key answers 200 with the canonical key; the client calls
 `history.replaceState`, no 301 (S-P4).
 
 API: `GET /api/workspaces/:ws/tasks/:key`, `PATCH .../tasks/:key` (fields; `If-Match: <version>`
@@ -235,8 +235,8 @@ flowchart TD
   PUT -- "fail" --> RE["Error + Retry, choice kept"]
 ```
 
-*old app: `/meetings/khach/:token`, accept/decline · EIOL: `/meet/:token`, adds "maybe" ·
-why: the three RSVP states of iCalendar / Google Calendar (Proposed U3).*
+_old app: `/meetings/khach/:token`, accept/decline · EIOL: `/meet/:token`, adds "maybe" ·
+why: the three RSVP states of iCalendar / Google Calendar (Proposed U3)._
 
 ## 9. Mail
 
@@ -276,11 +276,11 @@ flowchart TD
 
 All open decisions are also collected in `decisions-pending.md`.
 
-| # | Decision | Recommendation |
-|---|---|---|
-| U1 | REST naming above (workspace-nested resources, tasks addressed by key) | Adopt as the starting OpenAPI shape for each service |
-| U2 | `Idempotency-Key` on create/send, `If-Match` on task edits | Yes |
-| U3 | Guest RSVP adds "maybe" | Yes |
-| U4 | Invite accept requires matching email | Yes |
-| U5 | One WebSocket per tab with contract-4 event shape | Yes; SSE only if a proxy blocks WS |
-| U6 | Client reads the `can` object on each resource (`permission-matrix.md` section 7) | Yes; backend must send it (fix at source) |
+| #   | Decision                                                                          | Recommendation                                       |
+| --- | --------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| U1  | REST naming above (workspace-nested resources, tasks addressed by key)            | Adopt as the starting OpenAPI shape for each service |
+| U2  | `Idempotency-Key` on create/send, `If-Match` on task edits                        | Yes                                                  |
+| U3  | Guest RSVP adds "maybe"                                                           | Yes                                                  |
+| U4  | Invite accept requires matching email                                             | Yes                                                  |
+| U5  | One WebSocket per tab with contract-4 event shape                                 | Yes; SSE only if a proxy blocks WS                   |
+| U6  | Client reads the `can` object on each resource (`permission-matrix.md` section 7) | Yes; backend must send it (fix at source)            |
