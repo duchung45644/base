@@ -11,6 +11,7 @@ import {
 import type { RowData } from '@tanstack/svelte-table';
 import type { DataTableInputs, DataTableModel } from './createDataTable.svelte.ts';
 import type { ColumnFilterValue, DataColumn } from './dataTable.types.ts';
+import { buildDefaultLayout } from './tableLayout.ts';
 
 export interface FacetEntry {
 	key: string;
@@ -108,6 +109,16 @@ export class ColumnControls<TRow extends RowData> {
 
 	setFilter(id: string, value: ColumnFilterValue | undefined): void {
 		this.#input.setColumnFilters(setFilter(this.#input.columnFilters(), id, value));
+	}
+
+	/** Back to the declared layout: definition order, default widths, default hidden and
+	 *  pinned columns. Sorting and filters are not layout and stay. */
+	resetLayout(): void {
+		const defaults = buildDefaultLayout(this.#input.columns());
+		this.#input.setColumnOrder(defaults.columnOrder);
+		this.#input.setColumnSizes(defaults.columnSizes);
+		this.#input.setHiddenColumnIds(defaults.hiddenColumnIds);
+		this.#input.setPinnedColumnIds(defaults.pinnedColumnIds);
 	}
 
 	clearFilters(): void {

@@ -6,10 +6,12 @@
 	import { confirm } from '@eiol/ui/confirm';
 	import {
 		DataTable,
+		PersistedLayout,
 		type ColumnFilterRule,
 		type DataColumn,
 		type SortRule
 	} from '@eiol/ui/data-table';
+	import { createUserPreference } from '#lib/core/preferences/preferences.ts';
 	import { buildDemoItems, type DemoItem } from './tableDemoData.ts';
 	import { canEditDemo, FAILING_TITLE, saveDemoEdit } from './tableDemoEdit.ts';
 
@@ -18,9 +20,6 @@
 	let selectedIds = $state<string[]>([]);
 	let opened = $state('—');
 	let columnFilters = $state<ColumnFilterRule[]>([]);
-	let columnOrder = $state<string[]>([]);
-	let hiddenColumnIds = $state<string[]>([]);
-	let pinnedColumnIds = $state<string[]>(['title']);
 	let lastEdit = $state('—');
 
 	const STATUS_OPTIONS = ['todo', 'doing', 'done', 'blocked'].map((value) => ({
@@ -43,6 +42,7 @@
 			size: 220,
 			sortable: true,
 			hideable: false,
+			defaultPinned: true,
 			filter: 'text',
 			editor: 'text'
 		},
@@ -87,6 +87,14 @@
 		}
 	];
 
+	// The workbench has no session: a fixed dev scope stands in for user + workspace.
+	const layout = new PersistedLayout({
+		store: createUserPreference('table-layout:dev-work-items', {
+			scope: () => ({ userId: 'dev', workspaceId: 'dev' })
+		}),
+		columns: () => columns
+	});
+
 	async function remove(ids: string[]): Promise<void> {
 		const ok = await confirm({
 			title: ids.length === 1 ? 'Delete this item?' : `Delete ${ids.length} items?`,
@@ -122,7 +130,8 @@
 		<b data-testid="table-sorting">
 			{sorting.map((s) => `${s.columnId}${s.descending ? '↓' : '↑'}`).join(', ') || '—'}
 		</b>
-		· order: <b data-testid="table-order">{columnOrder.join(', ') || '—'}</b> · filters:
+		· order: <b data-testid="table-order">{layout.current.columnOrder.join(', ') || '—'}</b> ·
+		filters:
 		<b data-testid="table-filters">{JSON.stringify(columnFilters)}</b> · last edit:
 		<b data-testid="table-last-edit">{lastEdit}</b>
 	</p>
@@ -130,28 +139,31 @@
 		Double-click, Enter or F2 edits title, status, due and hours; saving the title "{FAILING_TITLE}"
 		fails; rows whose id ends in 0 are read-only.
 	</p>
-	<DataTable
-		class="h-[420px]"
-		label="Work items"
-		rows={items}
-		{columns}
-		getRowId={(row) => row.id}
-		bind:pinnedColumnIds
-		bind:columnOrder
-		bind:columnFilters
-		bind:hiddenColumnIds
-		onedit={save}
-		canEdit={canEditDemo}
-		bind:sorting
-		bind:selectedIds
-		onopen={(row) => (opened = row.title)}
-		rowActions={[
-			{ label: 'Rename', icon: Pencil, run: (row) => toast(`Rename ${row.title}`) },
-			{ label: 'Delete', icon: Trash2, tone: 'danger', run: (row) => void remove([row.id]) }
-		]}
-		bulkActions={[
-			{ label: 'Mark done', run: markDone },
-			{ label: 'Delete', icon: Trash2, tone: 'danger', run: (ids) => void remove(ids) }
-		]}
-	/>
+	{#if layout.loaded}
+		<DataTable
+			class="h-[420px]"
+			label="Work items"
+			rows={items}
+			{columns}
+			getRowId={(row) => row.id}
+			bind:pinnedColumnIds={layout.current.pinnedColumnIds}
+			bind:columnOrder={layout.current.columnOrder}
+			bind:columnSizes={layout.current.columnSizes}
+			bind:hiddenColumnIds={layout.current.hiddenColumnIds}
+			bind:columnFilters
+			onedit={save}
+			canEdit={canEditDemo}
+			bind:sorting
+			bind:selectedIds
+			onopen={(row) => (opened = row.title)}
+			rowActions={[
+				{ label: 'Rename', icon: Pencil, run: (row) => toast(`Rename ${row.title}`) },
+				{ label: 'Delete', icon: Trash2, tone: 'danger', run: (row) => void remove([row.id]) }
+			]}
+			bulkActions={[
+				{ label: 'Mark done', run: markDone },
+				{ label: 'Delete', icon: Trash2, tone: 'danger', run: (ids) => void remove(ids) }
+			]}
+		/>
+	{/if}
 </section>

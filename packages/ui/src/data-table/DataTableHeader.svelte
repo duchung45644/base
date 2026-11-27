@@ -93,7 +93,7 @@
 
 	{#if withActions}
 		<div role="columnheader" class="flex items-center justify-center">
-			<ColumnPicker {table} />
+			<ColumnPicker {table} onreset={() => controls.resetLayout()} />
 		</div>
 	{/if}
 </div>

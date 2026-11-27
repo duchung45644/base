@@ -24,6 +24,10 @@ export interface DataColumn<TRow> {
 	align?: 'start' | 'end' | 'center';
 	/** false: the header menu has no "Pin to the left" item. */
 	pinnable?: boolean;
+	/** Starts hidden in a default (or reset) layout; the user may show it. */
+	defaultHidden?: boolean;
+	/** Starts pinned to the left in a default (or reset) layout. */
+	defaultPinned?: boolean;
 	/** Turns on the header filter. It filters on `sortValue ?? value`. */
 	filter?: ColumnFilterKind;
 	/** Label of a value in a 'values' filter; defaults to the value itself. */

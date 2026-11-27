@@ -7,7 +7,9 @@ export default defineConfig({
 	use: { baseURL: 'http://localhost:5199', locale: 'en-US' },
 	webServer: {
 		command: 'npm run dev -- --port 5199 --strictPort',
-		port: 5199,
+		// Ready = the workbench page compiled (Vite also pre-transforms its imports), not just the
+		// port open: a cold compile otherwise lands inside the first test's 5 s expectation.
+		url: 'http://localhost:5199/src/routes/dev/ui/+page.svelte',
 		reuseExistingServer: false,
 		// Error reporting on, pointed at the fake backend, which records what would be sent.
 		env: { VITE_SENTRY_DSN: 'http://e2epublickey@localhost:5199/1', VITE_APP_ENV: 'e2e' }
