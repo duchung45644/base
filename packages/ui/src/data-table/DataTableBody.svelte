@@ -112,6 +112,7 @@
 			<DataTableGroupRow
 				{domId}
 				label={item.label}
+				tone={item.tone}
 				count={item.count}
 				total={item.total}
 				collapsed={item.collapsed}
@@ -126,6 +127,7 @@
 				onactivate={() => onactivate(virtualItem.index)}
 				ontoggle={() => ontogglegroup(item.key)}
 				onselect={(selected) => onselectgroup(item.rowIds, selected)}
+				onadd={create ? () => onadd(item.key) : undefined}
 			/>
 		{:else if item?.kind === 'input' && create}
 			<DataTableInputRow

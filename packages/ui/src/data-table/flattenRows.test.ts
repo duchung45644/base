@@ -122,4 +122,19 @@ describe('flattenRows', () => {
 		const doing = shown.find((item) => item.id === 'group:doing');
 		expect(doing).toMatchObject({ label: 'In progress', count: 0, rowIds: [], position: 2 });
 	});
+
+	it('puts rows without a group key into one "(None)" group, keeping tones', () => {
+		const items = build({
+			groupBy: (row) =>
+				row.id === 'b'
+					? { key: row.status, label: row.status, tone: 'success' }
+					: { key: row.id === 'c' ? (null as unknown as string) : '', label: '' },
+			noneLabel: '(None)'
+		});
+		const groups = items.filter((item) => item.kind === 'group');
+		expect(groups.map((group) => [group.id, group.label, group.tone, group.count])).toEqual([
+			['group:', '(None)', 'neutral', 2],
+			['group:done', 'done', 'success', 1]
+		]);
+	});
 });

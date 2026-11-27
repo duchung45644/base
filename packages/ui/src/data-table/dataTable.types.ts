@@ -93,12 +93,12 @@ export interface DataTableProps<TRow> {
 	class?: string;
 	/**
 	 * Groups the top-level rows: a column id (its value is key and label) or a function.
-	 * With a column id, rows without a value share one group with an empty label — pass a
-	 * function to give that group a name (and to translate labels).
+	 * Rows without a key (empty, null, undefined) share one group labelled "(None)". A function
+	 * may also give a `tone` (the colour of the group's label pill) and translated labels.
 	 */
 	groupBy?: string | ((row: TRow) => RowGroup);
 	/** Group keys in display order; unlisted groups follow in order of first appearance.
-	 *  A `{ key, label }` entry names a group that has no rows. */
+	 *  A `{ key, label, tone? }` entry names a group that has no rows. */
 	groupOrder?: (string | RowGroup)[];
 	/** Groups listed in groupOrder show even when empty. */
 	showEmptyGroups?: boolean;

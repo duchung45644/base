@@ -59,6 +59,38 @@ export class RowExpansion<TRow> {
 		);
 	}
 
+	expandGroup(key: string): void {
+		const keys = this.#input.collapsedGroupKeys();
+		if (keys.includes(key)) this.#input.setCollapsedGroupKeys(keys.filter((k) => k !== key));
+	}
+
+	/** The header's expand/collapse-all toggle over loaded rows and the given groups;
+	 *  undefined when there is nothing to fold. Rows not loaded yet are left alone. */
+	foldAll(
+		rows: TRow[],
+		groupKeys: string[]
+	): { expanded: boolean; toggle: () => void } | undefined {
+		const input = this.#input;
+		const parentIds = rows
+			.filter((row) => (input.getChildren()?.(row)?.length ?? 0) > 0)
+			.map((row) => input.getRowId(row));
+		if (parentIds.length === 0 && groupKeys.length === 0) return undefined;
+		const open = input.expandedIds();
+		const expanded =
+			input.collapsedGroupKeys().length === 0 && parentIds.every((id) => open.includes(id));
+		const toggle = () => {
+			if (expanded) {
+				input.setExpandedIds([]);
+				input.setCollapsedGroupKeys(groupKeys);
+				return;
+			}
+			input.setCollapsedGroupKeys([]);
+			const current = input.expandedIds();
+			input.setExpandedIds([...current, ...parentIds.filter((id) => !current.includes(id))]);
+		};
+		return { expanded, toggle };
+	}
+
 	#finish(id: string): void {
 		this.loadingIds = this.loadingIds.filter((loading) => loading !== id);
 	}

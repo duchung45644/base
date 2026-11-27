@@ -1,12 +1,17 @@
 <script lang="ts">
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import Plus from '@lucide/svelte/icons/plus';
+	import { Badge } from '../badge/index.ts';
 	import { Checkbox } from '../checkbox/index.ts';
 	import { uiText } from '../text/uiText.svelte.ts';
+	import type { GroupTone } from './flattenRows.ts';
+	import { GROUP_TONE_CLASSES } from './groupTone.ts';
 	import { ROW_HEIGHT_PX } from './layout.ts';
 
 	interface Props {
 		domId: string;
 		label: string;
+		tone: GroupTone;
 		count: number;
 		total: number | undefined;
 		collapsed: boolean;
@@ -24,11 +29,14 @@
 		onactivate: () => void;
 		ontoggle: () => void;
 		onselect: (selected: boolean) => void;
+		/** Set when rows can be added: the "+" opens the input at the end of the group. */
+		onadd?: () => void;
 	}
 
 	let {
 		domId,
 		label,
+		tone,
 		count,
 		total,
 		collapsed,
@@ -42,7 +50,8 @@
 		top,
 		onactivate,
 		ontoggle,
-		onselect
+		onselect,
+		onadd
 	}: Props = $props();
 
 	const allSelected = $derived(rowCount > 0 && selectedCount === rowCount);
@@ -62,7 +71,7 @@
 	aria-rowindex={rowIndex}
 	data-group-row="true"
 	data-active={active}
-	class="absolute left-0 flex cursor-pointer items-center border-b border-border bg-muted/40 text-sm font-medium hover:bg-muted data-[active=true]:bg-accent"
+	class="absolute left-0 flex cursor-pointer items-center border-b border-border bg-muted/50 text-sm hover:bg-muted data-[active=true]:bg-accent"
 	style:width="var(--dt-width)"
 	style:height="{ROW_HEIGHT_PX}px"
 	style:transform="translateY({top}px)"
@@ -94,7 +103,24 @@
 				: 'rotate-90'}"
 			aria-hidden="true"
 		/>
-		<span class="truncate">{label}</span>
+		<Badge class="max-w-64 {GROUP_TONE_CLASSES[tone]}" data-testid="group-label">
+			<span class="truncate">{label}</span>
+		</Badge>
+		{#if onadd}
+			<button
+				type="button"
+				tabindex={-1}
+				aria-label={uiText.current.addRow}
+				data-testid="group-add"
+				class="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-background hover:text-foreground"
+				onclick={(event) => {
+					event.stopPropagation();
+					onadd();
+				}}
+			>
+				<Plus class="size-4" aria-hidden="true" />
+			</button>
+		{/if}
 		<span class="text-xs text-muted-foreground" data-testid="group-count">
 			{total !== undefined && total !== count ? `${count}/${total}` : count}
 		</span>

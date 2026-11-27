@@ -39,5 +39,8 @@
 	"common_new_row_placeholder": "Type a name, then Enter",
 	"common_row_moved": "Row moved",
 	"common_row_added": "Row added",
+	"common_none": "(None)",
+	"common_expand_all": "Expand all",
+	"common_collapse_all": "Collapse all",
 	"common_create_failed": "Could not save. Press Enter to try again."
 }

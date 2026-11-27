@@ -59,9 +59,18 @@ Both are optional and work together: a group holds top-level rows, each with its
 />
 ```
 
-- **Groups**: `groupBy` is a column id (its value is key and label) or `row => { key, label }`.
-  Each group has a header row (chevron, label, count, `count/total` when `groupTotals` says more
-  exist) and its own "select all in group" checkbox. Sorting applies inside each group.
+- **Groups**: `groupBy` is a column id (its value is key and label) or
+  `row => { key, label, tone? }`. Each group has a header row: chevron, the label in a pill
+  coloured by `tone` (`neutral` | `info` | `success` | `warning` | `danger`; `success` and
+  `warning` show as neutral until tokens.css has those colours), a "+" that opens the add input at
+  the end of the group (with `oncreate`), the count (`count/total` when `groupTotals` says more
+  exist), and its own "select all in group" checkbox. Sorting applies inside each group.
+  `groupOrder` entries may carry a `tone` too.
+- **(None)**: rows whose group key is empty, null or undefined share one group labelled
+  "(None)" (`uiText.none`), listed after the ordered groups.
+- **Expand / collapse all**: with groups or tree rows, a chevron at the start of the first column
+  header opens every group and every loaded parent, or closes them all. Rows whose children are
+  not loaded are left alone.
 - **Tree**: `getChildren(row)` returns the loaded children, or `undefined` when not loaded. Opening
   such a row calls `loadChildren(row)` once and shows a loading row; when it rejects, the row closes
   again and opening it again retries. Children sort among their siblings and stay under their parent.

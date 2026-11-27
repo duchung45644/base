@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { FlatItem } from './flattenRows.ts';
 import { InlineCreate } from './inlineCreate.svelte.ts';
 
 describe('InlineCreate.submit', () => {
@@ -26,5 +27,41 @@ describe('InlineCreate.submit', () => {
 		await create.submit();
 		expect(create.text).toBe('');
 		expect(created).toBe(1);
+	});
+});
+
+describe('InlineCreate.openInGroup', () => {
+	it('places the input after the last row of the group, above the next group', () => {
+		const group = (key: string): FlatItem<string> => ({
+			kind: 'group',
+			id: `group:${key}`,
+			key,
+			label: key,
+			tone: 'neutral',
+			count: 1,
+			total: undefined,
+			collapsed: false,
+			rowIds: [],
+			position: 1,
+			siblingCount: 2
+		});
+		const row = (id: string, groupKey: string): FlatItem<string> => ({
+			kind: 'row',
+			id,
+			row: id,
+			depth: 0,
+			parentId: undefined,
+			groupKey,
+			expandable: false,
+			expanded: false,
+			position: 1,
+			siblingCount: 2
+		});
+		const items = [group('a'), row('a1', 'a'), row('a2', 'a'), group('b'), row('b1', 'b')];
+		const create = new InlineCreate(() => undefined);
+		create.openInGroup(items, 'a');
+		expect(create.place).toMatchObject({ beforeItemId: 'group:b', target: { groupKey: 'a' } });
+		create.openInGroup(items, 'b');
+		expect(create.place?.beforeItemId).toBeUndefined();
 	});
 });

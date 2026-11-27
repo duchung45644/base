@@ -20,6 +20,7 @@ const group = (key: string, collapsed = false): FlatItem<string> => ({
 	id: `group:${key}`,
 	key,
 	label: key,
+	tone: 'neutral',
 	count: 0,
 	total: undefined,
 	collapsed,

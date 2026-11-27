@@ -36,10 +36,11 @@ export class InlineCreate {
 		return true;
 	}
 
-	/** The "Add row" item of an empty table or an empty group: the input ends the group. */
+	/** A group's "+" or "Add row" item (or an empty table's): the input ends the group, so it
+	 *  is drawn above the next group's header. */
 	openInGroup<TRow>(items: FlatItem<TRow>[], groupKey: string | undefined): void {
 		const header = items.findIndex((item) => item.kind === 'group' && item.key === groupKey);
-		const nextGroup = header < 0 ? undefined : findNext(items, header, () => false);
+		const nextGroup = header < 0 ? undefined : findNext(items, header, () => true);
 		this.open({ target: { parentId: null, groupKey }, beforeItemId: nextGroup, depth: 0 });
 	}
 

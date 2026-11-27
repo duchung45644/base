@@ -2,7 +2,13 @@
 // query cache. It answers the table's onmove / oncreate the way a caller should: update the
 // rows at once (optimistic), the table only reports where they go.
 import type { MoveTarget, RowDraft, RowMove } from '@eiol/ui/data-table';
-import { buildDemoChildren, buildDemoItems, buildDemoRow, type DemoItem } from './tableDemoData.ts';
+import {
+	buildDemoChildren,
+	buildDemoItems,
+	buildDemoItemsWithoutStatus,
+	buildDemoRow,
+	type DemoItem
+} from './tableDemoData.ts';
 
 const LOAD_DELAY_MS = 600;
 const CREATE_DELAY_MS = 300;
@@ -11,10 +17,13 @@ export const FLAKY_ID = 'item-10';
 /** Typing this into the add row makes the save fail, to show the error path. */
 export const FAILING_TEXT = 'fail';
 
+/** The "(None)" group's key is empty: a row moved or added there has no status. */
+const toStatus = (groupKey: string) => (groupKey || undefined) as DemoItem['status'];
+
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 export class TreeDemoState {
-	rows = $state<DemoItem[]>(buildDemoItems(60));
+	rows = $state<DemoItem[]>([...buildDemoItems(60), ...buildDemoItemsWithoutStatus(3)]);
 	childrenById = $state<Record<string, DemoItem[]>>({});
 	#failedOnce = false;
 	#created = 0;
@@ -44,9 +53,9 @@ export class TreeDemoState {
 			return found ? [found] : [];
 		});
 		for (const row of moved) this.#remove(row.id);
-		const placed = target.groupKey
-			? moved.map((row) => ({ ...row, status: target.groupKey as DemoItem['status'] }))
-			: moved;
+		const groupKey = target.groupKey;
+		const placed =
+			groupKey === undefined ? moved : moved.map((row) => ({ ...row, status: toStatus(groupKey) }));
 		this.#insert(placed, target);
 	};
 
@@ -55,7 +64,8 @@ export class TreeDemoState {
 		if (draft.text === FAILING_TEXT) throw new Error('demo: this create fails');
 		this.#created += 1;
 		const parent = draft.parentId ? this.#find(draft.parentId) : undefined;
-		const status = (draft.groupKey ?? parent?.status ?? 'todo') as DemoItem['status'];
+		const status =
+			draft.groupKey !== undefined ? toStatus(draft.groupKey) : (parent?.status ?? 'todo');
 		const row = buildDemoRow(`new-${this.#created}`, draft.text, status);
 		this.#insert([row], draft);
 		return row.id;

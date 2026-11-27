@@ -118,7 +118,8 @@
 			groupOrder,
 			showEmptyGroups,
 			groupTotals,
-			collapsedGroupKeys: new Set(collapsedGroupKeys)
+			collapsedGroupKeys: new Set(collapsedGroupKeys),
+			noneLabel: uiText.current.none
 		})
 	);
 	const items = $derived(withCreateItems(rowItems, oncreate !== undefined, create.place));
@@ -143,6 +144,10 @@
 		rowActions: () => rowActions
 	});
 	const actions = $derived(inlineAdd.actions);
+	const groupKeys = $derived(items.flatMap((item) => (item.kind === 'group' ? [item.key] : [])));
+	const foldAll = $derived(
+		treeMode || grouped ? expansion.foldAll(tree.all, groupKeys) : undefined
+	);
 	const selectedSet = $derived(new Set(selectedIds));
 	// Select-all covers the rows on screen, the same as a Shift range: never rows hidden
 	// inside a closed parent or group.
@@ -283,6 +288,7 @@
 			selectedCount={visibleSelected}
 			rowCount={visibleRowIds.length}
 			onselectall={(selected) => selectRows(visibleRowIds, selected)}
+			{foldAll}
 		/>
 
 		{#if items.length === 0}

@@ -6,9 +6,14 @@
 // TanStack every known row as one flat list (it sorts them all), and this module puts each row
 // back under its parent, keeping the sorted order among siblings.
 
+/** Colour of a group's label pill. */
+export type GroupTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+
 export interface RowGroup {
+	/** Empty (or missing) = the rows that have no value: one group labelled "(None)". */
 	key: string;
 	label: string;
+	tone?: GroupTone;
 }
 
 export interface TreeIndex<TRow> {
@@ -24,6 +29,7 @@ export type FlatItem<TRow> =
 			id: string;
 			key: string;
 			label: string;
+			tone: GroupTone;
 			/** Top-level rows of the group that are loaded. */
 			count: number;
 			/** The caller's count, e.g. the server's total, when it knows more than is loaded. */
@@ -77,6 +83,8 @@ export interface FlattenInput<TRow> {
 	showEmptyGroups?: boolean;
 	groupTotals?: Record<string, number>;
 	collapsedGroupKeys: ReadonlySet<string>;
+	/** Label of the group of rows without a key, e.g. "(None)". */
+	noneLabel?: string;
 }
 
 /** Walks the caller's tree: `getChildren` returning undefined means "not loaded yet". */
@@ -109,6 +117,12 @@ function orderGroups(firstSeen: string[], groupOrder: string[], includeEmpty: bo
 	const listed = groupOrder.filter((key) => includeEmpty || present.has(key));
 	const listedSet = new Set(listed);
 	return [...listed, ...firstSeen.filter((key) => !listedSet.has(key))];
+}
+
+/** A missing key (the caller's null/undefined too) is the empty key, labelled `noneLabel`. */
+function normalizeGroup(group: RowGroup, noneLabel: string): RowGroup {
+	const key = group.key ?? '';
+	return key === '' ? { ...group, key, label: noneLabel } : group;
 }
 
 export function flattenRows<TRow>(input: FlattenInput<TRow>): FlatItem<TRow>[] {
@@ -156,8 +170,9 @@ export function flattenRows<TRow>(input: FlattenInput<TRow>): FlatItem<TRow>[] {
 	if (!groupBy) return emitSubtree(roots, 0, undefined, undefined);
 
 	const byKey = new Map<string, { group: RowGroup; rows: TRow[] }>();
+	const noneLabel = input.noneLabel ?? '';
 	for (const row of roots) {
-		const group = groupBy(row);
+		const group = normalizeGroup(groupBy(row), noneLabel);
 		const bucket = byKey.get(group.key) ?? { group, rows: [] };
 		bucket.rows.push(row);
 		byKey.set(group.key, bucket);
@@ -169,7 +184,7 @@ export function flattenRows<TRow>(input: FlattenInput<TRow>): FlatItem<TRow>[] {
 	};
 
 	const listed = (input.groupOrder ?? []).map((entry) =>
-		typeof entry === 'string' ? { key: entry, label: entry } : entry
+		normalizeGroup(typeof entry === 'string' ? { key: entry, label: entry } : entry, noneLabel)
 	);
 	const keys = orderGroups(
 		[...byKey.keys()],
@@ -179,7 +194,7 @@ export function flattenRows<TRow>(input: FlattenInput<TRow>): FlatItem<TRow>[] {
 	const listedByKey = new Map(listed.map((group) => [group.key, group]));
 	return keys.flatMap((key, index) => {
 		const { group, rows } = byKey.get(key) ?? {
-			group: listedByKey.get(key) ?? { key, label: key },
+			group: listedByKey.get(key) ?? normalizeGroup({ key, label: key }, noneLabel),
 			rows: []
 		};
 		const collapsed = input.collapsedGroupKeys.has(key);
@@ -188,6 +203,7 @@ export function flattenRows<TRow>(input: FlattenInput<TRow>): FlatItem<TRow>[] {
 			id: groupItemId(key),
 			key,
 			label: group.label,
+			tone: group.tone ?? 'neutral',
 			count: rows.length,
 			total: input.groupTotals?.[key],
 			collapsed,

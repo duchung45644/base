@@ -8,4 +8,4 @@ export type {
 	RowMove,
 	SortRule
 } from './dataTable.types.ts';
-export type { RowGroup } from './flattenRows.ts';
+export type { GroupTone, RowGroup } from './flattenRows.ts';

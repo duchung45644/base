@@ -52,6 +52,9 @@ export class InlineAdd<TRow> {
 		else create.openBelow(items(), item);
 	}
 
-	openInGroup = (groupKey: string | undefined): void =>
+	/** The input at the end of a group (its header's "+"); a closed group opens first. */
+	openInGroup = (groupKey: string | undefined): void => {
+		if (groupKey !== undefined) this.#input.expansion.expandGroup(groupKey);
 		this.#input.create.openInGroup(this.#input.items(), groupKey);
+	};
 }

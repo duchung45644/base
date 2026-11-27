@@ -38,7 +38,10 @@
 		newRowPlaceholder: m.common_new_row_placeholder(),
 		createFailed: m.common_create_failed(),
 		rowMoved: m.common_row_moved(),
-		rowAdded: m.common_row_added()
+		rowAdded: m.common_row_added(),
+		none: m.common_none(),
+		expandAll: m.common_expand_all(),
+		collapseAll: m.common_collapse_all()
 	});
 </script>
 

@@ -24,6 +24,7 @@ const group = (key: string, collapsed: boolean, rowIds: string[] = []): FlatItem
 	id: `group:${key}`,
 	key,
 	label: key,
+	tone: 'neutral',
 	count: 1,
 	total: undefined,
 	collapsed,

@@ -39,5 +39,8 @@
 	"common_new_row_placeholder": "Nhập tên rồi nhấn Enter",
 	"common_row_moved": "Đã chuyển dòng",
 	"common_row_added": "Đã thêm dòng",
+	"common_none": "(Không có)",
+	"common_expand_all": "Mở tất cả",
+	"common_collapse_all": "Thu gọn tất cả",
 	"common_create_failed": "Chưa lưu được. Nhấn Enter để thử lại."
 }

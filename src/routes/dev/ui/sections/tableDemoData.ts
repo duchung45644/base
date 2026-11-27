@@ -2,7 +2,8 @@
 export interface DemoItem extends Record<string, unknown> {
 	id: string;
 	title: string;
-	status: 'todo' | 'doing' | 'done' | 'blocked';
+	/** undefined: no status yet (the grouped table shows it under "(None)"). */
+	status: 'todo' | 'doing' | 'done' | 'blocked' | undefined;
 	assignee: string;
 	due: Date;
 	estimate: number;
@@ -31,6 +32,16 @@ export function buildDemoChildren(parent: DemoItem, count = 3): DemoItem[] {
 		id: `${parent.id}.${i + 1}`,
 		title: `${parent.title}.${i + 1}`,
 		estimate: ((parent.estimate + i * 3) % 16) + 1
+	}));
+}
+
+/** Rows with no status, for the "(None)" group. */
+export function buildDemoItemsWithoutStatus(count: number): DemoItem[] {
+	return buildDemoItems(count).map((item, i) => ({
+		...item,
+		id: `unsorted-${i + 1}`,
+		title: `Unsorted item ${i + 1}`,
+		status: undefined
 	}));
 }
 

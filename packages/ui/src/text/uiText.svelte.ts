@@ -33,6 +33,10 @@ export interface UiText {
 	/** Read out by screen readers after a move or a create. */
 	rowMoved: string;
 	rowAdded: string;
+	/** Label of the group of rows that have no value. */
+	none: string;
+	expandAll: string;
+	collapseAll: string;
 }
 
 class UiTextStore {
@@ -63,7 +67,10 @@ class UiTextStore {
 		newRowPlaceholder: 'Type a name, then Enter',
 		createFailed: 'Could not save. Press Enter to try again.',
 		rowMoved: 'Row moved',
-		rowAdded: 'Row added'
+		rowAdded: 'Row added',
+		none: '(None)',
+		expandAll: 'Expand all',
+		collapseAll: 'Collapse all'
 	});
 }
 

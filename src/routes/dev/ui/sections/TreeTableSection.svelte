@@ -1,5 +1,11 @@
 <script lang="ts">
-	import { DataTable, type DataColumn, type SortRule } from '@eiol/ui/data-table';
+	import {
+		DataTable,
+		type DataColumn,
+		type GroupTone,
+		type RowGroup,
+		type SortRule
+	} from '@eiol/ui/data-table';
 	import type { DemoItem } from './tableDemoData.ts';
 	import { FAILING_TEXT, FLAKY_ID, TreeDemoState } from './treeDemoState.svelte.ts';
 
@@ -9,6 +15,19 @@
 	let expandedIds = $state<string[]>([]);
 	let collapsedGroupKeys = $state<string[]>([]);
 	let lastMove = $state('—');
+
+	const STATUS_TONES: Record<string, GroupTone> = {
+		todo: 'neutral',
+		doing: 'info',
+		done: 'success',
+		blocked: 'danger'
+	};
+	const groupByStatus = (row: DemoItem): RowGroup => ({
+		key: row.status ?? '',
+		label: row.status ?? '',
+		tone: row.status ? STATUS_TONES[row.status] : undefined
+	});
+	const groupOrder = Object.entries(STATUS_TONES).map(([key, tone]) => ({ key, label: key, tone }));
 
 	const columns: DataColumn<DemoItem>[] = [
 		{ id: 'title', header: 'Title', value: (r) => r.title, size: 260, sortable: true },
@@ -39,8 +58,8 @@
 		rows={demo.rows}
 		{columns}
 		getRowId={(row) => row.id}
-		groupBy="status"
-		groupOrder={['todo', 'doing', 'done', 'blocked']}
+		groupBy={groupByStatus}
+		{groupOrder}
 		showEmptyGroups
 		groupTotals={{ done: 25 }}
 		getChildren={demo.getChildren}

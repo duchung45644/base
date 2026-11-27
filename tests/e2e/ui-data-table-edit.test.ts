@@ -147,7 +147,10 @@ test('an empty group offers "Add row"', async ({ page }) => {
 	await treeGrid(page).evaluate((el) => (el.scrollTop = el.scrollHeight));
 	const blocked = groupRow(page, 'blocked');
 	await expect(blocked.getByTestId('group-count')).toHaveText('0');
-	await treeGrid(page).getByRole('row').getByRole('button', { name: 'Add row' }).click();
+	await treeGrid(page)
+		.locator('[role="row"]:not([data-group-row])')
+		.getByRole('button', { name: 'Add row' })
+		.click();
 	await input(page).fill('Blocked one');
 	await page.keyboard.press('Enter');
 	await expect(blocked.getByTestId('group-count')).toHaveText('1');
@@ -178,4 +181,24 @@ test('"Add row" in the row menu adds a sibling below and announces it', async ({
 	await page.keyboard.press('ArrowDown');
 	await page.keyboard.press('Enter');
 	await expect(input(page)).toBeFocused();
+});
+
+test('the "+" on a group header opens the input at the end of that group', async ({ page }) => {
+	const doing = groupRow(page, 'doing');
+	await groupRow(page, 'todo').click();
+	await doing.click();
+	await expect(doing).toHaveAttribute('aria-expanded', 'false');
+	await doing.getByTestId('group-add').click();
+	// A closed group opens, and the input follows its last row, before the next group.
+	await expect(input(page)).toBeFocused();
+	const lastDoing = treeRow(page, 'Work item 0059');
+	const next = groupRow(page, 'done');
+	const [inputBox, lastBox, nextBox] = await Promise.all([input(page), lastDoing, next].map(boxOf));
+	expect(inputBox.y).toBeGreaterThan(lastBox.y);
+	expect(inputBox.y).toBeLessThan(nextBox.y);
+	await input(page).fill('Doing one');
+	await page.keyboard.press('Enter');
+	await expect(treeRow(page, 'Doing one')).toContainText('doing');
+	const savedBox = await boxOf(treeRow(page, 'Doing one'));
+	expect(savedBox.y).toBeGreaterThan(lastBox.y);
 });

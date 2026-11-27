@@ -2,6 +2,7 @@
 	import type { RowData } from '@tanstack/svelte-table';
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { Checkbox } from '../checkbox/index.ts';
 	import { uiText } from '../text/uiText.svelte.ts';
 	import type { DataTableModel } from './createDataTable.svelte.ts';
@@ -16,9 +17,12 @@
 		selectedCount: number;
 		rowCount: number;
 		onselectall: (selected: boolean) => void;
+		/** Expand/collapse-all toggle at the start of the first column; absent = none. */
+		foldAll?: { expanded: boolean; toggle: () => void };
 	}
 
-	let { table, selectable, withActions, selectedCount, rowCount, onselectall }: Props = $props();
+	let { table, selectable, withActions, selectedCount, rowCount, onselectall, foldAll }: Props =
+		$props();
 
 	const headers = $derived(table.getHeaderGroups()[0]?.headers ?? []);
 	const allSelected = $derived(rowCount > 0 && selectedCount === rowCount);
@@ -46,7 +50,7 @@
 		</div>
 	{/if}
 
-	{#each headers as header (header.id)}
+	{#each headers as header, headerIndex (header.id)}
 		{@const column = header.column}
 		{@const sorted = column.getIsSorted()}
 		<div
@@ -55,6 +59,22 @@
 			class="relative flex h-9 items-center border-r border-border/60 bg-muted/60 px-3 last:border-r-0"
 			style={buildPinnedStyle(column.getIsPinned() ? column.getStart('start') : false, selectable)}
 		>
+			{#if foldAll && headerIndex === 0}
+				{@const text = foldAll.expanded ? uiText.current.collapseAll : uiText.current.expandAll}
+				<button
+					type="button"
+					aria-label={text}
+					title={text}
+					data-testid="fold-all"
+					class="mr-1 -ml-1 flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-background hover:text-foreground"
+					onclick={foldAll.toggle}
+				>
+					<ChevronRight
+						class="size-4 transition-transform {foldAll.expanded ? 'rotate-90' : ''}"
+						aria-hidden="true"
+					/>
+				</button>
+			{/if}
 			{#if column.getCanSort()}
 				<button
 					type="button"
