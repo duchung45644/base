@@ -62,7 +62,7 @@
 	}
 
 	const fieldClass =
-		'h-7 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
+		'h-7 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring';
 </script>
 
 <!-- Clicks and keys inside any editor, a caller's snippet included, belong to it: the grid
