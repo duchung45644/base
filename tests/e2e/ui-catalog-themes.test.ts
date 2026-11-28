@@ -7,7 +7,7 @@ test('picking a theme applies it to the page; Default removes it', async ({ page
 	const picker = page.getByRole('combobox', { name: 'Colour theme' });
 	const html = page.locator('html');
 	const primary = () =>
-		page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--primary'));
+		page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent'));
 	// Read once the stylesheet is in: before that the token is empty.
 	await expect.poll(primary).not.toBe('');
 	const before = await primary();
@@ -25,7 +25,7 @@ test('picking a theme applies it to the page; Default removes it', async ({ page
 
 test('the side-by-side page frames every theme, overlays included', async ({ page }) => {
 	await page.goto('/dev/ui/foundations/themes');
-	await expect(page.getByTestId('theme-grid').locator('iframe')).toHaveCount(8);
+	await expect(page.getByTestId('theme-grid').locator('iframe')).toHaveCount(7);
 	const claude = page.frameLocator('iframe[title="Claude"]');
 	const twitter = page.frameLocator('iframe[title="Twitter"]');
 	const saveColour = (frame: typeof claude) =>
@@ -42,7 +42,7 @@ test('the side-by-side page frames every theme, overlays included', async ({ pag
 	await expect(menu).toBeVisible();
 	const popover = await claude
 		.locator('html')
-		.evaluate((html) => getComputedStyle(html).getPropertyValue('--popover').trim());
+		.evaluate((html) => getComputedStyle(html).getPropertyValue('--overlay').trim());
 	const menuBackground = await menu.evaluate((m) => getComputedStyle(m).backgroundColor);
 	expect(menuBackground.replace(/\s+/g, ' ')).toContain(
 		popover.replace(/^oklch\(|\)$/g, '').split(' ')[0]

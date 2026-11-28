@@ -29,6 +29,6 @@
 <Example title="With a status badge">
 	<Avatar.Root>
 		<Avatar.Fallback>AN</Avatar.Fallback>
-		<Avatar.Badge class="bg-success" />
+		<Avatar.Badge class="bg-status-success" />
 	</Avatar.Root>
 </Example>

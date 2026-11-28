@@ -23,9 +23,7 @@
 
 <Example title="Right-click a task">
 	{#if isDeleted}
-		<p class="text-sm text-muted-foreground">
-			Deleted. Press "Undo" in the toast to bring it back.
-		</p>
+		<p class="text-sm text-muted">Deleted. Press "Undo" in the toast to bring it back.</p>
 	{:else}
 		<ContextMenu.Root>
 			<ContextMenu.Trigger
@@ -56,15 +54,15 @@
 			</ContextMenu.Content>
 		</ContextMenu.Root>
 	{/if}
-	<span class="text-sm text-muted-foreground" data-testid="context-last">{lastAction}</span>
-	<span class="text-sm text-muted-foreground" data-testid="context-watch">
+	<span class="text-sm text-muted" data-testid="context-last">{lastAction}</span>
+	<span class="text-sm text-muted" data-testid="context-watch">
 		Watching: {isWatching ? 'yes' : 'no'}
 	</span>
 </Example>
 
 <section class="grid gap-2 text-sm">
-	<h2 class="text-sm font-semibold text-muted-foreground">Rule</h2>
-	<p class="text-muted-foreground">
+	<h2 class="text-sm font-semibold text-muted">Rule</h2>
+	<p class="text-muted">
 		A context menu is a shortcut, never the only way: every action in it is also in the row's ⋯
 		menu, so touch and keyboard users reach it too.
 	</p>

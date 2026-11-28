@@ -59,18 +59,18 @@
 >
 	{#if group}
 		<span id="{id}-label" class={cn('text-sm leading-none font-medium', disabled && 'opacity-50')}>
-			{label}{#if required}<span aria-hidden="true" class="ms-0.5 text-destructive">*</span>{/if}
+			{label}{#if required}<span aria-hidden="true" class="ms-0.5 text-danger">*</span>{/if}
 		</span>
 	{:else}
 		<Label for={id} class={cn('block break-words', disabled && 'opacity-50')}>
-			{label}{#if required}<span aria-hidden="true" class="ms-0.5 text-destructive">*</span>{/if}
+			{label}{#if required}<span aria-hidden="true" class="ms-0.5 text-danger">*</span>{/if}
 		</Label>
 	{/if}
 	{@render children(control)}
 	{#if description}
-		<p id="{id}-description" class="text-sm break-words text-muted-foreground">{description}</p>
+		<p id="{id}-description" class="text-sm break-words text-muted">{description}</p>
 	{/if}
 	{#if error}
-		<p id="{id}-error" class="text-sm break-words text-destructive">{error}</p>
+		<p id="{id}-error" class="text-sm break-words text-danger">{error}</p>
 	{/if}
 </div>

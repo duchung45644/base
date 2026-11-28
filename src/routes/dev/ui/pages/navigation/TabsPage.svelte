@@ -37,7 +37,7 @@
 
 {#snippet views()}
 	{#each VIEWS as view (view)}
-		<Tabs.Content value={view} class="p-2 text-sm text-muted-foreground">
+		<Tabs.Content value={view} class="p-2 text-sm text-muted">
 			The {VIEW_LABELS[view].toLowerCase()} of task T-101.
 		</Tabs.Content>
 	{/each}
@@ -78,12 +78,12 @@
 		</Tabs.List>
 		{@render views()}
 	</Tabs.Root>
-	<span class="text-sm text-muted-foreground" data-testid="url-tab">{urlTab}</span>
+	<span class="text-sm text-muted" data-testid="url-tab">{urlTab}</span>
 </Example>
 
 <section class="grid gap-2 text-sm">
-	<h2 class="text-sm font-semibold text-muted-foreground">Keyboard (WAI-ARIA tabs)</h2>
-	<ul class="grid list-disc gap-1 pl-5 text-muted-foreground">
+	<h2 class="text-sm font-semibold text-muted">Keyboard (WAI-ARIA tabs)</h2>
+	<ul class="grid list-disc gap-1 pl-5 text-muted">
 		<li>Tab enters the list on the selected tab, Tab again leaves it for the panel.</li>
 		<li>Arrow keys move between tabs (Left/Right, or Up/Down when vertical); Home and End jump.</li>
 		<li>

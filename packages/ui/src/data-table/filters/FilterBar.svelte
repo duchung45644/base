@@ -17,16 +17,16 @@
 
 {#if noMatches}
 	<div
-		class="flex min-h-32 flex-col items-center justify-center gap-2 p-6 text-sm text-muted-foreground"
+		class="flex min-h-32 flex-col items-center justify-center gap-2 p-6 text-sm text-muted"
 		data-no-matches="true"
 	>
 		{uiText.current.noMatches}
 		<Button size="sm" variant="outline" onclick={onclear}>{uiText.current.clearFilters}</Button>
 	</div>
 {:else}
-	<div class="flex items-center gap-3 pb-2 text-xs text-muted-foreground" data-filter-bar="true">
+	<div class="flex items-center gap-3 pb-2 text-xs text-muted" data-filter-bar="true">
 		{#if total !== undefined}<span>{uiText.current.filteredCount(shown, total)}</span>{/if}
-		<button type="button" class="text-primary hover:underline" onclick={onclear}>
+		<button type="button" class="text-link hover:underline" onclick={onclear}>
 			{uiText.current.clearFilters}
 		</button>
 	</div>

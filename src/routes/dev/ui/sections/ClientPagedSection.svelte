@@ -29,7 +29,7 @@
 
 <section class="grid gap-4" aria-labelledby="paged-table-title">
 	<h2 id="paged-table-title" class="text-lg font-semibold">Client-paged table</h2>
-	<p class="text-sm text-muted-foreground">
+	<p class="text-sm text-muted">
 		120 rows paged in the browser · page index: <b data-testid="paged-index">
 			{pagination.pageIndex}
 		</b>
