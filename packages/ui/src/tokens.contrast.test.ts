@@ -21,7 +21,7 @@ describe('the contrast rules', () => {
 	const [light] = readDefaultCases(TOKENS);
 	const withTokens = (
 		changes: Record<string, [number, number, number]>,
-		fieldBorder = '1px'
+		fieldBorder = light.fieldBorder
 	): ThemeCase => ({
 		name: 'probe',
 		tokens: new Map([...light.tokens, ...Object.entries(changes)]),
@@ -41,8 +41,13 @@ describe('the contrast rules', () => {
 		);
 	});
 
-	it('require a visible fill when a theme drops the field edge', () => {
-		const theme = withTokens({ 'field-background': [1, 0, 0], background: [0.98, 0, 0] }, '0px');
-		expect(listContrastFailures(theme).map((f) => f.rule)).toContain('field fill');
+	it('ask a field edge for 3:1 only while fields have one (borderless: owner exception)', () => {
+		const faint = { 'field-border': [0.95, 0, 0] as [number, number, number] };
+		expect(listContrastFailures(withTokens(faint, '1px')).map((f) => f.fore)).toContain(
+			'field-border'
+		);
+		expect(listContrastFailures(withTokens(faint, '0px')).map((f) => f.fore)).not.toContain(
+			'field-border'
+		);
 	});
 });

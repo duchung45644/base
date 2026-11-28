@@ -110,22 +110,18 @@ function listPairs(fieldBorder: string): Pair[] {
 	}
 	pairs.push(text('accent-foreground', 'accent', 'accent'));
 	pairs.push(text('default-foreground', 'default'));
+	pairs.push(text('danger-foreground', 'danger', 'danger-foreground'));
+	// Borderless fields (field-border-width 0, HeroUI's look) are an exception to WCAG 1.4.11
+	// the owner accepted on 28/11/2026: such a field needs neither a 3:1 edge nor a 3:1 fill; it
+	// is found by its label, placeholder and shadow. Fields with an edge still need 3:1.
+	const edges = parseFloat(fieldBorder) === 0 ? ['focus'] : ['field-border', 'focus'];
 	for (const surface of ['background', 'surface']) {
-		for (const edge of ['field-border', 'focus']) {
+		for (const edge of edges) {
 			pairs.push({ rule: 'edge', fore: edge, back: surface, need: EDGE, adjust: edge });
 		}
 		for (const tone of TONES) {
 			pairs.push({ rule: 'tint', fore: tone, back: surface, need: TEXT, adjust: tone, tint: true });
 		}
-	}
-	if (parseFloat(fieldBorder) === 0) {
-		pairs.push({
-			rule: 'field fill',
-			fore: 'field-background',
-			back: 'background',
-			need: EDGE,
-			adjust: 'field-background'
-		});
 	}
 	return pairs;
 }

@@ -63,29 +63,34 @@
 }
 
 :root {
-	--radius: 0.625rem;
-	--background: oklch(1 0 0);
-	--foreground: oklch(0.145 0 0);
+	/* HeroUI's default theme (@heroui/styles 3.2.8, themes/default/variables.css), written out so
+	   tokens.contrast.test.ts can measure it. Changed from HeroUI only where AA demands it, by
+	   lightness alone: --muted (0.5517 → 0.525, 4.5:1 on --default) and --accent (0.6204 → 0.56,
+	   4.5:1 under white text; the focus edge shares it). */
+	--radius: 0.5rem;
+	--background: oklch(0.9702 0 0);
+	--foreground: oklch(0.2103 0.0059 285.89);
 	--surface: oklch(1 0 0);
-	--surface-foreground: oklch(0.145 0 0);
+	--surface-foreground: oklch(0.2103 0.0059 285.89);
 	--overlay: oklch(1 0 0);
-	--overlay-foreground: oklch(0.145 0 0);
-	--default: oklch(0.97 0 0);
-	--default-foreground: oklch(0.205 0 0);
-	--accent: oklch(0.205 0 0);
-	--accent-foreground: oklch(0.985 0 0);
-	--muted: oklch(0.54 0 0);
-	--danger: oklch(0.49 0.213 27.518);
+	--overlay-foreground: oklch(0.2103 0.0059 285.89);
+	--default: oklch(0.94 0.001 286.375);
+	--default-foreground: oklch(0.2103 0.0059 285.89);
+	--accent: oklch(0.56 0.195 253.83);
+	--accent-foreground: oklch(0.9911 0 0);
+	--muted: oklch(0.525 0.0138 285.94);
+	/* Ours, not HeroUI's 0.6532 red (2.5:1 as text on its own tint; AA needs 4.5); 0.465, not
+	   0.49, to keep 4.5:1 on the grey HeroUI background. */
+	--danger: oklch(0.465 0.213 27.518);
+	--danger-foreground: oklch(0.9911 0 0);
 	/* Status colours (done, in progress, at risk) for labels and badges. Light values are dark
 	   enough for 12px text on a 15% tint of themselves: measured >= 4.5:1 (WCAG AA). */
 	--status-success: oklch(0.448 0.119 151.328);
 	--status-warning: oklch(0.473 0.137 46.201);
 	--status-info: oklch(0.424 0.199 265.638);
-	--border: oklch(0.922 0 0);
-	/* Field borders and the off track of a switch: 3:1 against the background (WCAG 1.4.11). */
-	--field-border: oklch(0.65 0 0);
-	/* Focus: a solid blue edge (Jira style), the same blue as the info status. */
-	--focus: oklch(0.546 0.245 262.881);
+	--border: oklch(0.9 0.004 286.32);
+	/* HeroUI's focus is its accent. */
+	--focus: oklch(0.56 0.195 253.83);
 	--chart-1: oklch(0.646 0.222 41.116);
 	--chart-2: oklch(0.6 0.118 184.704);
 	--chart-3: oklch(0.398 0.07 227.392);
@@ -108,37 +113,30 @@
 	--shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 	--shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
 	--shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
-	/* Shape: what makes one theme look unlike another beyond colour (HeroUI: pill buttons,
-	   borderless cards lifted by shadow). These defaults are shadcn's own look. */
-	--button-radius: calc(var(--radius) - 2px);
-	--field-radius: calc(var(--radius) - 2px);
-	--field-background: transparent;
-	--field-border-width: 1px;
-	--field-shadow: var(--shadow-xs);
-	--surface-ring-width: 1px;
-	--surface-shadow: var(--shadow-xs);
-	--overlay-shadow: var(--shadow-md);
+	/* Shape: HeroUI's (field radius, field/surface/overlay shadows) comes from its variables.
+	   Fields have no edge, as in HeroUI — an exception to WCAG 1.4.11 the owner accepted on
+	   28/11/2026; themeContrast.ts records it. Surfaces are lifted by shadow, not a ring. */
+	--field-border-width: 0px;
+	--surface-ring-width: 0px;
 }
 
 .dark {
-	--background: oklch(0.145 0 0);
-	--foreground: oklch(0.985 0 0);
-	--surface: oklch(0.205 0 0);
-	--surface-foreground: oklch(0.985 0 0);
-	--overlay: oklch(0.205 0 0);
-	--overlay-foreground: oklch(0.985 0 0);
-	--default: oklch(0.269 0 0);
-	--default-foreground: oklch(0.985 0 0);
-	--accent: oklch(0.922 0 0);
-	--accent-foreground: oklch(0.205 0 0);
-	--muted: oklch(0.708 0 0);
+	--background: oklch(0.12 0.005 285.823);
+	--foreground: oklch(0.9911 0 0);
+	--surface: oklch(0.2103 0.0059 285.89);
+	--surface-foreground: oklch(0.9911 0 0);
+	--overlay: oklch(0.2103 0.0059 285.89);
+	--overlay-foreground: oklch(0.9911 0 0);
+	--default: oklch(0.274 0.006 286.033);
+	--default-foreground: oklch(0.9911 0 0);
+	--muted: oklch(0.705 0.015 286.067);
+	/* Ours: light enough for AA text on a dark tint, so its button text is dark, not white. */
 	--danger: oklch(0.704 0.191 22.216);
+	--danger-foreground: oklch(0.2103 0.0059 285.89);
 	--status-success: oklch(0.792 0.209 151.711);
 	--status-warning: oklch(0.828 0.189 84.429);
 	--status-info: oklch(0.707 0.165 254.624);
-	--border: oklch(1 0 0 / 10%);
-	--field-border: oklch(0.52 0 0);
-	--focus: oklch(0.707 0.165 254.624);
+	--border: oklch(0.28 0.006 286.033);
 	--chart-1: oklch(0.488 0.243 264.376);
 	--chart-2: oklch(0.696 0.17 162.48);
 	--chart-3: oklch(0.769 0.188 70.08);
@@ -236,7 +234,6 @@
 	--radius-md: calc(var(--radius) - 2px);
 	--radius-lg: var(--radius);
 	--radius-xl: calc(var(--radius) + 4px);
-	--radius-button: var(--button-radius);
 	--radius-field: var(--field-radius);
 	--border-width-field: var(--field-border-width);
 
