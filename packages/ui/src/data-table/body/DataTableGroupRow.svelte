@@ -72,7 +72,7 @@
 	aria-keyshortcuts={onadd ? 'Shift+Enter' : undefined}
 	data-group-row="true"
 	data-active={active}
-	class="absolute left-0 flex cursor-pointer items-center border-b border-border bg-default/50 text-sm hover:bg-default data-[active=true]:bg-default"
+	class="absolute left-0 flex cursor-pointer items-center border-b border-separator/50 bg-default/50 text-sm hover:bg-default data-[active=true]:bg-default"
 	style:width="var(--dt-width)"
 	style:height="{ROW_HEIGHT_PX}px"
 	style:transform="translateY({top}px)"

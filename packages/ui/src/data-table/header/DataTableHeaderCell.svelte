@@ -41,7 +41,7 @@
 <div
 	role="columnheader"
 	aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'}
-	class="group/header relative flex h-9 items-center gap-0.5 border-r border-border/60 bg-default/60 px-3 last:border-r-0 data-[dragging=true]:opacity-50"
+	class="group/header relative flex h-9 items-center gap-0.5 border-r border-separator/50 bg-surface-secondary px-3 last:border-r-0 data-[dragging=true]:opacity-50"
 	style={buildPinnedStyle(pinned ? model.getStart('start') : false, selectable)}
 	data-column-id={column.id}
 	data-dragging={drag.draggingId === column.id}

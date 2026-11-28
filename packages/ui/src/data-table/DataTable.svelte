@@ -319,7 +319,7 @@
 		aria-activedescendant={rowDomId(activeIndex)}
 		aria-busy={loading || undefined}
 		tabindex="0"
-		class="relative min-h-0 flex-1 overflow-auto rounded-lg border border-border focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
+		class="relative min-h-0 flex-1 overflow-auto rounded-3xl bg-surface-secondary px-1 pb-1 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
 		onkeydown={keys.handle}
 	>
 		<DataTableHeader

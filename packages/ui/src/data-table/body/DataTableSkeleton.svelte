@@ -15,7 +15,7 @@
 	{#each placeholderRows as index (index)}
 		<div
 			role="row"
-			class="grid items-center border-b border-border"
+			class="grid items-center border-b border-separator/50 bg-surface"
 			style:grid-template-columns="var(--dt-columns)"
 			style:width="var(--dt-width)"
 			style:height="{ROW_HEIGHT_PX}px"
