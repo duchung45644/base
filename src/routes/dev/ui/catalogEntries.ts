@@ -1,10 +1,11 @@
-// Every page of the @eiol/ui catalog, by group in sidebar order (one file per group).
+// Every page of the catalog (@eiol/ui, then the app's shared entities), by group in sidebar order (one file per group).
 import type { CatalogEntry } from './catalogModel.ts';
 import { OVERLAYS } from './entries/overlays.ts';
 import { NAVIGATION } from './entries/navigation.ts';
 import { FORMS } from './entries/forms.ts';
 import { DISPLAY } from './entries/display.ts';
 import { DATA } from './entries/data.ts';
+import { ENTITIES } from './entries/entities.ts';
 import { FOUNDATIONS } from './entries/foundations.ts';
 
 export const CATALOG: readonly CatalogEntry[] = [
@@ -13,5 +14,6 @@ export const CATALOG: readonly CatalogEntry[] = [
 	...FORMS,
 	...DISPLAY,
 	...DATA,
+	...ENTITIES,
 	...FOUNDATIONS
 ];

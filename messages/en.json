@@ -96,5 +96,9 @@
 	"common_remove_file": "Remove {name}",
 	"common_file_type_not_allowed": "{name}: this type of file is not accepted",
 	"common_file_too_large": "{name}: larger than {max}",
-	"common_too_many_files": "At most {max} files"
+	"common_too_many_files": "At most {max} files",
+	"person_picker_placeholder": "Choose a person",
+	"person_picker_search": "Search by name or email",
+	"person_picker_me": "Me",
+	"person_picker_empty": "No one found"
 }
