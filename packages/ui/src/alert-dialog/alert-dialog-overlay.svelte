@@ -13,7 +13,7 @@
 	bind:ref
 	data-slot="alert-dialog-overlay"
 	class={cn(
-		'fixed inset-0 z-60 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
+		'fixed inset-0 z-60 bg-backdrop motion-reduce:animate-none data-open:[animation:heroui-overlay-fade-in_150ms_var(--ease-out)] data-closed:[animation:heroui-overlay-fade-out_100ms_var(--ease-out)]',
 		className
 	)}
 	{...restProps}
