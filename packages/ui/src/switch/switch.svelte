@@ -16,7 +16,8 @@
 <!-- HeroUI's switch (components/switch.css) on bits-ui. The root is HeroUI's `.switch` and is the
      <button role="switch"> itself, so the native aria-checked, :hover, :active and :focus-visible
      HeroUI's selectors read are already there. `touch-target` widens the 20px track to the 24px
-     minimum target (WCAG 2.5.8). -->
+     minimum target (WCAG 2.5.8). The off track is --control-off, not HeroUI's --default:
+     it must stand 3:1 against the page (WCAG 1.4.11). -->
 <SwitchPrimitive.Root bind:ref bind:checked data-slot="switch" data-size={size} {...restProps}>
 	{#snippet child({ props })}
 		<button

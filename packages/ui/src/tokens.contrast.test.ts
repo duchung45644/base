@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { listContrastFailures, readDefaultCases, type ThemeCase } from './theme/themeContrast.ts';
+import { getContrastRatio, type Rgb } from './theme/contrast.ts';
+import {
+	listContrastFailures,
+	oklchToLinear,
+	readDefaultCases,
+	type ThemeCase
+} from './theme/themeContrast.ts';
 
 // Guards WCAG AA for the token pairs the parts actually paint, in both modes,
 // so a token edit that drops a pair under its threshold fails here
@@ -16,6 +22,24 @@ describe.each(CASES.map((theme) => [theme.name, theme] as const))('%s tokens', (
 		expect(failures).toEqual([]);
 	});
 });
+
+describe.each(CASES.map((theme) => [theme.name, theme] as const))(
+	'%s toggle controls',
+	(_name, theme) => {
+		it('have an off state at 3:1 against the page and the surface', () => {
+			const encode = (x: number): number =>
+				(x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055) * 255;
+			const rgb = (name: string): Rgb => {
+				const value = theme.tokens.get(name);
+				if (!value) throw new Error(`Token --${name} missing`);
+				return oklchToLinear(value).map(encode) as unknown as Rgb;
+			};
+			for (const back of ['background', 'surface']) {
+				expect(getContrastRatio(rgb('control-off'), rgb(back))).toBeGreaterThanOrEqual(3);
+			}
+		});
+	}
+);
 
 describe('the contrast rules', () => {
 	const [light] = readDefaultCases(TOKENS);
