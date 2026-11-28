@@ -28,7 +28,7 @@
 				className
 			)}
 		>
-			<span class="switch__control">
+			<span data-slot="switch-control" class="switch__control">
 				<SwitchPrimitive.Thumb data-slot="switch-thumb" class="switch__thumb" />
 			</span>
 		</button>

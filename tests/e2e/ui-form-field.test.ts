@@ -30,18 +30,22 @@ test('a required field says so to assistive technology, not only with the star',
 	await expect(field).toHaveAttribute('aria-required', 'true');
 });
 
-test('the invalid edge is red and the focused edge is the ring colour', async ({ page }) => {
+test('the invalid field is outlined in danger and the focused one gets the focus ring', async ({
+	page
+}) => {
 	await page.goto(URL);
-	const plain = page.getByRole('textbox', { name: 'Default', exact: true });
-	const border = (name: string) =>
-		page
-			.getByRole('textbox', { name, exact: true })
-			.evaluate((element) => getComputedStyle(element).borderColor);
-	const idle = await border('Default');
-	expect(await border('Invalid')).not.toBe(idle);
-	// Inputs match :focus-visible on any focus, so a programmatic one shows the ring.
-	await plain.focus();
-	expect(await border('Default')).not.toBe(idle);
+	// HeroUI's fields are borderless: invalid is a 1px outline (data-invalid, bridged from
+	// aria-invalid), focus a 2px ring drawn as a box-shadow.
+	const style = (name: string) =>
+		page.getByRole('textbox', { name, exact: true }).evaluate((element) => {
+			const computed = getComputedStyle(element);
+			return { outline: computed.outlineStyle, shadow: computed.boxShadow };
+		});
+	expect((await style('Default')).outline).toBe('none');
+	expect((await style('Invalid')).outline).toBe('solid');
+	const idle = (await style('Default')).shadow;
+	await page.getByRole('textbox', { name: 'Default', exact: true }).focus();
+	expect((await style('Default')).shadow).not.toBe(idle);
 });
 
 test('an error appears after leaving an empty required field', async ({ page }) => {
