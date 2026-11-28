@@ -7,6 +7,8 @@
  */
 import type {
   CalendarEvent,
+  ListMembersParams,
+  Member,
   Task,
   UpdateTaskRequest
 } from './model';
@@ -87,6 +89,37 @@ export const getListCalendarEventsUrl = () => {
 export const listCalendarEvents = async ( options?: Parameters<typeof httpRequest>[1]): Promise<CalendarEvent[]> => {
 
   return httpRequest<CalendarEvent[]>(getListCalendarEventsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getListMembersUrl = (params?: ListMembersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/members?${stringifiedParams}` : `/api/members`
+}
+
+/**
+ * Members of the workspace in the access token whose name or email contains q (case and accents ignored), the caller first when they match.
+ */
+export const listMembers = async (params?: ListMembersParams, options?: Parameters<typeof httpRequest>[1]): Promise<Member[]> => {
+
+  return httpRequest<Member[]>(getListMembersUrl(params),
   {
     ...options,
     method: 'GET'
