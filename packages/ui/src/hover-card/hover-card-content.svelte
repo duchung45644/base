@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { LinkPreview as HoverCardPrimitive } from 'bits-ui';
-	import { cn, type WithoutChildrenOrChild } from '../cn/index.ts';
+	import { cn, OVERLAY_MOTION, type WithoutChildrenOrChild } from '../cn/index.ts';
 	import HoverCardPortal from './hover-card-portal.svelte';
 	import type { ComponentProps } from 'svelte';
 
@@ -25,7 +25,8 @@
 		{sideOffset}
 		{align}
 		class={cn(
-			'z-50 w-64 origin-(--bits-link-preview-content-transform-origin) rounded-lg bg-overlay p-4 text-sm text-overlay-foreground shadow-overlay ring-(length:--surface-ring-width) ring-foreground/10 outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+			'popover z-50 w-64 origin-(--bits-link-preview-content-transform-origin) bg-overlay p-4 p-4 text-sm text-overlay-foreground outline-hidden',
+			OVERLAY_MOTION,
 			className
 		)}
 		{...restProps}

@@ -6,3 +6,4 @@ export {
 	type WithoutChildrenOrChild
 } from './cn.ts';
 export { mapDisabledState, mapInvalidState } from './heroState.ts';
+export { MENU_ITEM, OVERLAY_MOTION } from './overlayMotion.ts';

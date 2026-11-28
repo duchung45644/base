@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ContextMenu as ContextMenuPrimitive } from 'bits-ui';
-	import { cn, type WithoutChildrenOrChild } from '../cn/index.ts';
+	import { cn, OVERLAY_MOTION, type WithoutChildrenOrChild } from '../cn/index.ts';
 	import ContextMenuPortal from './context-menu-portal.svelte';
 	import type { ComponentProps } from 'svelte';
 
@@ -23,7 +23,8 @@
 		{align}
 		{alignOffset}
 		class={cn(
-			'z-50 min-w-32 origin-(--bits-context-menu-content-transform-origin) overflow-hidden rounded-md border bg-overlay p-1 text-overlay-foreground shadow-lg duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+			'dropdown__popover z-50 min-w-32 origin-(--bits-context-menu-content-transform-origin) overflow-hidden p-1.5 text-overlay-foreground shadow-lg',
+			OVERLAY_MOTION,
 			className
 		)}
 		{...restProps}
