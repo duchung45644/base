@@ -1,4 +1,4 @@
-# 0022. Browser security: CSP in the page, other headers on the web server, sessions in HttpOnly cookies
+# 0022. Browser security: CSP in the page, other headers on the web server, tokens per ADR 0004
 
 - Status: Proposed (prepared 2026-11-28; the owner asked us to learn from conanak99/phimheo-secure)
 
@@ -39,8 +39,9 @@ server. This app already has two of them:
 
 3. **What the backend contract requires.** This goes into the contract document; it is
    enforced by the backend, not here.
-   - The session is an `HttpOnly; Secure; SameSite=Lax` cookie. No token is ever handed to
-     JavaScript.
+   - Tokens as ADR 0004 decided: the refresh token is an `HttpOnly; Secure; SameSite` cookie,
+     and the short-lived access token lives in memory, never in web storage. The CSP above is
+     what keeps a script that could read that memory from running.
    - State-changing requests check `Origin` (or carry a CSRF token).
    - Every permission is decided server-side. The SPA hides what you cannot do, which is a
      convenience, not a guard (permission-matrix.md).
