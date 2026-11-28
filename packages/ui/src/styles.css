@@ -11,3 +11,11 @@
 @import '@heroui/styles/variants';
 /* Last: its values, colour list, radius steps and dark variant win over HeroUI's. */
 @import './tokens.css';
+/* HeroUI component CSS, one file per part that has moved onto it. After tokens.css: its
+   @apply needs the full colour list. In the components layer, so a part's class prop wins. */
+@import '@heroui/styles/components/button.css' layer(components);
+@import '@heroui/styles/components/input.css' layer(components);
+@import '@heroui/styles/components/switch.css' layer(components);
+@import '@heroui/styles/components/select.css' layer(components);
+@import '@heroui/styles/components/list-box.css' layer(components);
+@import '@heroui/styles/components/list-box-item.css' layer(components);

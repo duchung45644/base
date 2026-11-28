@@ -5,3 +5,4 @@ export {
 	type WithoutChildren,
 	type WithoutChildrenOrChild
 } from './cn.ts';
+export { mapDisabledState, mapInvalidState } from './heroState.ts';
