@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 	import * as Command from '../command/index.ts';
 	import type { CommandRootApi } from '../command/command.svelte';
 	import { uiText } from '../text/uiText.svelte.ts';
@@ -14,12 +14,23 @@
 		search?: SearchOptions;
 		selected: readonly string[];
 		searchPlaceholder?: string;
+		emptyText?: string;
+		leading?: Snippet<[ComboboxOption]>;
 		onpick: (option: ComboboxOption) => void;
 		/** Backspace in an empty search box: a multi-select drops its last choice. */
 		onbackspace?: () => void;
 	}
 
-	let { options, search, selected, searchPlaceholder, onpick, onbackspace }: Props = $props();
+	let {
+		options,
+		search,
+		selected,
+		searchPlaceholder,
+		emptyText,
+		leading,
+		onpick,
+		onbackspace
+	}: Props = $props();
 
 	let query = $state('');
 	let api = $state<CommandRootApi | null>(null);
@@ -30,7 +41,7 @@
 	const status = $derived.by(() => {
 		if (remote?.hasFailed) return uiText.current.searchFailed;
 		if (remote?.isLoading && shown.length === 0) return uiText.current.loading;
-		if (shown.length === 0) return uiText.current.noResults;
+		if (shown.length === 0) return emptyText ?? uiText.current.noResults;
 		return '';
 	});
 
@@ -69,6 +80,7 @@
 				data-checked={selected.includes(option.value) ? 'true' : undefined}
 				onSelect={() => onpick(option)}
 			>
+				{@render leading?.(option)}
 				<span class="grid min-w-0">
 					<span class="truncate">{option.label}</span>
 					{#if option.description}

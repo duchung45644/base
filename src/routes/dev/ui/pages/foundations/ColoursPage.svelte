@@ -1,9 +1,6 @@
 <script lang="ts">
-	import {
-		formatContrastLevel,
-		getContrastRatio,
-		readTokenOverBackground
-	} from '../../catalog/contrast.ts';
+	import { formatContrastLevel, getContrastRatio } from '@eiol/ui/theme';
+	import { readTokenOverBackground } from '../../catalog/readTokenColor.ts';
 
 	// Every colour token of tokens.css. A new token is added here too, so its contrast is seen.
 	const TOKEN_GROUPS = [
