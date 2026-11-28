@@ -96,5 +96,9 @@
 	"common_remove_file": "Bỏ {name}",
 	"common_file_type_not_allowed": "{name}: không nhận loại tệp này",
 	"common_file_too_large": "{name}: lớn hơn {max}",
-	"common_too_many_files": "Chỉ chọn được tối đa {max} tệp"
+	"common_too_many_files": "Chỉ chọn được tối đa {max} tệp",
+	"person_picker_placeholder": "Chọn người",
+	"person_picker_search": "Tìm theo tên hoặc email",
+	"person_picker_me": "Tôi",
+	"person_picker_empty": "Không tìm thấy ai"
 }
