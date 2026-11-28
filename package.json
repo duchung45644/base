@@ -16,7 +16,6 @@
 		"test": "npm run i18n && vitest run",
 		"test:e2e": "playwright test",
 		"gen:api": "svelte-kit sync && orval",
-		"theme:add": "node scripts/theme-add.mjs",
 		"lint": "eslint .",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",

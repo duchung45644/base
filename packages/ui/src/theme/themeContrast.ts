@@ -1,8 +1,6 @@
 import { getContrastRatio, type Rgb } from './contrast.ts';
 
-// The WCAG AA rules every theme must meet, in one place: tokens.contrast.test.ts enforces them
-// and scripts/theme-add.mjs reports (and with --fix repairs) a theme pulled from tweakcn.
-// Plain TypeScript with no runtime imports beyond contrast.ts, so Node runs it as is.
+// The WCAG AA rules the tokens must meet, in one place; tokens.contrast.test.ts enforces them.
 
 /** Linear-light sRGB, 0–1 per channel. */
 export type Linear = [number, number, number];
@@ -60,25 +58,6 @@ export function readDefaultCases(tokensCss: string): [ThemeCase, ThemeCase] {
 			name: 'default dark',
 			tokens: new Map([...light, ...readBlock(tokensCss, '.dark')]),
 			fieldBorder: readFieldBorder(tokensCss, '.dark') ?? border
-		}
-	];
-}
-
-/** A theme file's two modes, each over the default it overrides. */
-export function readThemeCases(tokensCss: string, themeCss: string, name: string): ThemeCase[] {
-	const [light, dark] = readDefaultCases(tokensCss);
-	const lightSelector = `:root[data-theme='${name}']`;
-	const lightBorder = readFieldBorder(themeCss, lightSelector) ?? light.fieldBorder;
-	return [
-		{
-			name: `${name} light`,
-			tokens: new Map([...light.tokens, ...readBlock(themeCss, lightSelector)]),
-			fieldBorder: lightBorder
-		},
-		{
-			name: `${name} dark`,
-			tokens: new Map([...dark.tokens, ...readBlock(themeCss, `${lightSelector}.dark`)]),
-			fieldBorder: readFieldBorder(themeCss, `${lightSelector}.dark`) ?? lightBorder
 		}
 	];
 }
@@ -174,30 +153,4 @@ export function listContrastFailures(theme: ThemeCase): ContrastFailure[] {
 			need,
 			adjust
 		}));
-}
-
-/**
- * Moves the lightness of failing tokens (hue and chroma kept) in small steps until every rule
- * passes; returns the tokens it changed. A token is moved away from the colour it is read
- * against: darker on a light page, lighter on a dark one.
- */
-export function fixContrast(theme: ThemeCase): Map<string, Oklch> {
-	const changed = new Map<string, Oklch>();
-	for (let round = 0; round < 400; round++) {
-		const failure = listContrastFailures(theme)[0];
-		if (!failure) return changed;
-		const token = theme.tokens.get(failure.adjust);
-		const other = theme.tokens.get(failure.adjust === failure.fore ? failure.back : failure.fore);
-		if (!token || !other) throw new Error(`Cannot fix --${failure.adjust}`);
-		const step = token[0] >= other[0] ? 0.005 : -0.005;
-		const next: Oklch = [
-			Math.min(1, Math.max(0, +(token[0] + step).toFixed(4))),
-			token[1],
-			token[2]
-		];
-		if (next[0] === token[0]) throw new Error(`--${failure.adjust} cannot reach ${failure.need}:1`);
-		theme.tokens.set(failure.adjust, next);
-		changed.set(failure.adjust, next);
-	}
-	throw new Error('Contrast fix did not converge');
 }
