@@ -60,7 +60,7 @@ function buildBlock(selector, vars) {
 }
 
 function buildCss(name, item, source, changes) {
-	const selector = `:root[data-theme='${name}']`;
+	const selector = `[data-ui-theme='${name}']`;
 	const theme = item.cssVars?.theme ?? {};
 	const light = { ...theme, ...item.cssVars.light, ...changes.light };
 	const dark = { ...item.cssVars.dark, ...changes.dark };
@@ -70,10 +70,10 @@ function buildCss(name, item, source, changes) {
 		: '';
 	return `/*
  * Theme "${name}": tweakcn's ${item.name ?? source}, added by scripts/theme-add.mjs.${note}
- * Format: a tweakcn export; paste a new export here and rename the two selectors.
+ * Format: a tweakcn export; paste a new export here and rename the selectors.
  */
 ${buildBlock(selector, light)}
-${buildBlock(`${selector}.dark`, dark)}`;
+${buildBlock(`.dark ${selector},\n${selector}.dark`, dark)}`;
 }
 
 const formatOklch = ([l, c, h]) => `oklch(${l} ${c} ${h})`;

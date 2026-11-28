@@ -1,19 +1,20 @@
 /*
  * Theme "hero": tweakcn's clean-slate (layered light-grey page, white cards, soft shadows)
  * with HeroUI's accent blue as primary and ring. The blue is darkened from HeroUI's 0.62 to
- * 0.56 (light) so white text on it reaches 4.68:1; dark uses 0.68 (6.17:1 under dark text).
+ * 0.55 (light) so white text on it reaches 4.87:1 and it reads as link text on the page (4.66:1);
+ * dark uses 0.68 (6.17:1 under dark text).
  * Adjusted for WCAG AA (tokens.contrast.test.ts): input, destructive, info and, where needed,
  * muted-foreground and primary — lightness only, hue and chroma kept.
- * Format: a tweakcn export; paste a new export here and rename the two selectors.
+ * Format: a tweakcn export; paste a new export here and rename the selectors.
  */
-:root[data-theme='hero'] {
+[data-ui-theme='hero'] {
 	--background: oklch(0.9842 0.0034 247.8575);
 	--foreground: oklch(0.2795 0.0368 260.031);
 	--card: oklch(1 0 0);
 	--card-foreground: oklch(0.2795 0.0368 260.031);
 	--popover: oklch(1 0 0);
 	--popover-foreground: oklch(0.2795 0.0368 260.031);
-	--primary: oklch(0.56 0.195 253.83);
+	--primary: oklch(0.55 0.195 253.83);
 	--primary-foreground: oklch(1 0 0);
 	--secondary: oklch(0.9276 0.0058 264.5313);
 	--secondary-foreground: oklch(0.3729 0.0306 259.7328);
@@ -24,7 +25,7 @@
 	--destructive: oklch(0.4818 0.2078 25.3313);
 	--border: oklch(0.8717 0.0093 258.3382);
 	--input: oklch(0.6567 0.0093 258.3382);
-	--ring: oklch(0.56 0.195 253.83);
+	--ring: oklch(0.55 0.195 253.83);
 	--chart-1: oklch(0.5854 0.2041 277.1173);
 	--chart-2: oklch(0.5106 0.2301 276.9656);
 	--chart-3: oklch(0.4568 0.2146 277.0229);
@@ -33,12 +34,12 @@
 	--radius: 0.5rem;
 	--sidebar: oklch(0.967 0.0029 264.5419);
 	--sidebar-foreground: oklch(0.2795 0.0368 260.031);
-	--sidebar-primary: oklch(0.56 0.195 253.83);
+	--sidebar-primary: oklch(0.55 0.195 253.83);
 	--sidebar-primary-foreground: oklch(1 0 0);
 	--sidebar-accent: oklch(0.9299 0.0334 272.7879);
 	--sidebar-accent-foreground: oklch(0.3729 0.0306 259.7328);
 	--sidebar-border: oklch(0.8717 0.0093 258.3382);
-	--sidebar-ring: oklch(0.56 0.195 253.83);
+	--sidebar-ring: oklch(0.55 0.195 253.83);
 	--font-sans: Inter, sans-serif;
 	--font-serif: Merriweather, serif;
 	--font-mono: JetBrains Mono, monospace;
@@ -67,7 +68,8 @@
 		0 2px 8px 0 rgb(0 0 0 / 0.06), 0 -6px 12px 0 rgb(0 0 0 / 0.03), 0 14px 28px 0 rgb(0 0 0 / 0.08);
 }
 
-:root[data-theme='hero'].dark {
+.dark [data-ui-theme='hero'],
+[data-ui-theme='hero'].dark {
 	--background: oklch(0.2077 0.0398 265.7549);
 	--foreground: oklch(0.9288 0.0126 255.5078);
 	--card: oklch(0.2795 0.0368 260.031);

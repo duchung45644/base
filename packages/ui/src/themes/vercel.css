@@ -1,9 +1,9 @@
 /*
  * Theme "vercel": tweakcn's vercel, added by scripts/theme-add.mjs.
  * Adjusted for WCAG AA by --fix (lightness only): input, destructive.
- * Format: a tweakcn export; paste a new export here and rename the two selectors.
+ * Format: a tweakcn export; paste a new export here and rename the selectors.
  */
-:root[data-theme='vercel'] {
+[data-ui-theme='vercel'] {
 	--font-sans: Geist, sans-serif;
 	--font-mono: Geist Mono, monospace;
 	--font-serif: Georgia, serif;
@@ -50,7 +50,8 @@
 	--tracking-normal: 0em;
 }
 
-:root[data-theme='vercel'].dark {
+.dark [data-ui-theme='vercel'],
+[data-ui-theme='vercel'].dark {
 	--background: oklch(0 0 0);
 	--foreground: oklch(1 0 0);
 	--card: oklch(0.14 0 0);

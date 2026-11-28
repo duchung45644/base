@@ -10,9 +10,11 @@
  * user chose).
  *
  * Themes: the values below are the default theme. A theme in themes/*.css overrides them under
- * `:root[data-theme='<name>']` (and `.dark`), in tweakcn's export format — colours, radius,
+ * `[data-ui-theme='<name>']` (and its `.dark` form), in tweakcn's export format — colours, radius,
  * fonts, shadows, tracking — so a theme from tweakcn.com is pasted in, not hand-converted.
- * Every theme is checked by tokens.contrast.test.ts.
+ * Not `data-theme`: mode-watcher (light/dark) owns that attribute and resets it.
+ * The selector is not tied to <html>, so a theme also applies to one part of a page (the
+ * catalog's side-by-side comparison). Every theme is checked by tokens.contrast.test.ts.
  */
 
 @custom-variant dark (&:is(.dark *));

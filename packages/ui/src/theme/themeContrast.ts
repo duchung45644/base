@@ -67,7 +67,8 @@ export function readDefaultCases(tokensCss: string): [ThemeCase, ThemeCase] {
 /** A theme file's two modes, each over the default it overrides. */
 export function readThemeCases(tokensCss: string, themeCss: string, name: string): ThemeCase[] {
 	const [light, dark] = readDefaultCases(tokensCss);
-	const lightSelector = `:root[data-theme='${name}']`;
+	// The dark block is `.dark [data-ui-theme='x'],\n[data-ui-theme='x'].dark {`: found by its last line.
+	const lightSelector = `[data-ui-theme='${name}']`;
 	const lightBorder = readFieldBorder(themeCss, lightSelector) ?? light.fieldBorder;
 	return [
 		{
@@ -129,7 +130,11 @@ function listPairs(fieldBorder: string): Pair[] {
 		if (surface !== 'muted') pairs.push(text('foreground', surface));
 		pairs.push(text('muted-foreground', surface));
 	}
-	pairs.push(text('primary-foreground', 'primary', 'primary'));
+	// The button's text gives way (to white or black), not the brand colour: primary must also
+	// read as text on the page, and moving it for both can pull it two ways at once.
+	pairs.push(text('primary-foreground', 'primary'));
+	// Primary is also text: the link button, active tabs, selected rows.
+	pairs.push(text('primary', 'background'), text('primary', 'card'));
 	pairs.push(text('secondary-foreground', 'secondary'));
 	for (const surface of ['background', 'card']) {
 		for (const edge of ['input', 'ring']) {
@@ -176,28 +181,60 @@ export function listContrastFailures(theme: ThemeCase): ContrastFailure[] {
 		}));
 }
 
+/** Lighter (+1) or darker (-1): toward the end, black or white, that contrasts more with `other`. */
+function findDirection(token: Oklch, other: Oklch): 1 | -1 {
+	const otherRgb = toRgb(oklchToLinear(other));
+	const towards = (lightness: number): number =>
+		getContrastRatio(toRgb(oklchToLinear([lightness, token[1], token[2]])), otherRgb);
+	return towards(1) >= towards(0) ? 1 : -1;
+}
+
+/**
+ * Text on the primary button. When that text and the page sit on the same side of primary
+ * (both light, both dark), primary moves away from them: that fixes the button and
+ * primary-as-text at once and keeps the brand's text colour (Claude's white on orange).
+ * Otherwise primary cannot serve both, so the text jumps straight to white or black, whichever
+ * reads better: stepping there would cross primary's own lightness and flip this choice.
+ */
+function fixPrimaryText(theme: ThemeCase): string {
+	const primary = theme.tokens.get('primary');
+	const text = theme.tokens.get('primary-foreground');
+	const page = theme.tokens.get('background');
+	if (!primary || !text || !page) throw new Error('Cannot fix --primary-foreground');
+	if (text[0] > primary[0] === page[0] > primary[0]) return 'primary';
+	const end = findDirection(text, primary) === 1 ? 1 : 0;
+	theme.tokens.set('primary-foreground', [end, text[1], text[2]]);
+	return 'primary-foreground';
+}
+
 /**
  * Moves the lightness of failing tokens (hue and chroma kept) in small steps until every rule
- * passes; returns the tokens it changed. A token is moved away from the colour it is read
- * against: darker on a light page, lighter on a dark one.
+ * passes; returns the tokens it changed. A token moves toward black or white, whichever
+ * contrasts more with the colour it is read against: white text on a mid blue stays white.
  */
 export function fixContrast(theme: ThemeCase): Map<string, Oklch> {
 	const changed = new Map<string, Oklch>();
-	for (let round = 0; round < 400; round++) {
+	// A token may need to cross most of the lightness range at 0.005 a step.
+	for (let round = 0; round < 2000; round++) {
 		const failure = listContrastFailures(theme)[0];
 		if (!failure) return changed;
-		const token = theme.tokens.get(failure.adjust);
-		const other = theme.tokens.get(failure.adjust === failure.fore ? failure.back : failure.fore);
-		if (!token || !other) throw new Error(`Cannot fix --${failure.adjust}`);
-		const step = token[0] >= other[0] ? 0.005 : -0.005;
+		if (failure.fore === 'primary-foreground' && fixPrimaryText(theme) === 'primary-foreground') {
+			changed.set('primary-foreground', theme.tokens.get('primary-foreground') as Oklch);
+			continue;
+		}
+		const adjust = failure.fore === 'primary-foreground' ? 'primary' : failure.adjust;
+		const token = theme.tokens.get(adjust);
+		const other = theme.tokens.get(adjust === failure.fore ? failure.back : failure.fore);
+		if (!token || !other) throw new Error(`Cannot fix --${adjust}`);
+		const step = findDirection(token, other) * 0.005;
 		const next: Oklch = [
 			Math.min(1, Math.max(0, +(token[0] + step).toFixed(4))),
 			token[1],
 			token[2]
 		];
-		if (next[0] === token[0]) throw new Error(`--${failure.adjust} cannot reach ${failure.need}:1`);
-		theme.tokens.set(failure.adjust, next);
-		changed.set(failure.adjust, next);
+		if (next[0] === token[0]) throw new Error(`--${adjust} cannot reach ${failure.need}:1`);
+		theme.tokens.set(adjust, next);
+		changed.set(adjust, next);
 	}
 	throw new Error('Contrast fix did not converge');
 }
