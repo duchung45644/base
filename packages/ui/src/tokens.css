@@ -8,6 +8,11 @@
  *
  * Dark mode is the `.dark` class on <html>, set by mode-watcher (system preference unless the
  * user chose).
+ *
+ * Themes: the values below are the default theme. A theme in themes/*.css overrides them under
+ * `:root[data-theme='<name>']` (and `.dark`), in tweakcn's export format — colours, radius,
+ * fonts, shadows, tracking — so a theme from tweakcn.com is pasted in, not hand-converted.
+ * Every theme is checked by tokens.contrast.test.ts.
  */
 
 @custom-variant dark (&:is(.dark *));
@@ -92,6 +97,33 @@
 	--sidebar-accent-foreground: oklch(0.205 0 0);
 	--sidebar-border: oklch(0.922 0 0);
 	--sidebar-ring: oklch(0.708 0 0);
+	/* Tailwind's own defaults, named here so a theme can replace them (tweakcn sets all of these). */
+	--font-sans:
+		ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+		'Noto Color Emoji';
+	--font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+	--font-mono:
+		ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+		monospace;
+	--tracking-normal: 0em;
+	--shadow-2xs: 0 1px rgb(0 0 0 / 0.05);
+	--shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+	--shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+	--shadow: var(--shadow-sm);
+	--shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+	--shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+	--shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+	--shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+	/* Shape: what makes one theme look unlike another beyond colour (HeroUI: pill buttons,
+	   borderless cards lifted by shadow). These defaults are shadcn's own look. */
+	--button-radius: calc(var(--radius) - 2px);
+	--field-radius: calc(var(--radius) - 2px);
+	--field: transparent;
+	--field-border-width: 1px;
+	--field-shadow: var(--shadow-xs);
+	--surface-ring-width: 1px;
+	--surface-shadow: var(--shadow-xs);
+	--overlay-shadow: var(--shadow-md);
 }
 
 .dark {
@@ -158,6 +190,7 @@
 	--color-info: var(--info);
 	--color-border: var(--border);
 	--color-input: var(--input);
+	--color-field: var(--field);
 	--color-ring: var(--ring);
 	--color-chart-1: var(--chart-1);
 	--color-chart-2: var(--chart-2);
@@ -177,10 +210,33 @@
 	--radius-md: calc(var(--radius) - 2px);
 	--radius-lg: var(--radius);
 	--radius-xl: calc(var(--radius) + 4px);
+	--radius-button: var(--button-radius);
+	--radius-field: var(--field-radius);
+
+	--font-sans: var(--font-sans);
+	--font-serif: var(--font-serif);
+	--font-mono: var(--font-mono);
+	--tracking-normal: var(--tracking-normal);
+	--shadow-2xs: var(--shadow-2xs);
+	--shadow-xs: var(--shadow-xs);
+	--shadow-sm: var(--shadow-sm);
+	--shadow-md: var(--shadow-md);
+	--shadow-lg: var(--shadow-lg);
+	--shadow-xl: var(--shadow-xl);
+	--shadow-2xl: var(--shadow-2xl);
+	--shadow-field: var(--field-shadow);
+	--shadow-surface: var(--surface-shadow);
+	--shadow-overlay: var(--overlay-shadow);
 
 	--breakpoint-*: initial;
 	--breakpoint-sm: 40rem;
 	--breakpoint-md: 48rem;
 	--breakpoint-lg: 64rem;
 	--breakpoint-xl: 80rem;
+}
+
+@layer base {
+	body {
+		letter-spacing: var(--tracking-normal);
+	}
 }

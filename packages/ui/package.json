@@ -10,6 +10,7 @@
 	"exports": {
 		"./styles.css": "./src/styles.css",
 		"./tokens.css": "./src/tokens.css",
+		"./themes/*.css": "./src/themes/*.css",
 		"./*": {
 			"types": "./src/*/index.ts",
 			"svelte": "./src/*/index.ts",

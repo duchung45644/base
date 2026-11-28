@@ -6,6 +6,7 @@ export const CATALOG_GROUPS = [
 	'forms',
 	'display',
 	'data',
+	'entities',
 	'foundations'
 ] as const;
 export type CatalogGroup = (typeof CATALOG_GROUPS)[number];
@@ -16,6 +17,7 @@ export const GROUP_TITLES: Record<CatalogGroup, string> = {
 	forms: 'Forms',
 	display: 'Display',
 	data: 'Data',
+	entities: 'Entities',
 	foundations: 'Foundations'
 };
 

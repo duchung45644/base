@@ -2,6 +2,7 @@
 	import ChevronsUpDownIcon from '@lucide/svelte/icons/chevrons-up-down';
 	import XIcon from '@lucide/svelte/icons/x';
 	import { mergeProps } from 'bits-ui';
+	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import { cn } from '../cn/index.ts';
 	import * as Popover from '../popover/index.ts';
@@ -23,6 +24,10 @@
 		search?: SearchOptions;
 		placeholder?: string;
 		searchPlaceholder?: string;
+		/** The list's line when nothing matches (default: the library's "No results"). */
+		emptyText?: string;
+		/** Drawn before each option's label in the list and the trigger: an avatar, an icon. */
+		leading?: Snippet<[ComboboxOption]>;
 		clearable?: boolean;
 		onvaluechange?: (value: string | null) => void;
 	};
@@ -33,6 +38,8 @@
 		search,
 		placeholder,
 		searchPlaceholder,
+		emptyText,
+		leading,
 		clearable = false,
 		disabled = false,
 		onvaluechange,
@@ -73,8 +80,11 @@
 						onkeydown: (event: KeyboardEvent) => openOnArrowDown(event, () => (open = true))
 					})}
 				>
-					<span class={cn('truncate', !selected && !value && 'text-muted-foreground')}>
-						{selected?.label ?? value ?? placeholder ?? uiText.current.choose}
+					<span class="flex min-w-0 items-center gap-2">
+						{#if selected}{@render leading?.(selected)}{/if}
+						<span class={cn('truncate', !selected && !value && 'text-muted-foreground')}>
+							{selected?.label ?? value ?? placeholder ?? uiText.current.choose}
+						</span>
 					</span>
 					<ChevronsUpDownIcon class="size-4 shrink-0 text-muted-foreground" />
 				</button>
@@ -85,6 +95,8 @@
 				{options}
 				{search}
 				{searchPlaceholder}
+				{emptyText}
+				{leading}
 				selected={value === null ? [] : [value]}
 				onpick={(option) => {
 					picked = option;
