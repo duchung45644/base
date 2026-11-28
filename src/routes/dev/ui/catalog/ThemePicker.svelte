@@ -1,16 +1,24 @@
 <script lang="ts">
 	import { Button } from '@eiol/ui/button';
-	// Loaded by the catalog only: the app ships the default theme alone.
-	import '@eiol/ui/themes/hero.css';
-	import '@eiol/ui/themes/modern-minimal.css';
+
+	// Every theme file is loaded by the catalog only (the app ships the default theme alone), so
+	// a theme added with `npm run theme:add` shows here with no edit.
+	const THEME_FILES = import.meta.glob('../../../../../packages/ui/src/themes/*.css', {
+		eager: true
+	});
 
 	// A theme is the data-theme attribute on <html> (tokens.css). Not remembered across reloads:
 	// this is for comparing themes, and the app's theme is chosen in code (a standards change).
 	const THEMES = [
 		{ value: '', label: 'Default' },
-		{ value: 'hero', label: 'Hero' },
-		{ value: 'modern-minimal', label: 'Minimal' }
-	] as const;
+		...Object.keys(THEME_FILES).map((path) => {
+			const value = path.split('/').pop()?.replace('.css', '') ?? '';
+			return {
+				value,
+				label: value.replace(/(^|-)(\w)/g, (_, dash, c) => (dash ? ' ' : '') + c.toUpperCase())
+			};
+		})
+	];
 
 	let current = $state('');
 
