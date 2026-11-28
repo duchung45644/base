@@ -9,10 +9,12 @@ const background = (locator: Locator) =>
 test('a switch changes colour when turned on', async ({ page }) => {
 	await page.goto('/dev/ui/forms/switch');
 	const toggle = page.getByRole('switch', { name: 'Off', exact: true });
-	const off = await background(toggle);
+	// HeroUI paints the track, a child of the switch button, from the button's aria-checked.
+	const track = toggle.locator('[data-slot=switch-control]');
+	const off = await background(track);
 	await toggle.click();
 	await expect(toggle).toHaveAttribute('aria-checked', 'true');
-	expect(await background(toggle)).not.toBe(off);
+	expect(await background(track)).not.toBe(off);
 });
 
 test('separators have a size in both orientations', async ({ page }) => {
