@@ -1,12 +1,14 @@
-// What the date pickers share: the field's look (the same edges as Input: solid ring on focus,
-// red when invalid, muted when disabled) and the calendar's first focus.
+// What the date pickers share: the field's look, HeroUI's date input group
+// (components/date-input-group.css: borderless, focus ring on focus-within; its invalid and
+// disabled states read data-* on the group, bridged here from the inner input), and the
+// calendar's first focus.
 import { parseDate, type CalendarDate } from '@internationalized/date';
 
 export const FIELD_BOX =
-	'flex h-9 w-full min-w-0 items-center rounded-field border-(length:--field-border-width) border-field-border bg-field shadow-field transition-[color,box-shadow] focus-within:border-focus focus-within:ring-1 focus-within:ring-focus has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]]:ring-1 has-[[aria-invalid=true]]:ring-danger has-[input:disabled]:cursor-not-allowed has-[input:disabled]:bg-default has-[input:disabled]:opacity-70 dark:bg-field-border/30';
+	'date-input-group w-full min-w-0 has-[[aria-invalid=true]]:status-invalid-field has-[input:disabled]:status-disabled';
 
 export const FIELD_ICON_BUTTON =
-	'inline-flex size-7 shrink-0 items-center justify-center rounded-sm text-muted outline-none hover:bg-default hover:text-default-foreground focus-visible:ring-2 focus-visible:ring-focus disabled:pointer-events-none';
+	'inline-flex size-7 shrink-0 items-center justify-center rounded-xl text-field-placeholder outline-none hover:bg-default-hover hover:text-default-foreground focus-visible:focus-ring disabled:pointer-events-none';
 
 export function toCalendarDate(iso: string | undefined): CalendarDate | undefined {
 	return iso ? parseDate(iso) : undefined;

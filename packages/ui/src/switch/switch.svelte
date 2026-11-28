@@ -24,7 +24,7 @@
 			{...props}
 			{...mapDisabledState(props)}
 			class={cn(
-				'switch touch-target relative outline-none',
+				'switch touch-target relative outline-none [--switch-control-bg:var(--control-off)]',
 				size === 'sm' ? 'switch--sm' : 'switch--md',
 				className
 			)}
