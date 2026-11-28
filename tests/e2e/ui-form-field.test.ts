@@ -6,7 +6,7 @@ const URL = '/dev/ui/forms/form-field';
 test('the label names the control and a click on it focuses the control', async ({ page }) => {
 	await page.goto(URL);
 	const field = page.getByRole('textbox', { name: 'Default', exact: true });
-	await page.getByText('Default', { exact: true }).click();
+	await page.getByRole('main').getByText('Default', { exact: true }).click();
 	await expect(field).toBeFocused();
 });
 
