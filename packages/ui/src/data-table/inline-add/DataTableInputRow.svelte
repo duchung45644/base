@@ -66,7 +66,7 @@
 			}}
 		/>
 		{#if create.failed}
-			<span role="alert" class="truncate text-xs text-destructive">
+			<span role="alert" class="truncate text-xs text-danger">
 				{uiText.current.createFailed}
 			</span>
 		{/if}

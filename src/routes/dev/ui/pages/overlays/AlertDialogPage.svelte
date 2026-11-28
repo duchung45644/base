@@ -27,9 +27,9 @@
 			</AlertDialog.Footer>
 		</AlertDialog.Content>
 	</AlertDialog.Root>
-	<span class="text-sm text-muted-foreground">Answer: {answer}</span>
+	<span class="text-sm text-muted">Answer: {answer}</span>
 </Example>
 
-<p class="text-sm text-muted-foreground">
+<p class="text-sm text-muted">
 	In a screen, prefer <code>await confirm({'{…}'})</code> — the same dialog as a function call.
 </p>

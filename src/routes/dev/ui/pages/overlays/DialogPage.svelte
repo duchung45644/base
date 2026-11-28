@@ -43,7 +43,7 @@
 
 <Example title="Controlled (bind:open)">
 	<Button variant="outline" onclick={() => (open = true)}>Open from code</Button>
-	<span class="text-sm text-muted-foreground">open = {open}</span>
+	<span class="text-sm text-muted">open = {open}</span>
 	<Dialog.Root bind:open>
 		<Dialog.Content>
 			<Dialog.Header>

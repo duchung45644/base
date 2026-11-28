@@ -9,10 +9,10 @@
 	const VARIANTS = Object.keys(badgeVariants.variants.variant) as NonNullable<BadgeVariant>[];
 	// Status tones: the tokens are text colours on a 15% tint of themselves (tokens.css).
 	const TONES = [
-		{ label: 'Done', class: 'bg-success/15 text-success' },
-		{ label: 'At risk', class: 'bg-warning/15 text-warning' },
-		{ label: 'In review', class: 'bg-info/15 text-info' },
-		{ label: 'Blocked', class: 'bg-destructive/15 text-destructive' }
+		{ label: 'Done', class: 'bg-status-success/15 text-status-success' },
+		{ label: 'At risk', class: 'bg-status-warning/15 text-status-warning' },
+		{ label: 'In review', class: 'bg-status-info/15 text-status-info' },
+		{ label: 'Blocked', class: 'bg-danger/15 text-danger' }
 	];
 
 	let variant = $state<string>('default');

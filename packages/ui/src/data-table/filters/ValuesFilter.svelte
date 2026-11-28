@@ -42,10 +42,10 @@
 		aria-label={uiText.current.search}
 	/>
 	<div class="flex gap-3 text-xs">
-		<button type="button" class="text-primary hover:underline" onclick={() => selectShown(true)}>
+		<button type="button" class="text-accent hover:underline" onclick={() => selectShown(true)}>
 			{uiText.current.selectAll}
 		</button>
-		<button type="button" class="text-primary hover:underline" onclick={() => selectShown(false)}>
+		<button type="button" class="text-accent hover:underline" onclick={() => selectShown(false)}>
 			{uiText.current.selectNone}
 		</button>
 	</div>
@@ -53,7 +53,7 @@
 		{#each shown as entry (entry.key)}
 			<li>
 				<label
-					class="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 hover:bg-muted"
+					class="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 hover:bg-default"
 					data-facet={entry.key}
 				>
 					<Checkbox
@@ -62,7 +62,7 @@
 						onCheckedChange={(on) => toggle(entry.key, on === true)}
 					/>
 					<span class="min-w-0 flex-1 truncate">{entry.label}</span>
-					<span class="text-xs text-muted-foreground tabular-nums" data-facet-count>
+					<span class="text-xs text-muted tabular-nums" data-facet-count>
 						{entry.count}
 					</span>
 				</label>

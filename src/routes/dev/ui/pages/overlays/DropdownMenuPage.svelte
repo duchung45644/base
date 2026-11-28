@@ -45,7 +45,7 @@
 			</DropdownMenu.Sub>
 		</DropdownMenu.Content>
 	</DropdownMenu.Root>
-	<span class="text-sm text-muted-foreground">
+	<span class="text-sm text-muted">
 		Last: {last} · show done: {showDone} · density: {density}
 	</span>
 </Example>

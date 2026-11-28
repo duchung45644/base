@@ -25,7 +25,7 @@ export interface ContrastFailure {
 
 const TEXT = 4.5;
 const EDGE = 3;
-const TONES = ['destructive', 'success', 'warning', 'info'];
+const TONES = ['danger', 'status-success', 'status-warning', 'status-info'];
 /** The strongest tint any part paints under tone text (destructive button hover, badges). */
 export const STRONGEST_TINT = 0.2;
 
@@ -104,14 +104,14 @@ function listPairs(fieldBorder: string): Pair[] {
 		need: TEXT,
 		adjust
 	});
-	for (const surface of ['background', 'card', 'popover', 'muted']) {
-		if (surface !== 'muted') pairs.push(text('foreground', surface));
-		pairs.push(text('muted-foreground', surface));
+	for (const surface of ['background', 'surface', 'overlay', 'default']) {
+		if (surface !== 'default') pairs.push(text('foreground', surface));
+		pairs.push(text('muted', surface));
 	}
-	pairs.push(text('primary-foreground', 'primary', 'primary'));
-	pairs.push(text('secondary-foreground', 'secondary'));
-	for (const surface of ['background', 'card']) {
-		for (const edge of ['input', 'ring']) {
+	pairs.push(text('accent-foreground', 'accent', 'accent'));
+	pairs.push(text('default-foreground', 'default'));
+	for (const surface of ['background', 'surface']) {
+		for (const edge of ['field-border', 'focus']) {
 			pairs.push({ rule: 'edge', fore: edge, back: surface, need: EDGE, adjust: edge });
 		}
 		for (const tone of TONES) {
@@ -121,10 +121,10 @@ function listPairs(fieldBorder: string): Pair[] {
 	if (parseFloat(fieldBorder) === 0) {
 		pairs.push({
 			rule: 'field fill',
-			fore: 'field',
+			fore: 'field-background',
 			back: 'background',
 			need: EDGE,
-			adjust: 'field'
+			adjust: 'field-background'
 		});
 	}
 	return pairs;

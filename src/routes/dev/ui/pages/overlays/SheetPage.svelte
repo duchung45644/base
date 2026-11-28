@@ -55,10 +55,10 @@
 			<li>
 				<button
 					type="button"
-					class="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+					class="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm outline-none hover:bg-default focus-visible:ring-2 focus-visible:ring-focus"
 					onclick={() => (peekId = task.id)}
 				>
-					<span class="text-muted-foreground">{task.id}</span>
+					<span class="text-muted">{task.id}</span>
 					<span class="flex-1">{task.title}</span>
 					<Badge variant="outline">{task.status}</Badge>
 				</button>
@@ -74,11 +74,11 @@
 		<Sheet.Content side="right" size="lg">
 			{#if peeked}
 				<Sheet.Header>
-					<span class="text-xs text-muted-foreground">{peeked.id}</span>
+					<span class="text-xs text-muted">{peeked.id}</span>
 					<Sheet.Title>{peeked.title}</Sheet.Title>
 					<Sheet.Description>Owner: {peeked.owner} · {peeked.status}</Sheet.Description>
 				</Sheet.Header>
-				<p class="px-4 text-muted-foreground">
+				<p class="px-4 text-muted">
 					The list stays where it was behind the panel; closing returns focus to the row.
 				</p>
 				<Sheet.Footer class="flex-row justify-end">

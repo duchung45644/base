@@ -5,12 +5,12 @@
 	const WEIGHTS = ['font-normal', 'font-medium', 'font-semibold', 'font-bold'];
 	const TONES = [
 		'text-foreground',
-		'text-muted-foreground',
-		'text-primary',
-		'text-destructive',
-		'text-success',
-		'text-warning',
-		'text-info'
+		'text-muted',
+		'text-accent',
+		'text-danger',
+		'text-status-success',
+		'text-status-warning',
+		'text-status-info'
 	];
 	const SAMPLE = 'Kế hoạch quý — Quarterly plan 123';
 </script>
@@ -18,7 +18,7 @@
 <Example title="Sizes">
 	<div class="grid gap-2">
 		{#each SIZES as size (size)}
-			<p class={size}><code class="mr-3 text-xs text-muted-foreground">{size}</code>{SAMPLE}</p>
+			<p class={size}><code class="mr-3 text-xs text-muted">{size}</code>{SAMPLE}</p>
 		{/each}
 	</div>
 </Example>
@@ -27,7 +27,7 @@
 	<div class="grid gap-2">
 		{#each WEIGHTS as weight (weight)}
 			<p class={weight}>
-				<code class="mr-3 text-xs font-normal text-muted-foreground">{weight}</code>{SAMPLE}
+				<code class="mr-3 text-xs font-normal text-muted">{weight}</code>{SAMPLE}
 			</p>
 		{/each}
 	</div>
@@ -43,5 +43,5 @@
 
 <Example title="Numbers and code">
 	<p class="tabular-nums">tabular-nums: 1,111.11 · 9,999.99</p>
-	<code class="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">font-mono</code>
+	<code class="rounded bg-default px-1.5 py-0.5 font-mono text-sm">font-mono</code>
 </Example>

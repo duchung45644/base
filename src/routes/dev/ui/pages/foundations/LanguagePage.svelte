@@ -16,13 +16,13 @@
 
 <Example title="Choose (changes in place, no reload)">
 	<LanguageSwitch />
-	<span class="text-sm text-muted-foreground">current: {getLocale()}</span>
+	<span class="text-sm text-muted">current: {getLocale()}</span>
 </Example>
 
 <Example title="The design system's own words, in this language">
 	<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
 		{#each SAMPLES as [key, text] (key)}
-			<dt><code class="text-xs text-muted-foreground">{key}</code></dt>
+			<dt><code class="text-xs text-muted">{key}</code></dt>
 			<dd>{text}</dd>
 		{/each}
 	</dl>

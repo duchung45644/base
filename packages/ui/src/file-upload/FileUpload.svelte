@@ -91,9 +91,9 @@
 		role="presentation"
 		data-dragging={isDragging ? '' : undefined}
 		class={cn(
-			'flex flex-col items-center gap-2 rounded-md border border-dashed border-input px-4 py-6 text-center text-sm text-muted-foreground transition-colors',
-			'has-[[aria-invalid=true]]:border-destructive data-dragging:border-ring data-dragging:bg-accent',
-			disabled && 'cursor-not-allowed bg-muted opacity-70'
+			'flex flex-col items-center gap-2 rounded-md border border-dashed border-field-border px-4 py-6 text-center text-sm text-muted transition-colors',
+			'has-[[aria-invalid=true]]:border-danger data-dragging:border-focus data-dragging:bg-default',
+			disabled && 'cursor-not-allowed bg-default opacity-70'
 		)}
 		ondragenter={(event) => {
 			event.preventDefault();
@@ -112,10 +112,7 @@
 			type="button"
 			{disabled}
 			{...restProps}
-			class={cn(
-				buttonVariants({ variant: 'outline', size: 'sm' }),
-				'aria-invalid:border-destructive'
-			)}
+			class={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'aria-invalid:border-danger')}
 			onclick={() => input?.click()}
 		>
 			{text.chooseFiles}
@@ -137,7 +134,7 @@
 		/>
 	</div>
 	{#if rejected.length > 0}
-		<ul role="alert" class="grid gap-1 text-sm text-destructive">
+		<ul role="alert" class="grid gap-1 text-sm text-danger">
 			{#each rejected as rejection, index (index)}
 				<li class="break-words">{describeRejection(rejection)}</li>
 			{/each}
@@ -149,9 +146,9 @@
 				<li
 					class="flex min-w-0 items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-sm"
 				>
-					<FileIcon class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+					<FileIcon class="size-4 shrink-0 text-muted" aria-hidden="true" />
 					<span class="min-w-0 flex-1 truncate" title={file.name}>{file.name}</span>
-					<span class="shrink-0 text-xs text-muted-foreground">
+					<span class="shrink-0 text-xs text-muted">
 						{text.formatFileSize(file.size)}
 					</span>
 					<Button

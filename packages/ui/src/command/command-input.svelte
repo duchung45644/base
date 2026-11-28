@@ -16,13 +16,13 @@
 	data-slot="command-input-wrapper"
 	class="flex h-9 items-center gap-2 border-b border-border px-2.5"
 >
-	<SearchIcon class="size-4 shrink-0 text-muted-foreground" />
+	<SearchIcon class="size-4 shrink-0 text-muted" />
 	<CommandPrimitive.Input
 		bind:value
 		bind:ref
 		data-slot="command-input"
 		class={cn(
-			'h-full w-full min-w-0 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
+			'h-full w-full min-w-0 bg-transparent text-sm outline-hidden placeholder:text-muted disabled:cursor-not-allowed disabled:opacity-50',
 			className
 		)}
 		{...restProps}

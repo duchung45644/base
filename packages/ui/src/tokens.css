@@ -1,20 +1,25 @@
 /*
  * Design tokens — the only place a colour value may be written.
  *
- * Names follow shadcn's convention (background/foreground, primary, muted, accent, destructive,
- * border, input, ring…) because the shadcn-svelte components in ui/ are written against them.
- * Values are shadcn's "neutral" base. Tailwind's default palette is switched off
- * (`--color-*: initial`), so `bg-red-500` does not exist — only these semantic names do.
+ * Names follow HeroUI's vocabulary (@heroui/styles 3.2.8, themes/default/variables.css):
+ * background/foreground, surface (cards), overlay (popovers, menus, dialogs), default (neutral
+ * fills: hover, selected, secondary), accent (the brand colour), muted (secondary text), danger,
+ * border, field-*, focus. styles.css loads HeroUI's theme first; this file comes after it, so
+ * the values here win and the colour list below is the complete set Tailwind knows.
+ * Tailwind's default palette is switched off (`--color-*: initial`), so `bg-red-500` does not
+ * exist — only these semantic names do.
+ *
+ * Our own status text colours are `status-success` / `status-warning` / `status-info`: dark
+ * enough for AA text on a tint of themselves. HeroUI's `success` / `warning` are bright fills
+ * with a dark foreground, a different job, so the names must not collide.
  *
  * Dark mode is the `.dark` class on <html>, set by mode-watcher (system preference unless the
- * user chose).
- *
- * Themes: the values below are the default theme. A theme in themes/*.css overrides them under
- * `:root[data-theme='<name>']` (and `.dark`), in tweakcn's export format — colours, radius,
- * fonts, shadows, tracking — so a theme from tweakcn.com is pasted in, not hand-converted.
- * Every theme is checked by tokens.contrast.test.ts.
+ * user chose). Every value is checked by tokens.contrast.test.ts.
  */
 
+/* Replaces HeroUI's `dark` variant, which falls back to prefers-color-scheme: with it, a user
+   who chose light on a dark system would get dark: styles on a light page. mode-watcher's
+   class is the single source of truth. */
 @custom-variant dark (&:is(.dark *));
 
 /* The shadcn "vega" parts style states with short variants (data-open:, data-checked:,
@@ -61,43 +66,32 @@
 	--radius: 0.625rem;
 	--background: oklch(1 0 0);
 	--foreground: oklch(0.145 0 0);
-	--card: oklch(1 0 0);
-	--card-foreground: oklch(0.145 0 0);
-	--popover: oklch(1 0 0);
-	--popover-foreground: oklch(0.145 0 0);
-	--primary: oklch(0.205 0 0);
-	--primary-foreground: oklch(0.985 0 0);
-	--secondary: oklch(0.97 0 0);
-	--secondary-foreground: oklch(0.205 0 0);
-	--muted: oklch(0.97 0 0);
-	--muted-foreground: oklch(0.54 0 0);
-	--accent: oklch(0.97 0 0);
-	--accent-foreground: oklch(0.205 0 0);
-	--destructive: oklch(0.49 0.213 27.518);
+	--surface: oklch(1 0 0);
+	--surface-foreground: oklch(0.145 0 0);
+	--overlay: oklch(1 0 0);
+	--overlay-foreground: oklch(0.145 0 0);
+	--default: oklch(0.97 0 0);
+	--default-foreground: oklch(0.205 0 0);
+	--accent: oklch(0.205 0 0);
+	--accent-foreground: oklch(0.985 0 0);
+	--muted: oklch(0.54 0 0);
+	--danger: oklch(0.49 0.213 27.518);
 	/* Status colours (done, in progress, at risk) for labels and badges. Light values are dark
 	   enough for 12px text on a 15% tint of themselves: measured >= 4.5:1 (WCAG AA). */
-	--success: oklch(0.448 0.119 151.328);
-	--warning: oklch(0.473 0.137 46.201);
-	--info: oklch(0.424 0.199 265.638);
+	--status-success: oklch(0.448 0.119 151.328);
+	--status-warning: oklch(0.473 0.137 46.201);
+	--status-info: oklch(0.424 0.199 265.638);
 	--border: oklch(0.922 0 0);
 	/* Field borders and the off track of a switch: 3:1 against the background (WCAG 1.4.11). */
-	--input: oklch(0.65 0 0);
+	--field-border: oklch(0.65 0 0);
 	/* Focus: a solid blue edge (Jira style), the same blue as the info status. */
-	--ring: oklch(0.546 0.245 262.881);
+	--focus: oklch(0.546 0.245 262.881);
 	--chart-1: oklch(0.646 0.222 41.116);
 	--chart-2: oklch(0.6 0.118 184.704);
 	--chart-3: oklch(0.398 0.07 227.392);
 	--chart-4: oklch(0.828 0.189 84.429);
 	--chart-5: oklch(0.769 0.188 70.08);
-	--sidebar: oklch(0.985 0 0);
-	--sidebar-foreground: oklch(0.145 0 0);
-	--sidebar-primary: oklch(0.205 0 0);
-	--sidebar-primary-foreground: oklch(0.985 0 0);
-	--sidebar-accent: oklch(0.97 0 0);
-	--sidebar-accent-foreground: oklch(0.205 0 0);
-	--sidebar-border: oklch(0.922 0 0);
-	--sidebar-ring: oklch(0.708 0 0);
-	/* Tailwind's own defaults, named here so a theme can replace them (tweakcn sets all of these). */
+	/* Tailwind's own defaults, named here so the theme owns them. */
 	--font-sans:
 		ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
 		'Noto Color Emoji';
@@ -118,7 +112,7 @@
 	   borderless cards lifted by shadow). These defaults are shadcn's own look. */
 	--button-radius: calc(var(--radius) - 2px);
 	--field-radius: calc(var(--radius) - 2px);
-	--field: transparent;
+	--field-background: transparent;
 	--field-border-width: 1px;
 	--field-shadow: var(--shadow-xs);
 	--surface-ring-width: 1px;
@@ -129,38 +123,27 @@
 .dark {
 	--background: oklch(0.145 0 0);
 	--foreground: oklch(0.985 0 0);
-	--card: oklch(0.205 0 0);
-	--card-foreground: oklch(0.985 0 0);
-	--popover: oklch(0.205 0 0);
-	--popover-foreground: oklch(0.985 0 0);
-	--primary: oklch(0.922 0 0);
-	--primary-foreground: oklch(0.205 0 0);
-	--secondary: oklch(0.269 0 0);
-	--secondary-foreground: oklch(0.985 0 0);
-	--muted: oklch(0.269 0 0);
-	--muted-foreground: oklch(0.708 0 0);
-	--accent: oklch(0.269 0 0);
-	--accent-foreground: oklch(0.985 0 0);
-	--destructive: oklch(0.704 0.191 22.216);
-	--success: oklch(0.792 0.209 151.711);
-	--warning: oklch(0.828 0.189 84.429);
-	--info: oklch(0.707 0.165 254.624);
+	--surface: oklch(0.205 0 0);
+	--surface-foreground: oklch(0.985 0 0);
+	--overlay: oklch(0.205 0 0);
+	--overlay-foreground: oklch(0.985 0 0);
+	--default: oklch(0.269 0 0);
+	--default-foreground: oklch(0.985 0 0);
+	--accent: oklch(0.922 0 0);
+	--accent-foreground: oklch(0.205 0 0);
+	--muted: oklch(0.708 0 0);
+	--danger: oklch(0.704 0.191 22.216);
+	--status-success: oklch(0.792 0.209 151.711);
+	--status-warning: oklch(0.828 0.189 84.429);
+	--status-info: oklch(0.707 0.165 254.624);
 	--border: oklch(1 0 0 / 10%);
-	--input: oklch(0.52 0 0);
-	--ring: oklch(0.707 0.165 254.624);
+	--field-border: oklch(0.52 0 0);
+	--focus: oklch(0.707 0.165 254.624);
 	--chart-1: oklch(0.488 0.243 264.376);
 	--chart-2: oklch(0.696 0.17 162.48);
 	--chart-3: oklch(0.769 0.188 70.08);
 	--chart-4: oklch(0.627 0.265 303.9);
 	--chart-5: oklch(0.645 0.246 16.439);
-	--sidebar: oklch(0.205 0 0);
-	--sidebar-foreground: oklch(0.985 0 0);
-	--sidebar-primary: oklch(0.488 0.243 264.376);
-	--sidebar-primary-foreground: oklch(0.985 0 0);
-	--sidebar-accent: oklch(0.269 0 0);
-	--sidebar-accent-foreground: oklch(0.985 0 0);
-	--sidebar-border: oklch(1 0 0 / 10%);
-	--sidebar-ring: oklch(0.556 0 0);
 }
 
 @theme inline {
@@ -170,48 +153,92 @@
 	--color-white: oklch(1 0 0);
 	--color-black: oklch(0 0 0);
 
+	/* HeroUI's colour names (themes/shared/theme.css), re-declared because the reset above
+	   clears the ones it loaded; tokens HeroUI derives (soft, hover, field-*) keep its formulas. */
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
-	--color-card: var(--card);
-	--color-card-foreground: var(--card-foreground);
-	--color-popover: var(--popover);
-	--color-popover-foreground: var(--popover-foreground);
-	--color-primary: var(--primary);
-	--color-primary-foreground: var(--primary-foreground);
-	--color-secondary: var(--secondary);
-	--color-secondary-foreground: var(--secondary-foreground);
+	--color-surface: var(--surface);
+	--color-surface-foreground: var(--surface-foreground);
+	--color-surface-hover: var(--surface-hover);
+	--color-surface-secondary: var(--surface-secondary);
+	--color-surface-secondary-foreground: var(--surface-secondary-foreground);
+	--color-surface-tertiary: var(--surface-tertiary);
+	--color-surface-tertiary-foreground: var(--surface-tertiary-foreground);
+	--color-overlay: var(--overlay);
+	--color-overlay-foreground: var(--overlay-foreground);
 	--color-muted: var(--muted);
-	--color-muted-foreground: var(--muted-foreground);
 	--color-accent: var(--accent);
 	--color-accent-foreground: var(--accent-foreground);
-	--color-destructive: var(--destructive);
-	--color-success: var(--success);
-	--color-warning: var(--warning);
-	--color-info: var(--info);
+	--color-segment: var(--segment);
+	--color-segment-foreground: var(--segment-foreground);
 	--color-border: var(--border);
-	--color-input: var(--input);
-	--color-field: var(--field);
-	--color-ring: var(--ring);
+	--color-separator: var(--separator);
+	--color-focus: var(--focus);
+	--color-link: var(--link);
+	--color-default: var(--default);
+	--color-default-foreground: var(--default-foreground);
+	--color-success: var(--success);
+	--color-success-foreground: var(--success-foreground);
+	--color-warning: var(--warning);
+	--color-warning-foreground: var(--warning-foreground);
+	--color-danger: var(--danger);
+	--color-danger-foreground: var(--danger-foreground);
+	--color-backdrop: var(--backdrop);
+	--color-field: var(--field-background, var(--default));
+	--color-field-hover: var(--field-hover);
+	--color-field-foreground: var(--field-foreground, var(--foreground));
+	--color-field-placeholder: var(--field-placeholder, var(--muted));
+	--color-field-border: var(--field-border, var(--border));
+	--color-field-focus: var(--field-focus);
+	--color-field-border-hover: var(--field-border-hover);
+	--color-field-border-focus: var(--field-border-focus);
+	--color-background-secondary: var(--background-secondary);
+	--color-background-tertiary: var(--background-tertiary);
+	--color-background-inverse: var(--background-inverse);
+	--color-default-hover: var(--default-hover);
+	--color-accent-hover: var(--accent-hover);
+	--color-success-hover: var(--success-hover);
+	--color-warning-hover: var(--warning-hover);
+	--color-danger-hover: var(--danger-hover);
+	--color-default-soft: var(--default-soft);
+	--color-default-soft-foreground: var(--default-soft-foreground);
+	--color-default-soft-hover: var(--default-soft-hover);
+	--color-accent-soft: var(--accent-soft);
+	--color-accent-soft-foreground: var(--accent-soft-foreground);
+	--color-accent-soft-hover: var(--accent-soft-hover);
+	--color-danger-soft: var(--danger-soft);
+	--color-danger-soft-foreground: var(--danger-soft-foreground);
+	--color-danger-soft-hover: var(--danger-soft-hover);
+	--color-warning-soft: var(--warning-soft);
+	--color-warning-soft-foreground: var(--warning-soft-foreground);
+	--color-warning-soft-hover: var(--warning-soft-hover);
+	--color-success-soft: var(--success-soft);
+	--color-success-soft-foreground: var(--success-soft-foreground);
+	--color-success-soft-hover: var(--success-soft-hover);
+	--color-separator-secondary: var(--separator-secondary);
+	--color-separator-tertiary: var(--separator-tertiary);
+	--color-border-secondary: var(--border-secondary);
+	--color-border-tertiary: var(--border-tertiary);
+
+	/* Ours. */
+	--color-status-success: var(--status-success);
+	--color-status-warning: var(--status-warning);
+	--color-status-info: var(--status-info);
 	--color-chart-1: var(--chart-1);
 	--color-chart-2: var(--chart-2);
 	--color-chart-3: var(--chart-3);
 	--color-chart-4: var(--chart-4);
 	--color-chart-5: var(--chart-5);
-	--color-sidebar: var(--sidebar);
-	--color-sidebar-foreground: var(--sidebar-foreground);
-	--color-sidebar-primary: var(--sidebar-primary);
-	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-	--color-sidebar-accent: var(--sidebar-accent);
-	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-	--color-sidebar-border: var(--sidebar-border);
-	--color-sidebar-ring: var(--sidebar-ring);
 
+	/* Our radius steps (radius minus/plus a fixed amount) replace HeroUI's multiples of
+	   --radius, so every rounded-* stays as it was. */
 	--radius-sm: calc(var(--radius) - 4px);
 	--radius-md: calc(var(--radius) - 2px);
 	--radius-lg: var(--radius);
 	--radius-xl: calc(var(--radius) + 4px);
 	--radius-button: var(--button-radius);
 	--radius-field: var(--field-radius);
+	--border-width-field: var(--field-border-width);
 
 	--font-sans: var(--font-sans);
 	--font-serif: var(--font-serif);
