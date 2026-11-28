@@ -7,6 +7,11 @@ import { defineConfig } from 'vite';
 import { msw } from 'msw/vite';
 import tailwindcss from '@tailwindcss/vite';
 
+// Sentry's ingest origin, the only host the app sends to besides its own (API calls are same-origin).
+const SENTRY_ORIGIN = (
+	process.env.VITE_SENTRY_DSN ? new URL(process.env.VITE_SENTRY_DSN).origin : ''
+) as `${string}://${string}.${string}` | ''; // the host shape kit.csp's types accept
+
 export default defineConfig({
 	plugins: [
 		paraglideVitePlugin(paraglideOptions),
@@ -21,7 +26,29 @@ export default defineConfig({
 			},
 
 			// SPA: one fallback page, the client router handles every path.
-			adapter: adapter({ fallback: 'index.html' })
+			adapter: adapter({ fallback: 'index.html' }),
+
+			// Content-Security-Policy as a <meta> in every page, with hashes for SvelteKit's inline
+			// boot script, so injected markup cannot run script. Headers a <meta> cannot carry
+			// (frame-ancestors, nosniff, HSTS…) are set by the web server: docs/adr/0022.
+			csp: {
+				mode: 'hash',
+				directives: {
+					'default-src': ['self'],
+					'script-src': ['self'],
+					// Inline style attributes: Svelte transitions and bits-ui positioning set them.
+					// Google Fonts: the /dev/ui theme comparison loads each theme's font from there.
+					'style-src': ['self', 'unsafe-inline', 'https://fonts.googleapis.com'],
+					'font-src': ['self', 'https://fonts.gstatic.com'],
+					// Avatars come from whatever host the backend stores (Google, Microsoft…).
+					'img-src': ['self', 'data:', 'blob:', 'https:'],
+					'connect-src': SENTRY_ORIGIN ? ['self', SENTRY_ORIGIN] : ['self'],
+					'worker-src': ['self'],
+					'object-src': ['none'],
+					'base-uri': ['self'],
+					'form-action': ['self']
+				}
+			}
 		})
 	],
 	optimizeDeps: {

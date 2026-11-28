@@ -165,8 +165,9 @@ export default ts.config(
 					message: 'Colours come from tokens.css, never a raw value.'
 				},
 				{
-					selector: "MemberExpression[object.name='localStorage']",
-					message: 'Tokens never go to localStorage; per-viewer UI prefs go through core/.'
+					selector: 'MemberExpression[object.name=/^(localStorage|sessionStorage)$/]',
+					message:
+						'Tokens never go to web storage (local or session); per-viewer UI prefs go through core/.'
 				},
 				...LOCALE_FORMATTING
 			],
@@ -193,8 +194,9 @@ export default ts.config(
 					message: 'Colours come from tokens.css, never a raw value.'
 				},
 				{
-					selector: "MemberExpression[object.name='localStorage']",
-					message: 'Tokens never go to localStorage; per-viewer UI prefs go through core/.'
+					selector: 'MemberExpression[object.name=/^(localStorage|sessionStorage)$/]',
+					message:
+						'Tokens never go to web storage (local or session); per-viewer UI prefs go through core/.'
 				},
 				...LOCALE_FORMATTING
 			]
