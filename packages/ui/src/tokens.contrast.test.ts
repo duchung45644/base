@@ -1,10 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { getContrastRatio, type Rgb } from './theme/contrast.ts';
 import {
 	fixContrast,
 	listContrastFailures,
-	oklchToLinear,
 	readDefaultCases,
 	readThemeCases,
 	type ThemeCase
@@ -38,24 +36,6 @@ describe.each(CASES.map((theme) => [theme.name, theme] as const))('%s tokens', (
 	});
 });
 
-describe.each(readDefaultCases(TOKENS).map((theme) => [theme.name, theme] as const))(
-	'%s toggle controls',
-	(_name, theme) => {
-		it('have an off state at 3:1 against the page and the surface', () => {
-			const encode = (x: number): number =>
-				(x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055) * 255;
-			const rgb = (name: string): Rgb => {
-				const value = theme.tokens.get(name);
-				if (!value) throw new Error(`Token --${name} missing`);
-				return oklchToLinear(value).map(encode) as unknown as Rgb;
-			};
-			for (const back of ['background', 'surface']) {
-				expect(getContrastRatio(rgb('control-off'), rgb(back))).toBeGreaterThanOrEqual(3);
-			}
-		});
-	}
-);
-
 describe('the contrast rules', () => {
 	const [light] = readDefaultCases(TOKENS);
 	const withTokens = (
@@ -87,6 +67,13 @@ describe('the contrast rules', () => {
 		);
 		expect(listContrastFailures(withTokens(faint, '0px')).map((f) => f.fore)).not.toContain(
 			'field-border'
+		);
+	});
+
+	it('ask the off state of a toggle control for 3:1, borderless fields or not', () => {
+		const faint = { 'control-off': [0.9, 0, 0] as [number, number, number] };
+		expect(listContrastFailures(withTokens(faint, '0px')).map((f) => f.fore)).toContain(
+			'control-off'
 		);
 	});
 

@@ -41,6 +41,10 @@ export function mapTweakcnTokens(vars: Record<string, string>): Record<string, s
 	// shadcn paints brand text with primary; ours is --link, starting from the same colour
 	// (theme-add's --fix may then darken it apart from the button fill).
 	if (mapped.accent && !mapped.link) mapped.link = mapped.accent;
+	// shadcn's input is both the field edge and the switch's off track; ours splits them, and the
+	// off state of a toggle control keeps 3:1 even where fields go borderless.
+	if (mapped['field-border'] && !mapped['control-off'])
+		mapped['control-off'] = mapped['field-border'];
 	if (mapped.foreground && !mapped['default-foreground'])
 		mapped['default-foreground'] = mapped.foreground;
 	return mapped;

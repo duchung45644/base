@@ -24,6 +24,7 @@
 	--danger: oklch(0.4968 0.2078 25.3313);
 	--border: oklch(0.9276 0.0058 264.5313);
 	--field-border: oklch(0.6676 0.0058 264.5313);
+	--control-off: oklch(0.6676 0.0058 264.5313);
 	--focus: oklch(0.6231 0.188 259.8145);
 	--chart-1: oklch(0.6231 0.188 259.8145);
 	--chart-2: oklch(0.5461 0.2152 262.8809);
@@ -58,6 +59,7 @@
 	--danger: oklch(0.8318 0.2078 25.3313);
 	--border: oklch(0.3715 0 0);
 	--field-border: oklch(0.5415 0 0);
+	--control-off: oklch(0.5415 0 0);
 	--focus: oklch(0.6231 0.188 259.8145);
 	--chart-1: oklch(0.7137 0.1434 254.624);
 	--chart-2: oklch(0.6231 0.188 259.8145);
