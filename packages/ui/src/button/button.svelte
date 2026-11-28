@@ -3,34 +3,34 @@
 	import { cn, type WithElementRef } from '../cn/index.ts';
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
+	// HeroUI's button (@heroui/styles components/button.css): the BEM classes carry the look and
+	// read native :hover / :active / :focus-visible / :disabled / aria-disabled, which a plain
+	// <button> or <a> already has, so no state bridge is needed. Our variant and size names stay
+	// (the public API); each maps onto HeroUI's. `link` is not a HeroUI button, so it keeps its
+	// own classes without the button box; `xs` has no HeroUI size and narrows `button--sm`.
 	export const buttonVariants = tv({
-		base: "focus-visible:border-focus focus-visible:ring-focus aria-invalid:ring-danger dark:aria-invalid:ring-danger aria-invalid:border-danger dark:aria-invalid:border-danger rounded-button border border-transparent bg-clip-padding text-sm font-medium focus-visible:ring-2 aria-invalid:ring-2 active:not-aria-[haspopup]:translate-y-px [&_svg:not([class*='size-'])]:size-4 group/button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+		base: '',
 		variants: {
 			variant: {
-				default: 'bg-accent text-accent-foreground hover:bg-accent/80',
-				outline:
-					'border-border bg-background hover:bg-default hover:text-foreground dark:bg-field-border/30 dark:border-field-border dark:hover:bg-field-border/50 aria-expanded:bg-default aria-expanded:text-foreground shadow-xs',
-				secondary:
-					'bg-default text-default-foreground hover:bg-[color-mix(in_oklch,var(--default),var(--foreground)_5%)] aria-expanded:bg-default aria-expanded:text-default-foreground',
-				ghost:
-					'hover:bg-default hover:text-foreground dark:hover:bg-default/50 aria-expanded:bg-default aria-expanded:text-foreground',
-				destructive:
-					'bg-danger/10 hover:bg-danger/20 focus-visible:ring-danger dark:focus-visible:ring-danger dark:bg-danger/15 text-danger focus-visible:border-danger/40 dark:hover:bg-danger/20',
-				link: 'text-accent underline-offset-4 hover:underline'
+				default: 'button button--primary',
+				outline: 'button button--outline',
+				secondary: 'button button--secondary',
+				ghost: 'button button--ghost',
+				destructive: 'button button--danger-soft',
+				link: 'inline-flex items-center gap-1.5 text-sm font-medium text-accent underline-offset-4 outline-none hover:underline focus-visible:focus-ring disabled:status-disabled'
 			},
 			size: {
-				default:
-					'h-9 gap-1.5 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-				xs: "h-6 gap-1 px-2 text-xs in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-				sm: 'h-8 gap-1 px-2.5 in-data-[slot=button-group]:rounded-md has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5',
-				lg: 'h-10 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-				icon: 'size-9',
-				'icon-xs':
-					"size-6 in-data-[slot=button-group]:rounded-md [&_svg:not([class*='size-'])]:size-3",
-				'icon-sm': 'size-8 in-data-[slot=button-group]:rounded-md',
-				'icon-lg': 'size-10'
+				default: 'button--md',
+				xs: 'button--sm h-6 gap-1 px-2 text-xs',
+				sm: 'button--sm',
+				lg: 'button--lg',
+				icon: 'button--md button--icon-only',
+				'icon-xs': 'button--sm button--icon-only size-6',
+				'icon-sm': 'button--sm button--icon-only',
+				'icon-lg': 'button--lg button--icon-only'
 			}
 		},
+		compoundVariants: [{ variant: 'link', class: 'h-auto px-0' }],
 		defaultVariants: {
 			variant: 'default',
 			size: 'default'

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Switch as SwitchPrimitive } from 'bits-ui';
-	import { cn, type WithoutChildrenOrChild } from '../cn/index.ts';
+	import { cn, mapDisabledState, type WithoutChildrenOrChild } from '../cn/index.ts';
 
 	let {
 		ref = $bindable(null),
@@ -13,22 +13,24 @@
 	} = $props();
 </script>
 
-<SwitchPrimitive.Root
-	bind:ref
-	bind:checked
-	data-slot="switch"
-	data-size={size}
-	class={cn(
-		'peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent shadow-xs transition-all outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus aria-invalid:border-danger aria-invalid:ring-2 aria-invalid:ring-danger data-disabled:cursor-not-allowed data-disabled:opacity-50 data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] dark:aria-invalid:border-danger dark:aria-invalid:ring-danger data-checked:bg-accent data-unchecked:bg-field-border dark:data-unchecked:bg-field-border/80',
-		className
-	)}
-	{...restProps}
->
-	<SwitchPrimitive.Thumb
-		data-slot="switch-thumb"
-		class={cn(
-			'pointer-events-none block rounded-full bg-background ring-0 transition-transform group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%_-_2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%_-_2px)] dark:data-checked:bg-accent-foreground group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 dark:data-unchecked:bg-foreground',
-			'rtl:data-[state=checked]:translate-x-[calc(-100%)]'
-		)}
-	/>
+<!-- HeroUI's switch (components/switch.css) on bits-ui. The root is HeroUI's `.switch` and is the
+     <button role="switch"> itself, so the native aria-checked, :hover, :active and :focus-visible
+     HeroUI's selectors read are already there. `touch-target` widens the 20px track to the 24px
+     minimum target (WCAG 2.5.8). -->
+<SwitchPrimitive.Root bind:ref bind:checked data-slot="switch" data-size={size} {...restProps}>
+	{#snippet child({ props })}
+		<button
+			{...props}
+			{...mapDisabledState(props)}
+			class={cn(
+				'switch touch-target relative outline-none',
+				size === 'sm' ? 'switch--sm' : 'switch--md',
+				className
+			)}
+		>
+			<span class="switch__control">
+				<SwitchPrimitive.Thumb data-slot="switch-thumb" class="switch__thumb" />
+			</span>
+		</button>
+	{/snippet}
 </SwitchPrimitive.Root>
