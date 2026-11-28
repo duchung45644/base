@@ -117,6 +117,18 @@ const PROBES = [
 		code: "export const probe = () => localStorage.getItem('access_token');\n"
 	},
 	{
+		name: 'sessionStorage',
+		rule: 'no-restricted-syntax',
+		file: 'src/lib/core/probe/probe.ts',
+		code: "export const probe = () => sessionStorage.getItem('access_token');\n"
+	},
+	{
+		name: '{@html}',
+		rule: 'svelte/no-at-html-tags',
+		file: 'src/lib/features/task/components/Probe.svelte',
+		code: '<script lang="ts">\n\tlet { note }: { note: string } = $props();\n</script>\n\n{@html note}\n'
+	},
+	{
 		name: 'Intl formatter outside core/i18n',
 		rule: 'no-restricted-syntax',
 		file: 'src/lib/features/task/model/probe.ts',
