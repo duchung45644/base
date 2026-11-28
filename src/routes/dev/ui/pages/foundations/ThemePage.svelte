@@ -8,7 +8,7 @@
 
 <Example title="Choose">
 	<ThemeToggle />
-	<span class="text-sm text-muted-foreground" data-testid="theme-state">
+	<span class="text-sm text-muted" data-testid="theme-state">
 		chosen: {userPrefersMode.current} · showing: {mode.current}
 	</span>
 </Example>
@@ -17,10 +17,10 @@
 	<Button>Primary</Button>
 	<Button variant="outline">Outline</Button>
 	<Badge variant="secondary">Badge</Badge>
-	<span class="rounded-md bg-muted px-2 py-1 text-sm">Muted surface</span>
+	<span class="rounded-md bg-default px-2 py-1 text-sm">Muted surface</span>
 </Example>
 
-<p class="text-sm text-muted-foreground">
+<p class="text-sm text-muted">
 	The choice is the <code>.dark</code> class on &lt;html&gt;, kept by mode-watcher. Every page of this
 	catalog can be checked in both themes with the toggle in the top bar.
 </p>

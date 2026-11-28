@@ -13,21 +13,21 @@
 	bind:ref
 	class={cn(
 		'flex size-(--cell-size) flex-col items-center justify-center gap-1 rounded-(--cell-radius) p-0 leading-none font-normal whitespace-nowrap select-none',
-		'not-data-selected:hover:bg-accent/50 not-data-selected:hover:text-accent-foreground',
-		'data-[range-middle]:rounded-none [&[data-today]:not([data-selected])]:bg-accent [&[data-today]:not([data-selected])]:text-accent-foreground [&[data-today][data-disabled]]:text-muted-foreground',
+		'not-data-selected:hover:bg-default/50 not-data-selected:hover:text-default-foreground',
+		'data-[range-middle]:rounded-none [&[data-today]:not([data-selected])]:bg-default [&[data-today]:not([data-selected])]:text-default-foreground [&[data-today][data-disabled]]:text-muted',
 		// range Start
-		'data-[range-start]:bg-primary data-[range-start]:text-primary-foreground data-[range-start]:hover:text-foreground',
+		'data-[range-start]:bg-accent data-[range-start]:text-accent-foreground data-[range-start]:hover:text-foreground',
 		// range End
-		'data-[range-end]:bg-primary data-[range-end]:text-primary-foreground data-[range-end]:hover:text-foreground',
+		'data-[range-end]:bg-accent data-[range-end]:text-accent-foreground data-[range-end]:hover:text-foreground',
 		// Outside months
-		'[&[data-outside-month]:not([data-selected])]:text-muted-foreground [&[data-outside-month]:not([data-selected])]:hover:text-accent-foreground',
+		'[&[data-outside-month]:not([data-selected])]:text-muted [&[data-outside-month]:not([data-selected])]:hover:text-default-foreground',
 		// Disabled
-		'data-[disabled]:pointer-events-none data-[disabled]:text-muted-foreground data-[disabled]:opacity-50',
+		'data-[disabled]:pointer-events-none data-[disabled]:text-muted data-[disabled]:opacity-50',
 		// Unavailable
 		'data-[unavailable]:line-through',
-		'dark:data-[range-middle]:hover:bg-accent/0',
+		'dark:data-[range-middle]:hover:bg-default/0',
 		// focus
-		'focus-visible:relative focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+		'focus-visible:relative focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none',
 		// inner spans
 		'[&>span]:text-xs [&>span]:opacity-70',
 		className

@@ -9,8 +9,8 @@
 	"description": "EIOL design system: tokens, shadcn-svelte parts, confirm, FormDialog, DataTable. Knows nothing of the app.",
 	"exports": {
 		"./styles.css": "./src/styles.css",
-		"./tokens.css": "./src/tokens.css",
 		"./themes/*.css": "./src/themes/*.css",
+		"./tokens.css": "./src/tokens.css",
 		"./*": {
 			"types": "./src/*/index.ts",
 			"svelte": "./src/*/index.ts",
@@ -21,6 +21,7 @@
 		"svelte": "5.59.2"
 	},
 	"dependencies": {
+		"@heroui/styles": "3.2.8",
 		"@internationalized/date": "3.12.4",
 		"@lucide/svelte": "1.80.0",
 		"@tanstack/svelte-table": "9.3.2",

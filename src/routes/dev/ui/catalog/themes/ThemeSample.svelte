@@ -65,9 +65,13 @@
 		<Badge variant="secondary">Secondary</Badge>
 		<Badge variant="outline">Outline</Badge>
 		<Badge variant="destructive">Blocked</Badge>
-		<span class="rounded-md bg-success/15 px-2 py-0.5 text-xs text-success">Done</span>
-		<span class="rounded-md bg-warning/15 px-2 py-0.5 text-xs text-warning">At risk</span>
-		<span class="rounded-md bg-info/15 px-2 py-0.5 text-xs text-info">Doing</span>
+		<span class="rounded-md bg-status-success/15 px-2 py-0.5 text-xs text-status-success">
+			Done
+		</span>
+		<span class="rounded-md bg-status-warning/15 px-2 py-0.5 text-xs text-status-warning">
+			At risk
+		</span>
+		<span class="rounded-md bg-status-info/15 px-2 py-0.5 text-xs text-status-info">Doing</span>
 	</div>
 
 	<div class="flex flex-wrap gap-2">
@@ -126,7 +130,7 @@
 		</Card.Header>
 		<Card.Content class="grid gap-3">
 			<Progress value={60} aria-label="Progress" />
-			<div class="flex items-center gap-2 text-sm text-muted-foreground">
+			<div class="flex items-center gap-2 text-sm text-muted">
 				<Avatar.Root size="sm"><Avatar.Fallback>VA</Avatar.Fallback></Avatar.Root>
 				Nguyễn Văn An
 			</div>

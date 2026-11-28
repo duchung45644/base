@@ -37,7 +37,7 @@
 
 <QueryClientProvider client={queryClient}>
 	{#if status === 'booting'}
-		<p class="p-4 text-muted-foreground">{m.app_starting()}</p>
+		<p class="p-4 text-muted">{m.app_starting()}</p>
 	{:else}
 		<AppHeader />
 		<main class="mx-auto grid max-w-3xl gap-4 p-4 md:grid-cols-2">

@@ -89,7 +89,7 @@
 	{...restProps}
 	aria-invalid={typedError || restProps['aria-invalid'] ? 'true' : undefined}
 	class={cn(
-		'h-full w-full min-w-0 bg-transparent px-2.5 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm',
+		'h-full w-full min-w-0 bg-transparent px-2.5 text-base outline-none placeholder:text-muted disabled:cursor-not-allowed md:text-sm',
 		className
 	)}
 	value={shown}

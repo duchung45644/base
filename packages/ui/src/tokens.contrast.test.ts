@@ -40,7 +40,7 @@ describe('the contrast rules', () => {
 	const [light] = readDefaultCases(TOKENS);
 	const withTokens = (
 		changes: Record<string, [number, number, number]>,
-		fieldBorder = '1px'
+		fieldBorder = light.fieldBorder
 	): ThemeCase => ({
 		name: 'probe',
 		tokens: new Map([...light.tokens, ...Object.entries(changes)]),
@@ -50,24 +50,29 @@ describe('the contrast rules', () => {
 	it('catch faint muted text, a weak focus ring and a red too light for its tint', () => {
 		const failures = listContrastFailures(
 			withTokens({
-				'muted-foreground': [0.75, 0, 0],
-				ring: [0.9, 0.1, 260],
-				destructive: [0.65, 0.2, 27]
+				muted: [0.75, 0, 0],
+				focus: [0.9, 0.1, 260],
+				danger: [0.65, 0.2, 27]
 			})
 		);
 		expect(failures.map((f) => f.adjust)).toEqual(
-			expect.arrayContaining(['muted-foreground', 'ring', 'destructive'])
+			expect.arrayContaining(['muted', 'focus', 'danger'])
 		);
 	});
 
-	it('require a visible fill when a theme drops the field edge', () => {
-		const theme = withTokens({ field: [1, 0, 0], background: [0.98, 0, 0] }, '0px');
-		expect(listContrastFailures(theme).map((f) => f.rule)).toContain('field fill');
+	it('ask a field edge for 3:1 only while fields have one (borderless: owner exception)', () => {
+		const faint = { 'field-border': [0.95, 0, 0] as [number, number, number] };
+		expect(listContrastFailures(withTokens(faint, '1px')).map((f) => f.fore)).toContain(
+			'field-border'
+		);
+		expect(listContrastFailures(withTokens(faint, '0px')).map((f) => f.fore)).not.toContain(
+			'field-border'
+		);
 	});
 
 	it('fix by lightness only, keeping hue and chroma', () => {
-		const theme = withTokens({ destructive: [0.65, 0.2, 27] });
-		const fixed = fixContrast(theme).get('destructive');
+		const theme = withTokens({ danger: [0.65, 0.2, 27] });
+		const fixed = fixContrast(theme).get('danger');
 		expect(fixed?.[0]).toBeLessThan(0.65);
 		expect(fixed?.slice(1)).toEqual([0.2, 27]);
 		expect(listContrastFailures(theme)).toEqual([]);

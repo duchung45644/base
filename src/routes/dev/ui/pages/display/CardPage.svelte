@@ -21,6 +21,6 @@
 		<Card.Header>
 			<Card.Title>A title long enough to wrap onto a second line inside the card</Card.Title>
 		</Card.Header>
-		<Card.Content class="text-sm text-muted-foreground">Content only, no footer.</Card.Content>
+		<Card.Content class="text-sm text-muted">Content only, no footer.</Card.Content>
 	</Card.Root>
 </Example>

@@ -58,9 +58,9 @@ test('the colours page measures contrast in each theme', async ({ page }) => {
 	const theme = page.getByRole('group', { name: 'Theme' });
 	await theme.getByRole('button', { name: 'Light' }).click();
 	await expect(contrastOf('foreground')).toHaveText(/^\d+\.\d\d:1 · AAA$/);
-	const muted = await contrastOf('muted-foreground').textContent();
+	const muted = await contrastOf('muted').textContent();
 	await theme.getByRole('button', { name: 'Dark' }).click();
-	await expect(contrastOf('muted-foreground')).not.toHaveText(muted ?? '');
+	await expect(contrastOf('muted')).not.toHaveText(muted ?? '');
 	await expect(contrastOf('foreground')).toHaveText(/AAA$/);
 });
 

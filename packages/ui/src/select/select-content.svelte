@@ -20,6 +20,12 @@
 	} = $props();
 </script>
 
+<!-- HeroUI's select popover and list box (components/select.css, list-box.css). Bridges:
+     HeroUI sizes from React Aria's --trigger-width / --trigger-anchor-point, bits-ui gives
+     --bits-select-anchor-width / --bits-select-content-transform-origin; HeroUI animates on
+     data-entering / data-exiting with data-placement, bits-ui marks data-state open / closed with
+     data-side, so its keyframes are applied per side here (bits-ui waits for the exit animation
+     before unmounting). -->
 <SelectPortal {...portalProps}>
 	<SelectPrimitive.Content
 		bind:ref
@@ -27,17 +33,15 @@
 		{preventScroll}
 		data-slot="select-content"
 		class={cn(
-			'relative z-50 max-h-(--bits-select-content-available-height) min-w-36 origin-(--bits-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md bg-popover text-popover-foreground shadow-overlay ring-(length:--surface-ring-width) ring-foreground/10 duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+			'select__popover relative z-50 max-h-(--bits-select-content-available-height) min-w-(--bits-select-anchor-width) origin-(--bits-select-content-transform-origin) text-overlay-foreground',
+			'data-open:[animation:heroui-overlay-enter-95_150ms_var(--ease-smooth)] data-[side=bottom]:data-open:[animation-name:heroui-overlay-enter-95-ny] data-[side=left]:data-open:[animation-name:heroui-overlay-enter-95-x] data-[side=right]:data-open:[animation-name:heroui-overlay-enter-95-nx] data-[side=top]:data-open:[animation-name:heroui-overlay-enter-95-y]',
+			'data-closed:pointer-events-none data-closed:[animation:heroui-overlay-exit_100ms_var(--ease-smooth)]',
 			className
 		)}
 		{...restProps}
 	>
 		<SelectScrollUpButton />
-		<SelectPrimitive.Viewport
-			class={cn(
-				'h-(--bits-select-anchor-height) w-full min-w-(--bits-select-anchor-width) scroll-my-1'
-			)}
-		>
+		<SelectPrimitive.Viewport data-slot="list-box" class="list-box w-full scroll-my-1">
 			{@render children?.()}
 		</SelectPrimitive.Viewport>
 		<SelectScrollDownButton />

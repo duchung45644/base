@@ -24,7 +24,7 @@ import { toast } from '@eiol/ui/sonner';
 - **No words of its own.** Labels it shows by itself (Close, Cancel, Discard, "3 selected"…) come
   from `setUiText()`, which the app calls once at start with its translated messages. Labels of
   a particular use (a dialog's title, a column header) are props.
-- **Colours only from `src/tokens.css`** (shadcn names; Tailwind's palette is off).
+- **Colours only from `src/tokens.css`** (HeroUI's names — `accent`, `default`, `muted`, `surface`, `overlay`, `danger`, `focus`, `field-border` — plus our `status-*` text colours; Tailwind's palette is off).
 
 ## Parts
 

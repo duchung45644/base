@@ -17,7 +17,7 @@
 		<div class="grid w-full max-w-sm gap-2">
 			<div class="flex justify-between text-sm">
 				<span id="playground-progress">Uploading report.pdf</span>
-				{#if !isIndeterminate}<span class="text-muted-foreground">{value}%</span>{/if}
+				{#if !isIndeterminate}<span class="text-muted">{value}%</span>{/if}
 			</div>
 			<Progress
 				value={isIndeterminate ? null : Number(value)}

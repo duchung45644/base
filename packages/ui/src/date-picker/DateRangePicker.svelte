@@ -100,7 +100,7 @@
 		oncommit={commitStart}
 		onopencalendar={() => (open = true)}
 	/>
-	<span aria-hidden="true" class="text-muted-foreground">–</span>
+	<span aria-hidden="true" class="text-muted">–</span>
 	<DateTextInput
 		bind:this={endText}
 		bind:typedError={

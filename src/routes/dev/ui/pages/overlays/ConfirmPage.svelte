@@ -20,7 +20,7 @@
 <Example title="Tones">
 	<Button variant="outline" onclick={() => ask(undefined)}>Neutral</Button>
 	<Button variant="destructive" onclick={() => ask('danger')}>Danger</Button>
-	<span class="text-sm text-muted-foreground">Answer: {answer}</span>
+	<span class="text-sm text-muted">Answer: {answer}</span>
 </Example>
 
 <DialogsSection />

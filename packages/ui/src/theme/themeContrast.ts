@@ -1,8 +1,6 @@
 import { getContrastRatio, type Rgb } from './contrast.ts';
 
-// The WCAG AA rules every theme must meet, in one place: tokens.contrast.test.ts enforces them
-// and scripts/theme-add.mjs reports (and with --fix repairs) a theme pulled from tweakcn.
-// Plain TypeScript with no runtime imports beyond contrast.ts, so Node runs it as is.
+// The WCAG AA rules the tokens must meet, in one place; tokens.contrast.test.ts enforces them.
 
 /** Linear-light sRGB, 0–1 per channel. */
 export type Linear = [number, number, number];
@@ -27,7 +25,7 @@ export interface ContrastFailure {
 
 const TEXT = 4.5;
 const EDGE = 3;
-const TONES = ['destructive', 'success', 'warning', 'info'];
+const TONES = ['danger', 'status-success', 'status-warning', 'status-info'];
 /** The strongest tint any part paints under tone text (destructive button hover, badges). */
 export const STRONGEST_TINT = 0.2;
 
@@ -126,32 +124,27 @@ function listPairs(fieldBorder: string): Pair[] {
 		need: TEXT,
 		adjust
 	});
-	for (const surface of ['background', 'card', 'popover', 'muted']) {
-		if (surface !== 'muted') pairs.push(text('foreground', surface));
-		pairs.push(text('muted-foreground', surface));
+	for (const surface of ['background', 'surface', 'overlay', 'default']) {
+		if (surface !== 'default') pairs.push(text('foreground', surface));
+		pairs.push(text('muted', surface));
 	}
-	// The button's text gives way (to white or black), not the brand colour: primary must also
-	// read as text on the page, and moving it for both can pull it two ways at once.
-	pairs.push(text('primary-foreground', 'primary'));
-	// Primary is also text: the link button, active tabs, selected rows.
-	pairs.push(text('primary', 'background'), text('primary', 'card'));
-	pairs.push(text('secondary-foreground', 'secondary'));
-	for (const surface of ['background', 'card']) {
-		for (const edge of ['input', 'ring']) {
+	pairs.push(text('accent-foreground', 'accent'));
+	// Brand-coloured text (link button, filters, active states) is --link, not --accent: in dark
+	// mode no single blue carries white button text and also reads as text on the dark page.
+	pairs.push(text('link', 'background'), text('link', 'surface'));
+	pairs.push(text('default-foreground', 'default'));
+	pairs.push(text('danger-foreground', 'danger', 'danger-foreground'));
+	// Borderless fields (field-border-width 0, HeroUI's look) are an exception to WCAG 1.4.11
+	// the owner accepted on 28/11/2026: such a field needs neither a 3:1 edge nor a 3:1 fill; it
+	// is found by its label, placeholder and shadow. Fields with an edge still need 3:1.
+	const edges = parseFloat(fieldBorder) === 0 ? ['focus'] : ['field-border', 'focus'];
+	for (const surface of ['background', 'surface']) {
+		for (const edge of edges) {
 			pairs.push({ rule: 'edge', fore: edge, back: surface, need: EDGE, adjust: edge });
 		}
 		for (const tone of TONES) {
 			pairs.push({ rule: 'tint', fore: tone, back: surface, need: TEXT, adjust: tone, tint: true });
 		}
-	}
-	if (parseFloat(fieldBorder) === 0) {
-		pairs.push({
-			rule: 'field fill',
-			fore: 'field',
-			back: 'background',
-			need: EDGE,
-			adjust: 'field'
-		});
 	}
 	return pairs;
 }
@@ -190,24 +183,6 @@ function findDirection(token: Oklch, other: Oklch): 1 | -1 {
 }
 
 /**
- * Text on the primary button. When that text and the page sit on the same side of primary
- * (both light, both dark), primary moves away from them: that fixes the button and
- * primary-as-text at once and keeps the brand's text colour (Claude's white on orange).
- * Otherwise primary cannot serve both, so the text jumps straight to white or black, whichever
- * reads better: stepping there would cross primary's own lightness and flip this choice.
- */
-function fixPrimaryText(theme: ThemeCase): string {
-	const primary = theme.tokens.get('primary');
-	const text = theme.tokens.get('primary-foreground');
-	const page = theme.tokens.get('background');
-	if (!primary || !text || !page) throw new Error('Cannot fix --primary-foreground');
-	if (text[0] > primary[0] === page[0] > primary[0]) return 'primary';
-	const end = findDirection(text, primary) === 1 ? 1 : 0;
-	theme.tokens.set('primary-foreground', [end, text[1], text[2]]);
-	return 'primary-foreground';
-}
-
-/**
  * Moves the lightness of failing tokens (hue and chroma kept) in small steps until every rule
  * passes; returns the tokens it changed. A token moves toward black or white, whichever
  * contrasts more with the colour it is read against: white text on a mid blue stays white.
@@ -218,11 +193,7 @@ export function fixContrast(theme: ThemeCase): Map<string, Oklch> {
 	for (let round = 0; round < 2000; round++) {
 		const failure = listContrastFailures(theme)[0];
 		if (!failure) return changed;
-		if (failure.fore === 'primary-foreground' && fixPrimaryText(theme) === 'primary-foreground') {
-			changed.set('primary-foreground', theme.tokens.get('primary-foreground') as Oklch);
-			continue;
-		}
-		const adjust = failure.fore === 'primary-foreground' ? 'primary' : failure.adjust;
+		const adjust = failure.adjust;
 		const token = theme.tokens.get(adjust);
 		const other = theme.tokens.get(adjust === failure.fore ? failure.back : failure.fore);
 		if (!token || !other) throw new Error(`Cannot fix --${adjust}`);

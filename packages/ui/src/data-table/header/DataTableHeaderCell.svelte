@@ -41,7 +41,7 @@
 <div
 	role="columnheader"
 	aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'}
-	class="group/header relative flex h-9 items-center gap-0.5 border-r border-border/60 bg-muted/60 px-3 last:border-r-0 data-[dragging=true]:opacity-50"
+	class="group/header relative flex h-9 items-center gap-0.5 border-r border-border/60 bg-default/60 px-3 last:border-r-0 data-[dragging=true]:opacity-50"
 	style={buildPinnedStyle(pinned ? model.getStart('start') : false, selectable)}
 	data-column-id={column.id}
 	data-dragging={drag.draggingId === column.id}
@@ -99,7 +99,7 @@
 	<!-- Resize handle: TanStack's handler tells mouse from touch, so both events are wired. -->
 	<div
 		role="presentation"
-		class="absolute top-0 right-0 h-full w-1.5 cursor-col-resize touch-none select-none hover:bg-ring/60 data-[resizing=true]:bg-ring"
+		class="absolute top-0 right-0 h-full w-1.5 cursor-col-resize touch-none select-none hover:bg-focus/60 data-[resizing=true]:bg-focus"
 		data-resizing={model.getIsResizing()}
 		onmousedown={header.getResizeHandler()}
 		ontouchstart={header.getResizeHandler()}

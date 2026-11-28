@@ -21,7 +21,7 @@
 			</Resizable.PaneGroup>
 		</div>
 		<div class="flex flex-wrap items-center gap-2">
-			<span class="text-sm text-muted-foreground" data-testid="layout">{shownLayout}</span>
+			<span class="text-sm text-muted" data-testid="layout">{shownLayout}</span>
 			<Button size="sm" variant="outline" onclick={() => (layout = [50, 50])}>Split evenly</Button>
 			<Button size="sm" variant="outline" onclick={() => (layout = [30, 70])}>Reset</Button>
 		</div>
@@ -47,8 +47,8 @@
 </Example>
 
 <section class="grid gap-2 text-sm">
-	<h2 class="text-sm font-semibold text-muted-foreground">Keyboard (WAI-ARIA window splitter)</h2>
-	<p class="text-muted-foreground">
+	<h2 class="text-sm font-semibold text-muted">Keyboard (WAI-ARIA window splitter)</h2>
+	<p class="text-muted">
 		Tab to the handle, then the arrow keys resize, Home and End go to the limits. Keep the sizes in
 		a user preference; paneforge's autoSaveId writes localStorage, which this app does not use.
 	</p>

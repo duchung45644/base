@@ -79,7 +79,7 @@ No version suffixes (`V2`, `New`, `2`): extend the existing one instead.
   computed once (it would not follow a language or data change).
 - Above ~250 lines or 5 pieces of state, move logic into a `*.svelte.ts` class or pure module
   (hard limits: 400 lines per `.svelte`, 300 per module, 100 per function).
-- Colours only from tokens (`bg-primary`, `text-muted-foreground`…); no `<style>` blocks.
+- Colours only from tokens (`bg-accent`, `text-muted`, `bg-default`… — HeroUI's names, see tokens.css); no `<style>` blocks.
 - Interactive parts follow WAI-ARIA (roles, names, keyboard) and are checked in e2e.
 
 ## 6. Data and state
