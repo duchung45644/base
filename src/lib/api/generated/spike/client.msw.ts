@@ -16,17 +16,19 @@ import type {
 
 import {
   getListCalendarEventsResponseMock,
+  getListMembersResponseMock,
   getListTasksResponseMock,
   getUpdateTaskResponseMock
 } from './client.faker.ts';
 
 import type {
   CalendarEvent,
+  Member,
   Task,
   UpdateTaskRequest
 } from './model';
 
-export { getListTasksResponseMock, getUpdateTaskResponseMock, getListCalendarEventsResponseMock } from './client.faker.ts';
+export { getListTasksResponseMock, getUpdateTaskResponseMock, getListCalendarEventsResponseMock, getListMembersResponseMock } from './client.faker.ts';
 
 
 export const getListTasksMockHandler = (overrideResponse?: Task[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<Task[]> | Task[]), options?: RequestHandlerOptions) => {
@@ -64,7 +66,20 @@ export const getListCalendarEventsMockHandler = (overrideResponse?: CalendarEven
       })
   }, options)
 }
+
+export const getListMembersMockHandler = (overrideResponse?: Member[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<Member[]> | Member[]), options?: RequestHandlerOptions) => {
+  return http.get('*/api/members', async (info: Parameters<HttpResponseResolver>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getListMembersResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
 export const getSpikeAPIMock = () => [
   getListTasksMockHandler(),
   getUpdateTaskMockHandler(),
-  getListCalendarEventsMockHandler()]
+  getListCalendarEventsMockHandler(),
+  getListMembersMockHandler()]

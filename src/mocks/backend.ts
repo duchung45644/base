@@ -4,10 +4,12 @@
 import { http, HttpResponse, ws } from 'msw';
 import {
 	getListCalendarEventsMockHandler,
+	getListMembersMockHandler,
 	getListTasksMockHandler,
 	getUpdateTaskMockHandler
 } from '../lib/api/generated/spike/client.msw.ts';
 import type { Task } from '../lib/api/generated/spike/model/index.ts';
+import { FAILING_MEMBER_QUERY, listMatchingMembers } from './members.ts';
 
 const USER_ID = 'user-1';
 export const WORKSPACES = ['acme', 'globex'] as const;
@@ -101,6 +103,23 @@ export const handlers = [
 			.filter((t) => !t.done)
 			.map((t) => ({ id: `ev-${t.id}`, taskId: t.id, date: t.dueDate, label: t.title }))
 	),
+
+	http.get('*/api/members', ({ request }) => {
+		if (!workspaceOf(request)) return unauthenticated();
+		return new URL(request.url).searchParams.get('q') === FAILING_MEMBER_QUERY
+			? HttpResponse.json({ error: 'INTERNAL', message: 'Search failed' }, { status: 500 })
+			: undefined;
+	}),
+	getListMembersMockHandler(({ request }) => {
+		const url = new URL(request.url);
+		const limit = Number(url.searchParams.get('limit') ?? 20);
+		return listMatchingMembers(
+			workspaceOf(request) ?? '',
+			USER_ID,
+			url.searchParams.get('q') ?? '',
+			limit
+		);
+	}),
 
 	// Mock-only: someone else completes a task, so the change arrives through realtime alone.
 	http.post('*/__mock/remote-change', () => {
