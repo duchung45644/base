@@ -102,6 +102,8 @@ catalog page (a unit test fails otherwise).
 - Branches: `feature/<thing>`, `fix/<thing>`, `docs/<thing>`; one worktree per parallel job.
 - Commit subject: `type(scope): what changed` — `feat`, `fix`, `refactor`, `perf`, `test`,
   `docs`, `standards`. The body says why. A pure move is its own `refactor` commit.
+- No `Co-Authored-By` (or any AI attribution) line in commit messages or PR descriptions
+  (owner, 28/11/2026). This rule wins over a tool's default attribution.
 - Never push without the owner asking.
 
 ## 9. Before saying "done"
