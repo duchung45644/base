@@ -1,10 +1,13 @@
 /*
- * Theme "modern-minimal": tweakcn's preset as exported (flat white, blue primary).
- * Adjusted for WCAG AA (tokens.contrast.test.ts): input, destructive, info and, where needed,
- * muted-foreground and primary — lightness only, hue and chroma kept.
- * Format: a tweakcn export; paste a new export here and rename the two selectors.
+ * Theme "modern-minimal": tweakcn's modern-minimal, added by scripts/theme-add.mjs.
+ * Adjusted for WCAG AA by --fix (lightness only): primary, input, destructive, primary-foreground, info.
+ * Format: a tweakcn export; paste a new export here and rename the selectors.
  */
-:root[data-theme='modern-minimal'] {
+[data-ui-theme='modern-minimal'] {
+	--font-sans: Inter, sans-serif;
+	--font-mono: JetBrains Mono, monospace;
+	--font-serif: Source Serif 4, serif;
+	--radius: 0.375rem;
 	--background: oklch(1 0 0);
 	--foreground: oklch(0.3211 0 0);
 	--card: oklch(1 0 0);
@@ -28,7 +31,6 @@
 	--chart-3: oklch(0.4882 0.2172 264.3763);
 	--chart-4: oklch(0.4244 0.1809 265.6377);
 	--chart-5: oklch(0.3791 0.1378 265.5222);
-	--radius: 0.375rem;
 	--sidebar: oklch(0.9846 0.0017 247.8389);
 	--sidebar-foreground: oklch(0.3211 0 0);
 	--sidebar-primary: oklch(0.6231 0.188 259.8145);
@@ -37,9 +39,6 @@
 	--sidebar-accent-foreground: oklch(0.3791 0.1378 265.5222);
 	--sidebar-border: oklch(0.9276 0.0058 264.5313);
 	--sidebar-ring: oklch(0.6231 0.188 259.8145);
-	--font-sans: Inter, sans-serif;
-	--font-serif: Source Serif 4, serif;
-	--font-mono: JetBrains Mono, monospace;
 	--shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
 	--shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
 	--shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
@@ -51,15 +50,16 @@
 	--tracking-normal: 0em;
 }
 
-:root[data-theme='modern-minimal'].dark {
+.dark [data-ui-theme='modern-minimal'],
+[data-ui-theme='modern-minimal'].dark {
 	--background: oklch(0.2046 0 0);
 	--foreground: oklch(0.9219 0 0);
 	--card: oklch(0.2686 0 0);
 	--card-foreground: oklch(0.9219 0 0);
 	--popover: oklch(0.2686 0 0);
 	--popover-foreground: oklch(0.9219 0 0);
-	--primary: oklch(0.5731 0.188 259.8145);
-	--primary-foreground: oklch(1 0 0);
+	--primary: oklch(0.6481 0.188 259.8145);
+	--primary-foreground: oklch(0 0 0);
 	--secondary: oklch(0.2686 0 0);
 	--secondary-foreground: oklch(0.9219 0 0);
 	--muted: oklch(0.2393 0 0);

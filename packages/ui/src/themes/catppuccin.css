@@ -1,9 +1,9 @@
 /*
  * Theme "catppuccin": tweakcn's catppuccin, added by scripts/theme-add.mjs.
  * Adjusted for WCAG AA by --fix (lightness only): muted-foreground, input, destructive, info.
- * Format: a tweakcn export; paste a new export here and rename the two selectors.
+ * Format: a tweakcn export; paste a new export here and rename the selectors.
  */
-:root[data-theme='catppuccin'] {
+[data-ui-theme='catppuccin'] {
 	--font-sans: Montserrat, sans-serif;
 	--font-mono: Fira Code, monospace;
 	--font-serif: Georgia, serif;
@@ -50,7 +50,8 @@
 	--tracking-normal: 0em;
 }
 
-:root[data-theme='catppuccin'].dark {
+.dark [data-ui-theme='catppuccin'],
+[data-ui-theme='catppuccin'].dark {
 	--background: oklch(0.2155 0.0254 284.0647);
 	--foreground: oklch(0.8787 0.0426 272.2767);
 	--card: oklch(0.2429 0.0304 283.911);

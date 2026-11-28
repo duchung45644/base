@@ -1,9 +1,9 @@
 /*
  * Theme "claude": tweakcn's claude, added by scripts/theme-add.mjs.
- * Adjusted for WCAG AA by --fix (lightness only): muted-foreground, primary, input, destructive, info.
- * Format: a tweakcn export; paste a new export here and rename the two selectors.
+ * Adjusted for WCAG AA by --fix (lightness only): muted-foreground, primary, input, primary-foreground, destructive, info.
+ * Format: a tweakcn export; paste a new export here and rename the selectors.
  */
-:root[data-theme='claude'] {
+[data-ui-theme='claude'] {
 	--font-sans:
 		ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
 		'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
@@ -19,7 +19,7 @@
 	--card-foreground: oklch(0.1908 0.002 106.5859);
 	--popover: oklch(1 0 0);
 	--popover-foreground: oklch(0.2671 0.0196 98.939);
-	--primary: oklch(0.5821 0.1375 39.0427);
+	--primary: oklch(0.5671 0.1375 39.0427);
 	--primary-foreground: oklch(1 0 0);
 	--secondary: oklch(0.9245 0.0138 92.9892);
 	--secondary-foreground: oklch(0.4334 0.0177 98.6048);
@@ -55,15 +55,16 @@
 	--tracking-normal: 0em;
 }
 
-:root[data-theme='claude'].dark {
+.dark [data-ui-theme='claude'],
+[data-ui-theme='claude'].dark {
 	--background: oklch(0.2679 0.0036 106.6427);
 	--foreground: oklch(0.8074 0.0142 93.0137);
 	--card: oklch(0.2679 0.0036 106.6427);
 	--card-foreground: oklch(0.9818 0.0054 95.0986);
 	--popover: oklch(0.3085 0.0035 106.6039);
 	--popover-foreground: oklch(0.9211 0.004 106.4781);
-	--primary: oklch(0.5774 0.1308 38.7559);
-	--primary-foreground: oklch(1 0 0);
+	--primary: oklch(0.6724 0.1308 38.7559);
+	--primary-foreground: oklch(0 0 0);
 	--secondary: oklch(0.9818 0.0054 95.0986);
 	--secondary-foreground: oklch(0.3085 0.0035 106.6039);
 	--muted: oklch(0.2213 0.0038 106.707);
