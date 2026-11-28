@@ -8,6 +8,12 @@ export const FOUNDATIONS: readonly CatalogEntry[] = [
 		'Colours',
 		'Every token, with its contrast against the background in the current theme.'
 	),
+	entry(
+		'foundations',
+		'themes',
+		'Themes side by side',
+		'Every theme in packages/ui/src/themes on the same parts, to compare them at a glance.'
+	),
 	entry('foundations', 'typography', 'Typography', 'Text sizes, weights and tones in use.'),
 	entry(
 		'foundations',

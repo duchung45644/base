@@ -6,6 +6,7 @@ const PORT = Number(process.env.PW_PORT ?? 5199);
 // E2E runs against the dev server with the MSW fake backend — no real backend needed.
 export default defineConfig({
 	testDir: 'tests/e2e',
+	globalSetup: './tests/e2e-warmup.ts',
 	// English browser: the app follows the browser language until the user picks one.
 	use: { baseURL: `http://localhost:${PORT}`, locale: 'en-US' },
 	webServer: {

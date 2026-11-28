@@ -1,18 +1,33 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { getContrastRatio, type Rgb } from './theme/contrast.ts';
 import {
+	fixContrast,
 	listContrastFailures,
 	oklchToLinear,
 	readDefaultCases,
+	readThemeCases,
 	type ThemeCase
 } from './theme/themeContrast.ts';
 
-// Guards WCAG AA for the token pairs the parts actually paint, in both modes,
-// so a token edit that drops a pair under its threshold fails here
+// Guards WCAG AA for the token pairs the parts actually paint, in every theme and both modes,
+// so a token edit or a pasted tweakcn theme that drops a pair under its threshold fails here
 // instead of in a manual audit. The rules live in theme/themeContrast.ts.
 const TOKENS = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8');
-const CASES: ThemeCase[] = readDefaultCases(TOKENS);
+const THEMES_DIR = new URL('./themes/', import.meta.url);
+
+const CASES: ThemeCase[] = [
+	...readDefaultCases(TOKENS),
+	...readdirSync(THEMES_DIR)
+		.filter((file) => file.endsWith('.css'))
+		.flatMap((file) =>
+			readThemeCases(
+				TOKENS,
+				readFileSync(new URL(file, THEMES_DIR), 'utf8'),
+				file.replace('.css', '')
+			)
+		)
+];
 
 describe.each(CASES.map((theme) => [theme.name, theme] as const))('%s tokens', (_name, theme) => {
 	it('meet every contrast rule', () => {
@@ -23,7 +38,7 @@ describe.each(CASES.map((theme) => [theme.name, theme] as const))('%s tokens', (
 	});
 });
 
-describe.each(CASES.map((theme) => [theme.name, theme] as const))(
+describe.each(readDefaultCases(TOKENS).map((theme) => [theme.name, theme] as const))(
 	'%s toggle controls',
 	(_name, theme) => {
 		it('have an off state at 3:1 against the page and the surface', () => {
@@ -73,5 +88,13 @@ describe('the contrast rules', () => {
 		expect(listContrastFailures(withTokens(faint, '0px')).map((f) => f.fore)).not.toContain(
 			'field-border'
 		);
+	});
+
+	it('fix by lightness only, keeping hue and chroma', () => {
+		const theme = withTokens({ danger: [0.65, 0.2, 27] });
+		const fixed = fixContrast(theme).get('danger');
+		expect(fixed?.[0]).toBeLessThan(0.65);
+		expect(fixed?.slice(1)).toEqual([0.2, 27]);
+		expect(listContrastFailures(theme)).toEqual([]);
 	});
 });

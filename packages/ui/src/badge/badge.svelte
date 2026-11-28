@@ -11,7 +11,7 @@
 					'bg-danger/10 [a]:hover:bg-danger/20 focus-visible:ring-danger dark:focus-visible:ring-danger text-danger dark:bg-danger/20',
 				outline: 'border-border text-foreground [a]:hover:bg-default [a]:hover:text-muted',
 				ghost: 'hover:bg-default hover:text-muted dark:hover:bg-default/50',
-				link: 'text-accent underline-offset-4 hover:underline'
+				link: 'text-link underline-offset-4 hover:underline'
 			}
 		},
 		defaultVariants: {

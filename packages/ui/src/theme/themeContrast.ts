@@ -62,6 +62,26 @@ export function readDefaultCases(tokensCss: string): [ThemeCase, ThemeCase] {
 	];
 }
 
+/** A theme file's two modes, each over the default it overrides. */
+export function readThemeCases(tokensCss: string, themeCss: string, name: string): ThemeCase[] {
+	const [light, dark] = readDefaultCases(tokensCss);
+	// The dark block is `.dark [data-ui-theme='x'],\n[data-ui-theme='x'].dark {`: found by its last line.
+	const lightSelector = `[data-ui-theme='${name}']`;
+	const lightBorder = readFieldBorder(themeCss, lightSelector) ?? light.fieldBorder;
+	return [
+		{
+			name: `${name} light`,
+			tokens: new Map([...light.tokens, ...readBlock(themeCss, lightSelector)]),
+			fieldBorder: lightBorder
+		},
+		{
+			name: `${name} dark`,
+			tokens: new Map([...dark.tokens, ...readBlock(themeCss, `${lightSelector}.dark`)]),
+			fieldBorder: readFieldBorder(themeCss, `${lightSelector}.dark`) ?? lightBorder
+		}
+	];
+}
+
 export function oklchToLinear([lightness, chroma, hue]: Oklch): Linear {
 	const a = chroma * Math.cos((hue * Math.PI) / 180);
 	const b = chroma * Math.sin((hue * Math.PI) / 180);
@@ -108,7 +128,10 @@ function listPairs(fieldBorder: string): Pair[] {
 		if (surface !== 'default') pairs.push(text('foreground', surface));
 		pairs.push(text('muted', surface));
 	}
-	pairs.push(text('accent-foreground', 'accent', 'accent'));
+	pairs.push(text('accent-foreground', 'accent'));
+	// Brand-coloured text (link button, filters, active states) is --link, not --accent: in dark
+	// mode no single blue carries white button text and also reads as text on the dark page.
+	pairs.push(text('link', 'background'), text('link', 'surface'));
 	pairs.push(text('default-foreground', 'default'));
 	pairs.push(text('danger-foreground', 'danger', 'danger-foreground'));
 	// Borderless fields (field-border-width 0, HeroUI's look) are an exception to WCAG 1.4.11
@@ -149,4 +172,40 @@ export function listContrastFailures(theme: ThemeCase): ContrastFailure[] {
 			need,
 			adjust
 		}));
+}
+
+/** Lighter (+1) or darker (-1): toward the end, black or white, that contrasts more with `other`. */
+function findDirection(token: Oklch, other: Oklch): 1 | -1 {
+	const otherRgb = toRgb(oklchToLinear(other));
+	const towards = (lightness: number): number =>
+		getContrastRatio(toRgb(oklchToLinear([lightness, token[1], token[2]])), otherRgb);
+	return towards(1) >= towards(0) ? 1 : -1;
+}
+
+/**
+ * Moves the lightness of failing tokens (hue and chroma kept) in small steps until every rule
+ * passes; returns the tokens it changed. A token moves toward black or white, whichever
+ * contrasts more with the colour it is read against: white text on a mid blue stays white.
+ */
+export function fixContrast(theme: ThemeCase): Map<string, Oklch> {
+	const changed = new Map<string, Oklch>();
+	// A token may need to cross most of the lightness range at 0.005 a step.
+	for (let round = 0; round < 2000; round++) {
+		const failure = listContrastFailures(theme)[0];
+		if (!failure) return changed;
+		const adjust = failure.adjust;
+		const token = theme.tokens.get(adjust);
+		const other = theme.tokens.get(adjust === failure.fore ? failure.back : failure.fore);
+		if (!token || !other) throw new Error(`Cannot fix --${adjust}`);
+		const step = findDirection(token, other) * 0.005;
+		const next: Oklch = [
+			Math.min(1, Math.max(0, +(token[0] + step).toFixed(4))),
+			token[1],
+			token[2]
+		];
+		if (next[0] === token[0]) throw new Error(`--${adjust} cannot reach ${failure.need}:1`);
+		theme.tokens.set(adjust, next);
+		changed.set(adjust, next);
+	}
+	throw new Error('Contrast fix did not converge');
 }

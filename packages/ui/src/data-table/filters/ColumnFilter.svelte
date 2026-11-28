@@ -26,7 +26,7 @@
 
 <Popover.Root bind:open>
 	<Popover.Trigger
-		class="flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-background hover:text-foreground focus-visible:opacity-100 data-[active=true]:text-accent data-[active=true]:opacity-100 data-[state=open]:opacity-100 {active
+		class="flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-background hover:text-foreground focus-visible:opacity-100 data-[active=true]:text-link data-[active=true]:opacity-100 data-[state=open]:opacity-100 {active
 			? ''
 			: 'opacity-0 group-hover/header:opacity-100'}"
 		aria-label={uiText.current.filterColumn(column.header)}
@@ -63,7 +63,7 @@
 		{/if}
 		<button
 			type="button"
-			class="justify-self-start text-xs text-accent hover:underline disabled:opacity-50"
+			class="justify-self-start text-xs text-link hover:underline disabled:opacity-50"
 			disabled={!active}
 			onclick={() => set(undefined)}
 		>

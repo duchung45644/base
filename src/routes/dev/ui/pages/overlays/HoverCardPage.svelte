@@ -26,7 +26,7 @@
 <Controls>
 	{#snippet preview()}
 		<HoverCard.Root openDelay={Number(openDelay)}>
-			<HoverCard.Trigger href="#people/an" class="text-accent underline-offset-4 hover:underline">
+			<HoverCard.Trigger href="#people/an" class="text-link underline-offset-4 hover:underline">
 				@Nguyễn An
 			</HoverCard.Trigger>
 			<HoverCard.Content side={side as 'bottom'} class="w-72">
@@ -44,7 +44,7 @@
 		<HoverCard.Root openDelay={300}>
 			<HoverCard.Trigger
 				href="#people/an"
-				class="text-accent underline-offset-4 hover:underline"
+				class="text-link underline-offset-4 hover:underline"
 				data-testid="mention"
 			>
 				@Nguyễn An

@@ -6,7 +6,7 @@
 	const TONES = [
 		'text-foreground',
 		'text-muted',
-		'text-accent',
+		'text-link',
 		'text-danger',
 		'text-status-success',
 		'text-status-warning',

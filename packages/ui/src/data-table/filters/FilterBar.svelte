@@ -26,7 +26,7 @@
 {:else}
 	<div class="flex items-center gap-3 pb-2 text-xs text-muted" data-filter-bar="true">
 		{#if total !== undefined}<span>{uiText.current.filteredCount(shown, total)}</span>{/if}
-		<button type="button" class="text-accent hover:underline" onclick={onclear}>
+		<button type="button" class="text-link hover:underline" onclick={onclear}>
 			{uiText.current.clearFilters}
 		</button>
 	</div>

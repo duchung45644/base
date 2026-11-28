@@ -17,7 +17,7 @@
 				secondary: 'button button--secondary',
 				ghost: 'button button--ghost',
 				destructive: 'button button--danger-soft',
-				link: 'inline-flex items-center gap-1.5 text-sm font-medium text-accent underline-offset-4 outline-none hover:underline focus-visible:focus-ring disabled:status-disabled'
+				link: 'inline-flex items-center gap-1.5 text-sm font-medium text-link underline-offset-4 outline-none hover:underline focus-visible:focus-ring disabled:status-disabled'
 			},
 			size: {
 				default: 'button--md',

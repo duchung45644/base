@@ -9,6 +9,7 @@
 	"description": "EIOL design system: tokens, shadcn-svelte parts, confirm, FormDialog, DataTable. Knows nothing of the app.",
 	"exports": {
 		"./styles.css": "./src/styles.css",
+		"./themes/*.css": "./src/themes/*.css",
 		"./tokens.css": "./src/tokens.css",
 		"./*": {
 			"types": "./src/*/index.ts",

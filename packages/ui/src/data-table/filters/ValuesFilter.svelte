@@ -42,10 +42,10 @@
 		aria-label={uiText.current.search}
 	/>
 	<div class="flex gap-3 text-xs">
-		<button type="button" class="text-accent hover:underline" onclick={() => selectShown(true)}>
+		<button type="button" class="text-link hover:underline" onclick={() => selectShown(true)}>
 			{uiText.current.selectAll}
 		</button>
-		<button type="button" class="text-accent hover:underline" onclick={() => selectShown(false)}>
+		<button type="button" class="text-link hover:underline" onclick={() => selectShown(false)}>
 			{uiText.current.selectNone}
 		</button>
 	</div>

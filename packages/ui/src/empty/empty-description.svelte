@@ -14,7 +14,7 @@
 	bind:this={ref}
 	data-slot="empty-description"
 	class={cn(
-		'text-sm/relaxed text-muted [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-accent',
+		'text-sm/relaxed text-muted [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-link',
 		className
 	)}
 	{...restProps}
