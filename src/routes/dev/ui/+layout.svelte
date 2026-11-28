@@ -4,7 +4,7 @@
 	import { filterCatalog } from './catalog.ts';
 	import CatalogSidebar from './catalog/CatalogSidebar.svelte';
 	import LanguageSwitch from './catalog/LanguageSwitch.svelte';
-	import ThemePicker from './catalog/ThemePicker.svelte';
+	import ThemePicker from './catalog/themes/ThemePicker.svelte';
 	import ThemeToggle from './catalog/ThemeToggle.svelte';
 	import type { LayoutProps } from './$types';
 
