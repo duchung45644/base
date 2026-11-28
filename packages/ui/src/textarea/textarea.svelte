@@ -48,7 +48,7 @@
 	data-auto-grow={autoGrow ? '' : undefined}
 	{rows}
 	class={cn(
-		'flex w-full min-w-0 resize-y rounded-md border border-input bg-transparent px-2.5 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-70 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive md:text-sm dark:bg-input/30 dark:aria-invalid:border-destructive dark:aria-invalid:ring-destructive',
+		'flex w-full min-w-0 resize-y rounded-field border-(length:--field-border-width) border-input bg-field px-2.5 py-2 text-base shadow-field transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-70 aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-destructive md:text-sm dark:bg-input/30 dark:aria-invalid:border-destructive dark:aria-invalid:ring-destructive',
 		autoGrow && 'resize-none',
 		className
 	)}
