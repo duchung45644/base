@@ -70,7 +70,7 @@
 		onkeydown={handleKeydown}
 	/>
 	<Command.List aria-busy={remote?.isLoading || undefined}>
-		<div role="status" class="text-sm text-muted-foreground empty:hidden" class:py-6={status}>
+		<div role="status" class="text-sm text-muted empty:hidden" class:py-6={status}>
 			{#if status}<p class="text-center">{status}</p>{/if}
 		</div>
 		{#each shown as option (option.value)}
@@ -84,7 +84,7 @@
 				<span class="grid min-w-0">
 					<span class="truncate">{option.label}</span>
 					{#if option.description}
-						<span class="truncate text-xs text-muted-foreground">{option.description}</span>
+						<span class="truncate text-xs text-muted">{option.description}</span>
 					{/if}
 				</span>
 			</Command.Item>

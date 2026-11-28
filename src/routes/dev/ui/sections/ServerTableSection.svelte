@@ -67,7 +67,7 @@
 
 <section class="grid gap-4" aria-labelledby="server-table-title">
 	<h2 id="server-table-title" class="text-lg font-semibold">Server-paged table</h2>
-	<p class="text-sm text-muted-foreground">
+	<p class="text-sm text-muted">
 		300 rows behind a fake endpoint with 300 ms latency · requests:
 		<b data-testid="server-requests">{requests.join(' · ')}</b>
 	</p>

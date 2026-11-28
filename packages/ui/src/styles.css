@@ -1,4 +1,13 @@
-/* Everything the design system needs in the app's stylesheet: animations and tokens.
-   Import after Tailwind:  @import 'tailwindcss'; @import '@eiol/ui/styles.css'; */
+/* Everything the design system needs in the app's stylesheet: animations, HeroUI's foundation
+   and our tokens. Import after Tailwind:  @import 'tailwindcss'; @import '@eiol/ui/styles.css';
+   HeroUI's own index.css is not used: it imports Tailwind a second time and every component's
+   CSS; parts take their component CSS one by one as they move onto it. */
 @import 'tw-animate-css';
+@import '@heroui/styles/base/base.css' layer(base);
+@import '@heroui/styles/base/scrollbar.css' layer(base);
+@import '@heroui/styles/themes/shared/theme.css';
+@import '@heroui/styles/themes/default/variables.css' layer(theme);
+@import '@heroui/styles/utilities';
+@import '@heroui/styles/variants';
+/* Last: its values, colour list, radius steps and dark variant win over HeroUI's. */
 @import './tokens.css';

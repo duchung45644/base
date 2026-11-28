@@ -35,7 +35,7 @@
 						bind:value={assignee}
 					/>{/snippet}
 			</FormField>
-			<p class="mt-2 text-xs text-muted-foreground">value: {assignee ?? 'null'}</p>
+			<p class="mt-2 text-xs text-muted">value: {assignee ?? 'null'}</p>
 		</div>
 	</Example>
 
@@ -44,7 +44,7 @@
 			<FormField label="Watchers">
 				{#snippet children(props)}<PersonMultiPicker {...props} bind:value={watchers} />{/snippet}
 			</FormField>
-			<p class="mt-2 text-xs text-muted-foreground">value: {watchers.join(', ') || '[]'}</p>
+			<p class="mt-2 text-xs text-muted">value: {watchers.join(', ') || '[]'}</p>
 		</div>
 	</Example>
 
@@ -54,5 +54,5 @@
 		</div>
 	</Example>
 {:else}
-	<p class="text-sm text-muted-foreground">Starting the fake backend…</p>
+	<p class="text-sm text-muted">Starting the fake backend…</p>
 {/if}

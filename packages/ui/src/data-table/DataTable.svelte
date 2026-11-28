@@ -319,7 +319,7 @@
 		aria-activedescendant={rowDomId(activeIndex)}
 		aria-busy={loading || undefined}
 		tabindex="0"
-		class="relative min-h-0 flex-1 overflow-auto rounded-lg border border-border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+		class="relative min-h-0 flex-1 overflow-auto rounded-lg border border-border focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none"
 		onkeydown={keys.handle}
 	>
 		<DataTableHeader
@@ -339,7 +339,7 @@
 		{:else if controls.filtersActive && matchIds.length === 0}
 			<FilterBar noMatches onclear={() => controls.clearFilters()} />
 		{:else if items.length === 0}
-			<div class="flex min-h-32 items-center justify-center p-6 text-sm text-muted-foreground">
+			<div class="flex min-h-32 items-center justify-center p-6 text-sm text-muted">
 				{#if empty}{@render empty()}{:else}{uiText.current.noRows}{/if}
 			</div>
 		{:else}

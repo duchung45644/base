@@ -12,7 +12,7 @@
 	<Card.Header>
 		<Card.Title>{m.task_list_title()}</Card.Title>
 		<Card.Action>
-			<Label class="text-sm font-normal text-muted-foreground">
+			<Label class="text-sm font-normal text-muted">
 				<Checkbox bind:checked={view.hideDone} />
 				{m.task_list_hide_done()}
 			</Label>
@@ -20,9 +20,9 @@
 	</Card.Header>
 	<Card.Content>
 		{#if view.tasks.isPending}
-			<p class="text-muted-foreground">{m.common_loading()}</p>
+			<p class="text-muted">{m.common_loading()}</p>
 		{:else if view.listError}
-			<p role="alert" class="text-destructive">{view.listError}</p>
+			<p role="alert" class="text-danger">{view.listError}</p>
 		{:else}
 			<ul class="space-y-2">
 				{#each view.visibleTasks as task (task.id)}
@@ -34,14 +34,14 @@
 								aria-label={m.task_list_toggle_done({ title: task.title })}
 							/>
 							{task.title}
-							<span class="text-xs text-muted-foreground">{task.dueDate}</span>
+							<span class="text-xs text-muted">{task.dueDate}</span>
 						</Label>
 					</li>
 				{/each}
 			</ul>
 		{/if}
 		{#if view.toggleError}
-			<p role="alert" class="mt-3 text-sm text-destructive">{view.toggleError}</p>
+			<p role="alert" class="mt-3 text-sm text-danger">{view.toggleError}</p>
 		{/if}
 	</Card.Content>
 </Card.Root>

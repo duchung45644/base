@@ -75,7 +75,7 @@
 		autofocus
 		aria-label="Assignee name"
 		value={String(value ?? '')}
-		class="h-7 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm"
+		class="h-7 w-full min-w-0 rounded-md border border-field-border bg-background px-2 text-sm"
 		onkeydown={(event) => {
 			if (event.key === 'Enter') commit(event.currentTarget.value);
 			else if (event.key === 'Escape') cancel();
@@ -85,7 +85,7 @@
 
 <section class="grid gap-4" aria-labelledby="tree-table-title">
 	<h2 id="tree-table-title" class="text-lg font-semibold">Data table: groups and tree</h2>
-	<p class="text-sm text-muted-foreground">
+	<p class="text-sm text-muted">
 		Grouped by status; even rows load 3 sub-items after a delay ({FLAKY_ID} fails the first time). Drag
 		the handle or Alt+↑/↓ to move; "+" between rows adds ("{FAILING_TEXT}" fails) · selected:
 		<b data-testid="tree-selected">{selectedIds.length}</b> · last move:

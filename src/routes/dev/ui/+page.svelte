@@ -8,7 +8,7 @@
 
 <header class="grid gap-2">
 	<h1 class="text-2xl font-semibold">@eiol/ui catalog</h1>
-	<p class="text-muted-foreground">
+	<p class="text-muted">
 		Every part of the design system, one page each, to look at and try. A component added to
 		packages/ui without a page here fails the unit tests.
 	</p>
@@ -24,7 +24,7 @@
 						href={resolve('/dev/ui/[group]/[name]', { group, name: item.id })}
 						class="block h-full"
 					>
-						<Card.Root class="h-full transition-colors hover:bg-accent">
+						<Card.Root class="h-full transition-colors hover:bg-default">
 							<Card.Header>
 								<Card.Title>{item.title}</Card.Title>
 								<Card.Description>{item.description}</Card.Description>

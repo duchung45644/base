@@ -19,7 +19,7 @@
 	aria-label={uiText.current.addRow}
 	title={uiText.current.addRow}
 	data-gap-add="true"
-	class="peer absolute left-1 z-20 flex size-6 -translate-y-1/2 items-center justify-center rounded-md border border-border bg-background text-foreground shadow-sm hover:bg-muted"
+	class="peer absolute left-1 z-20 flex size-6 -translate-y-1/2 items-center justify-center rounded-md border border-border bg-background text-foreground shadow-sm hover:bg-default"
 	style:top="{top}px"
 	onclick={onadd}
 >
@@ -27,7 +27,7 @@
 </button>
 <div
 	aria-hidden="true"
-	class="pointer-events-none absolute left-0 z-10 hidden h-0.5 -translate-y-1/2 bg-primary peer-hover:block"
+	class="pointer-events-none absolute left-0 z-10 hidden h-0.5 -translate-y-1/2 bg-accent peer-hover:block"
 	style:top="{top}px"
 	style:width="var(--dt-width)"
 ></div>

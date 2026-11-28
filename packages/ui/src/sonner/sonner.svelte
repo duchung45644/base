@@ -9,21 +9,21 @@
 
 	let { ...restProps }: SonnerProps = $props();
 
-	// The raw tokens (--popover, --success…), not Tailwind's --color-*: `@theme inline` never
-	// emits those as CSS variables, so var(--color-popover) resolved to nothing and every toast
+	// The raw tokens (--overlay, --status-success…), not Tailwind's --color-*: `@theme inline` never
+	// emits those as CSS variables, so var(--color-overlay) resolved to nothing and every toast
 	// was transparent.
 	// Each kind of toast takes its colour from the status tokens (the same ones as group pills
 	// and badges): the token as text and border on a light tint of it over the popover colour.
 	const tint = (token: string, percent: number) =>
-		`color-mix(in oklab, var(--${token}) ${percent}%, var(--popover))`;
+		`color-mix(in oklab, var(--${token}) ${percent}%, var(--overlay))`;
 	const tone = (kind: string, token: string) =>
 		`--${kind}-bg: ${tint(token, 10)}; --${kind}-border: ${tint(token, 35)}; --${kind}-text: var(--${token});`;
 	const TONE_STYLE = [
-		'--normal-bg: var(--popover); --normal-text: var(--popover-foreground); --normal-border: var(--border);',
-		tone('success', 'success'),
-		tone('info', 'info'),
-		tone('warning', 'warning'),
-		tone('error', 'destructive')
+		'--normal-bg: var(--overlay); --normal-text: var(--overlay-foreground); --normal-border: var(--border);',
+		tone('success', 'status-success'),
+		tone('info', 'status-info'),
+		tone('warning', 'status-warning'),
+		tone('error', 'danger')
 	].join(' ');
 </script>
 

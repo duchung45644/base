@@ -32,7 +32,7 @@
 
 <div class="grid grid-cols-2 gap-2">
 	{#each [uiText.current.from, uiText.current.to] as label, index (label)}
-		<label class="grid gap-1 text-xs text-muted-foreground">
+		<label class="grid gap-1 text-xs text-muted">
 			{label}
 			<Input
 				type={dates ? 'date' : 'number'}

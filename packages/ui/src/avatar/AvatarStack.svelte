@@ -54,7 +54,7 @@
 							tabindex={0}
 							role="img"
 							aria-label={uiText.current.morePeople(hidden.length)}
-							class="outline-none focus-visible:ring-2 focus-visible:ring-ring"
+							class="outline-none focus-visible:ring-2 focus-visible:ring-focus"
 						>
 							+{hidden.length}
 						</GroupCount>

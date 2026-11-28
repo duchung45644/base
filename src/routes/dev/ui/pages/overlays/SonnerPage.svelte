@@ -72,7 +72,7 @@
 	{#each KINDS as kind (kind.label)}
 		<Button variant="outline" onclick={kind.show}>{kind.label}</Button>
 	{/each}
-	<span class="text-sm text-muted-foreground" data-testid="toast-undone">Undone: {undone}</span>
+	<span class="text-sm text-muted" data-testid="toast-undone">Undone: {undone}</span>
 </Example>
 
 <Example title="notifyUndo(): delete at once, Undo for 8 seconds">
@@ -89,7 +89,7 @@
 </Example>
 
 <section class="grid gap-2 text-sm">
-	<h2 class="text-sm font-semibold text-muted-foreground">Conventions</h2>
+	<h2 class="text-sm font-semibold text-muted">Conventions</h2>
 	<ul class="grid list-disc gap-1 pl-5">
 		<li>Success closes itself after about 4 seconds; errors stay longer (or until closed).</li>
 		<li>After deleting or moving, show an "Undo" toast instead of asking first (Linear, Gmail).</li>
@@ -99,7 +99,5 @@
 		</li>
 		<li>Words come from messages/, never literals: <code>toast.success(m.task_saved())</code>.</li>
 	</ul>
-	<p class="text-muted-foreground">
-		Full text: packages/ui/README.md, section "Toast conventions".
-	</p>
+	<p class="text-muted">Full text: packages/ui/README.md, section "Toast conventions".</p>
 </section>

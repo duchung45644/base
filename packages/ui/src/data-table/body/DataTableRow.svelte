@@ -94,7 +94,7 @@
 			tabindex={-1}
 			aria-label={uiText.current.dragHandle}
 			data-drag-handle="true"
-			class="absolute top-0 left-0 flex h-full w-3.5 cursor-grab touch-none items-center justify-center text-muted-foreground opacity-0 group-hover:opacity-100 active:cursor-grabbing"
+			class="absolute top-0 left-0 flex h-full w-3.5 cursor-grab touch-none items-center justify-center text-muted opacity-0 group-hover:opacity-100 active:cursor-grabbing"
 			onpointerdown={ondragstart}
 			onclick={(event: MouseEvent) => event.stopPropagation()}
 		>
@@ -116,7 +116,7 @@
 	aria-expanded={tree?.expandable ? tree.expanded : undefined}
 	aria-setsize={tree?.siblingCount}
 	aria-posinset={tree?.position}
-	class="group absolute left-0 grid cursor-pointer border-b border-border text-sm hover:bg-muted/50 data-[active=true]:bg-accent data-[dragging=true]:opacity-50 data-[drop-into=true]:bg-primary/10 data-[drop-into=true]:ring-2 data-[drop-into=true]:ring-primary data-[drop-into=true]:ring-inset data-[filter-context=true]:text-muted-foreground data-[selected=true]:bg-primary/5"
+	class="group absolute left-0 grid cursor-pointer border-b border-border text-sm hover:bg-default/50 data-[active=true]:bg-default data-[dragging=true]:opacity-50 data-[drop-into=true]:bg-accent/10 data-[drop-into=true]:ring-2 data-[drop-into=true]:ring-accent data-[drop-into=true]:ring-inset data-[filter-context=true]:text-muted data-[selected=true]:bg-accent/5"
 	data-active={active}
 	data-selected={selected}
 	data-dragging={dragging}
@@ -164,7 +164,7 @@
 			aria-busy={pending ? true : undefined}
 			aria-invalid={failure ? true : undefined}
 			title={failure}
-			class="flex min-w-0 items-center px-3 aria-invalid:ring-2 aria-invalid:ring-destructive aria-invalid:ring-inset data-[active-cell=true]:ring-2 data-[active-cell=true]:ring-ring data-[active-cell=true]:ring-inset {alignClass[
+			class="flex min-w-0 items-center px-3 aria-invalid:ring-2 aria-invalid:ring-danger aria-invalid:ring-inset data-[active-cell=true]:ring-2 data-[active-cell=true]:ring-focus data-[active-cell=true]:ring-inset {alignClass[
 				column?.align ?? 'start'
 			]} {cellIndex === 0 ? 'relative' : ''}"
 			style={buildPinnedStyle(
@@ -181,7 +181,7 @@
 						<button
 							type="button"
 							tabindex={-1}
-							class="mr-1 flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-muted data-[failed=true]:text-destructive"
+							class="mr-1 flex size-5 items-center justify-center rounded text-muted hover:bg-default data-[failed=true]:text-danger"
 							aria-label={tree.failed
 								? uiText.current.loadFailed
 								: tree.expanded

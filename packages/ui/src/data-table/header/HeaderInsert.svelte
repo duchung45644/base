@@ -16,7 +16,7 @@
 
 <DropdownMenu.Root>
 	<DropdownMenu.Trigger
-		class="absolute top-1/2 -right-2 z-30 flex size-4 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-muted-foreground opacity-0 shadow-xs group-hover/header:opacity-100 hover:text-foreground focus-visible:opacity-100 data-[state=open]:opacity-100"
+		class="absolute top-1/2 -right-2 z-30 flex size-4 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-muted opacity-0 shadow-xs group-hover/header:opacity-100 hover:text-foreground focus-visible:opacity-100 data-[state=open]:opacity-100"
 		aria-label={uiText.current.insertColumn}
 		data-insert-column="true"
 	>

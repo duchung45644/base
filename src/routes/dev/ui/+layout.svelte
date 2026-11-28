@@ -19,7 +19,7 @@
 	>
 		<span class="font-semibold">UI catalog</span>
 		<label class="relative ml-auto w-full max-w-64">
-			<Search class="absolute top-1/2 left-2 size-4 -translate-y-1/2 text-muted-foreground" />
+			<Search class="absolute top-1/2 left-2 size-4 -translate-y-1/2 text-muted" />
 			<Input type="search" placeholder="Search components" bind:value={query} class="h-8 pl-8" />
 		</label>
 		<ThemeToggle />

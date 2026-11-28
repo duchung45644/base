@@ -2,10 +2,10 @@
 	export type ProgressTone = 'default' | 'success' | 'warning' | 'destructive';
 
 	const TONES: Record<ProgressTone, string> = {
-		default: 'bg-primary',
-		success: 'bg-success',
-		warning: 'bg-warning',
-		destructive: 'bg-destructive'
+		default: 'bg-accent',
+		success: 'bg-status-success',
+		warning: 'bg-status-warning',
+		destructive: 'bg-danger'
 	};
 </script>
 
@@ -37,7 +37,7 @@
 	data-slot="progress"
 	data-tone={tone}
 	class={cn(
-		'relative flex h-1.5 w-full items-center overflow-x-hidden rounded-full bg-muted',
+		'relative flex h-1.5 w-full items-center overflow-x-hidden rounded-full bg-default',
 		className
 	)}
 	value={value ?? null}

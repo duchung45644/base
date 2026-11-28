@@ -23,7 +23,7 @@
 	<ScrollArea orientation="horizontal" class="w-full max-w-md rounded-md border border-border">
 		<div class="flex w-max gap-3 p-4">
 			{#each CARDS as card (card)}
-				<div class="flex h-20 w-32 items-center justify-center rounded-md bg-muted text-sm">
+				<div class="flex h-20 w-32 items-center justify-center rounded-md bg-default text-sm">
 					{card}
 				</div>
 			{/each}
@@ -35,7 +35,7 @@
 	<ScrollArea orientation="both" class="h-48 w-full max-w-md rounded-md border border-border">
 		<div class="grid w-[48rem] grid-cols-6 gap-2 p-4">
 			{#each Array.from({ length: 60 }, (_, index) => index + 1) as cell (cell)}
-				<div class="rounded-md bg-muted p-3 text-center text-sm">{cell}</div>
+				<div class="rounded-md bg-default p-3 text-center text-sm">{cell}</div>
 			{/each}
 		</div>
 	</ScrollArea>
