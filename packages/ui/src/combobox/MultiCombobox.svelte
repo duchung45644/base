@@ -2,6 +2,7 @@
 	import ChevronsUpDownIcon from '@lucide/svelte/icons/chevrons-up-down';
 	import XIcon from '@lucide/svelte/icons/x';
 	import { mergeProps } from 'bits-ui';
+	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import { cn } from '../cn/index.ts';
 	import * as Popover from '../popover/index.ts';
@@ -19,6 +20,10 @@
 		search?: SearchOptions;
 		placeholder?: string;
 		searchPlaceholder?: string;
+		/** The list's line when nothing matches (default: the library's "No results"). */
+		emptyText?: string;
+		/** Drawn before each option's label in the list and the trigger: an avatar, an icon. */
+		leading?: Snippet<[ComboboxOption]>;
 		clearable?: boolean;
 		onvaluechange?: (value: string[]) => void;
 	};
@@ -29,6 +34,8 @@
 		search,
 		placeholder,
 		searchPlaceholder,
+		emptyText,
+		leading,
 		clearable = true,
 		disabled = false,
 		onvaluechange,
@@ -86,9 +93,10 @@
 							{#each chips as chip (chip.value)}
 								<span
 									data-slot="combobox-chip"
-									class="max-w-40 truncate rounded-sm bg-secondary px-1.5 py-0.5 text-xs text-secondary-foreground"
+									class="flex max-w-40 items-center gap-1 rounded-sm bg-secondary px-1.5 py-0.5 text-xs text-secondary-foreground"
 								>
-									{chip.label}
+									{@render leading?.(chip)}
+									<span class="truncate">{chip.label}</span>
 								</span>
 							{/each}
 						</span>
@@ -102,6 +110,8 @@
 				{options}
 				{search}
 				{searchPlaceholder}
+				{emptyText}
+				{leading}
 				selected={value}
 				onpick={toggle}
 				onbackspace={() => value.length > 0 && setValue(value.slice(0, -1))}
