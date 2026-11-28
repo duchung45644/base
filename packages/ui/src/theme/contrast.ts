@@ -1,5 +1,5 @@
-// WCAG 2 contrast between two colours, for the colours page. The browser resolves the token
-// (any CSS colour, alpha included) by painting it over the background on a 1×1 canvas.
+// WCAG 2 contrast between two colours: the catalog's colours page shows it and
+// tokens.contrast.test.ts enforces it for every theme.
 
 export type Rgb = readonly [number, number, number];
 
@@ -24,19 +24,4 @@ export function formatContrastLevel(ratio: number): string {
 	if (ratio >= 4.5) return 'AA';
 	if (ratio >= 3) return 'AA large';
 	return 'fail';
-}
-
-/** The token painted over the background token, as the screen shows it. */
-export function readTokenOverBackground(token: string, background: string): Rgb {
-	const canvas = document.createElement('canvas');
-	canvas.width = canvas.height = 1;
-	const context = canvas.getContext('2d', { willReadFrequently: true });
-	if (!context) return [0, 0, 0];
-	const styles = getComputedStyle(document.documentElement);
-	for (const name of [background, token]) {
-		context.fillStyle = styles.getPropertyValue(`--${name}`).trim();
-		context.fillRect(0, 0, 1, 1);
-	}
-	const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
-	return [r, g, b];
 }
