@@ -86,7 +86,7 @@
 							{selected?.label ?? value ?? placeholder ?? uiText.current.choose}
 						</span>
 					</span>
-					<ChevronsUpDownIcon class="size-4 shrink-0 text-muted" />
+					<ChevronsUpDownIcon data-slot="select-default-indicator" class="select__indicator" />
 				</button>
 			{/snippet}
 		</Popover.Trigger>

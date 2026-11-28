@@ -5,7 +5,7 @@
 </script>
 
 <Example title="Full card">
-	<Card.Root class="w-full max-w-sm">
+	<Card.Root class="w-full max-w-sm self-start">
 		<Card.Header>
 			<Card.Title>Quarterly plan</Card.Title>
 			<Card.Description>12 tasks · due 31/12</Card.Description>
@@ -17,7 +17,7 @@
 			<Button>Open</Button>
 		</Card.Footer>
 	</Card.Root>
-	<Card.Root class="w-full max-w-sm">
+	<Card.Root class="w-full max-w-sm self-start">
 		<Card.Header>
 			<Card.Title>A title long enough to wrap onto a second line inside the card</Card.Title>
 		</Card.Header>
