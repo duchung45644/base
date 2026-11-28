@@ -51,6 +51,20 @@
 	--shadow-xl: 0px 4px 8px -1px hsl(0 0% 0% / 0.1), 0px 8px 10px -2px hsl(0 0% 0% / 0.1);
 	--shadow-2xl: 0px 4px 8px -1px hsl(0 0% 0% / 0.25);
 	--tracking-normal: 0em;
+	/* HeroUI's shape (@heroui/styles 3.2.8, themes/default/variables.css): pill buttons,
+	   12px fields on white, cards and menus without an outline, lifted by soft shadows. The
+	   field keeps a 1px edge that HeroUI drops: white on this page is 1.07:1, and WCAG 1.4.11
+	   needs 3:1 to see where the field is. */
+	--button-radius: 1.5rem;
+	--field-radius: 0.75rem;
+	--field: oklch(1 0 0);
+	--field-shadow:
+		0 2px 4px 0 rgb(0 0 0 / 0.04), 0 1px 2px 0 rgb(0 0 0 / 0.06), 0 0 1px 0 rgb(0 0 0 / 0.06);
+	--surface-ring-width: 0px;
+	--surface-shadow:
+		0 2px 4px 0 rgb(0 0 0 / 0.04), 0 1px 2px 0 rgb(0 0 0 / 0.06), 0 0 1px 0 rgb(0 0 0 / 0.06);
+	--overlay-shadow:
+		0 2px 8px 0 rgb(0 0 0 / 0.06), 0 -6px 12px 0 rgb(0 0 0 / 0.03), 0 14px 28px 0 rgb(0 0 0 / 0.08);
 }
 
 :root[data-theme='hero'].dark {
@@ -98,4 +112,9 @@
 	--shadow-xl: 0px 4px 8px -1px hsl(0 0% 0% / 0.1), 0px 8px 10px -2px hsl(0 0% 0% / 0.1);
 	--shadow-2xl: 0px 4px 8px -1px hsl(0 0% 0% / 0.25);
 	--info: oklch(0.767 0.165 254.624);
+	/* HeroUI dark: no surface shadow, overlays outlined by a faint inner highlight. */
+	--field: transparent;
+	--field-shadow: none;
+	--surface-shadow: none;
+	--overlay-shadow: inset 0 0 1px 0 rgb(255 255 255 / 0.3);
 }

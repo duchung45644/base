@@ -24,6 +24,13 @@ function readBlock(css: string, selector: string): Map<string, Linear> {
 	return tokens;
 }
 
+/** The field's edge width in this block, when it sets one. */
+function readFieldBorder(css: string, selector: string): string | undefined {
+	const start = css.indexOf(`${selector} {`);
+	const body = css.slice(start, css.indexOf('}', start));
+	return /--field-border-width:\s*([^;]+);/.exec(body)?.[1].trim();
+}
+
 function oklchToLinear(lightness: number, chroma: number, hue: number): Linear {
 	const a = chroma * Math.cos((hue * Math.PI) / 180);
 	const b = chroma * Math.sin((hue * Math.PI) / 180);
@@ -54,19 +61,34 @@ const TONES = ['destructive', 'success', 'warning', 'info'];
 // The strongest tint any part paints under tone text (destructive button hover, badges).
 const STRONGEST_TINT = 0.2;
 
-const CASES: [string, Map<string, Linear>][] = [
-	['default light', readBlock(TOKENS, ':root')],
-	['default dark', new Map([...readBlock(TOKENS, ':root'), ...readBlock(TOKENS, '.dark')])]
+type Case = [name: string, tokens: Map<string, Linear>, fieldBorder: string];
+
+const DEFAULT_BORDER = readFieldBorder(TOKENS, ':root') ?? '1px';
+const CASES: Case[] = [
+	['default light', readBlock(TOKENS, ':root'), DEFAULT_BORDER],
+	[
+		'default dark',
+		new Map([...readBlock(TOKENS, ':root'), ...readBlock(TOKENS, '.dark')]),
+		readFieldBorder(TOKENS, '.dark') ?? DEFAULT_BORDER
+	]
 ];
 for (const file of THEME_FILES) {
 	const css = readFileSync(new URL(file, THEMES_DIR), 'utf8');
 	const name = file.replace('.css', '');
-	const light = new Map([...CASES[0][1], ...readBlock(css, `:root[data-theme='${name}']`)]);
-	const dark = new Map([...CASES[1][1], ...readBlock(css, `:root[data-theme='${name}'].dark`)]);
-	CASES.push([`${name} light`, light], [`${name} dark`, dark]);
+	const lightSelector = `:root[data-theme='${name}']`;
+	const darkSelector = `${lightSelector}.dark`;
+	const lightBorder = readFieldBorder(css, lightSelector) ?? DEFAULT_BORDER;
+	CASES.push(
+		[`${name} light`, new Map([...CASES[0][1], ...readBlock(css, lightSelector)]), lightBorder],
+		[
+			`${name} dark`,
+			new Map([...CASES[1][1], ...readBlock(css, darkSelector)]),
+			readFieldBorder(css, darkSelector) ?? lightBorder
+		]
+	);
 }
 
-describe.each(CASES)('%s tokens', (_name, tokens) => {
+describe.each(CASES)('%s tokens', (_name, tokens, fieldBorder) => {
 	const get = (name: string): Linear => {
 		const value = tokens.get(name);
 		if (!value) throw new Error(`Token --${name} missing`);
@@ -87,6 +109,13 @@ describe.each(CASES)('%s tokens', (_name, tokens) => {
 	it('primary and secondary buttons are readable', () => {
 		expect(ratio('primary-foreground', 'primary')).toBeGreaterThanOrEqual(TEXT);
 		expect(ratio('secondary-foreground', 'secondary')).toBeGreaterThanOrEqual(TEXT);
+	});
+
+	// A theme may drop the field's edge (HeroUI does) only when the field's own fill still
+	// shows where it is: 3:1 against the page (WCAG 1.4.11).
+	it('a field without an edge is still visible', () => {
+		if (parseFloat(fieldBorder) > 0) return;
+		expect(ratio('field', 'background')).toBeGreaterThanOrEqual(EDGE);
 	});
 
 	it('input edge and focus ring stand out from the surfaces', () => {
