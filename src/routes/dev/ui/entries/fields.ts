@@ -29,5 +29,12 @@ export const FIELDS: readonly CatalogEntry[] = [
 		'Time input',
 		'Native time control with minute steps; fits FormField and its aria-* wiring.',
 		"import { TimeInput } from '@eiol/ui/time-input';"
+	),
+	entry(
+		'fields',
+		'mention',
+		'Mention input',
+		'Type @ to search people and insert a mention; keyboard and screen reader friendly.',
+		"import { MentionInput } from '@eiol/ui/mention';"
 	)
 ];

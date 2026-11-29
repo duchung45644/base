@@ -34,6 +34,13 @@ export const DATA: readonly CatalogEntry[] = [
 	),
 	entry(
 		'data',
+		'kanban',
+		'Kanban board',
+		'Columns of cards: drag or Alt+Arrow keys move a card; the caller owns the order.',
+		"import { KanbanBoard, type BoardCard } from '@eiol/ui/kanban';"
+	),
+	entry(
+		'data',
 		'notification-item',
 		'Notification item',
 		'A notification row with unread state, avatar, link and mark-as-read action.',
