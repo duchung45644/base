@@ -126,6 +126,10 @@
 	   28/11/2026; themeContrast.ts records it. Surfaces are lifted by shadow, not a ring. */
 	--field-border-width: 0px;
 	--surface-ring-width: 0px;
+	--motion-fast: 150ms;
+	--motion-panel: 200ms;
+	--ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
 }
 
 .dark {
@@ -271,5 +275,18 @@
 @layer base {
 	body {
 		letter-spacing: var(--tracking-normal);
+	}
+}
+
+/* WCAG 2.3.3: movement can cause nausea and vestibular disorders. A user who asks for less
+   motion keeps every state change, but gets it without the animation. */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
 	}
 }
