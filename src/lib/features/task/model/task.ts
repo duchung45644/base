@@ -4,6 +4,13 @@ import type { Task, TaskStatus } from '../../../api/generated/task/model/index.t
 
 export type { Task, TaskPage, TaskStatus } from '../../../api/generated/task/model/index.ts';
 
+/** A due date is a calendar day, not an instant: parsed as local midnight so no time zone
+ * moves it to the day before. */
+export function parseDueDate(dueDate: string): Date {
+	const [year, month, day] = dueDate.split('-').map(Number);
+	return new Date(year, month - 1, day);
+}
+
 export function isDone(task: Task): boolean {
 	return task.status.category === 'done';
 }

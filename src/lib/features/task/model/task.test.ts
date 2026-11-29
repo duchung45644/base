@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findToggleTarget, type Task, type TaskStatus } from './task.ts';
+import { findToggleTarget, parseDueDate, type Task, type TaskStatus } from './task.ts';
 
 const TODO: TaskStatus = { id: 'st_todo', name: 'To do', category: 'todo' };
 const DOING: TaskStatus = { id: 'st_doing', name: 'Doing', category: 'in_progress' };
@@ -20,5 +20,12 @@ describe('findToggleTarget', () => {
 	it('has no target when the server allows neither', () => {
 		expect(findToggleTarget(taskWith(TODO, [DOING]))).toBeNull();
 		expect(findToggleTarget(taskWith(DONE, []))).toBeNull();
+	});
+});
+
+describe('parseDueDate', () => {
+	it('keeps the calendar day in every time zone', () => {
+		const date = parseDueDate('2026-12-01');
+		expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([2026, 11, 1]);
 	});
 });

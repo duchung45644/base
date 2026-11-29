@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { CalendarAgenda } from '#lib/features/calendar/index.ts';
-	import { TaskList } from '#lib/features/task/index.ts';
+	import { TaskList, TaskPeek } from '#lib/features/task/index.ts';
 	import { Button } from '@eiol/ui/button';
 
 	// Dev only, loaded on demand so the fake backend never reaches the production bundle.
@@ -18,3 +18,4 @@
 {/if}
 <TaskList />
 <CalendarAgenda />
+<TaskPeek />

@@ -3,9 +3,17 @@
 	import * as Card from '@eiol/ui/card';
 	import { Checkbox } from '@eiol/ui/checkbox';
 	import { Label } from '@eiol/ui/label';
+	import { resolve } from '$app/paths';
+	import { getWorkspace } from '#lib/core/session/session.svelte.ts';
 	import { TaskListState } from '../state/taskListState.svelte.ts';
 
 	const view = new TaskListState();
+
+	function peekHref(key: string) {
+		return resolve(`/(app)/[workspace]/tasks?task=${encodeURIComponent(key)}`, {
+			workspace: getWorkspace()
+		});
+	}
 </script>
 
 <Card.Root>
@@ -27,16 +35,17 @@
 			<ul class="space-y-2">
 				{#each view.visibleTasks as task (task.id)}
 					<li>
-						<Label class="font-normal">
+						<div class="flex items-center gap-2">
 							<Checkbox
 								checked={view.isDone(task)}
 								disabled={!view.canToggle(task)}
 								onCheckedChange={() => view.toggleDone(task)}
 								aria-label={m.task_list_toggle_done({ title: task.title })}
 							/>
-							{task.title}
+							<!-- A link, not a button: the peek is a URL (S-P7), so middle-click and copy work. -->
+							<a class="hover:underline" href={peekHref(task.key)}>{task.title}</a>
 							<span class="text-xs text-muted">{task.dueDate}</span>
-						</Label>
+						</div>
 					</li>
 				{/each}
 			</ul>
