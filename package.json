@@ -27,7 +27,7 @@
 		"theme:add": "node scripts/theme-add.mjs",
 		"i18n": "node scripts/compile-i18n.mjs",
 		"check:messages": "node scripts/check-messages.mjs",
-		"build:like-prod": "VITE_SENTRY_DSN=http://budget@example.invalid/1 VITE_APP_ENV=budget vite build",
+		"build:like-prod": "vite build --mode budget",
 		"ui:add": "node packages/ui/scripts/add-component.mjs"
 	},
 	"devDependencies": {

@@ -3,7 +3,7 @@
 // (header/, filters/, editing/…), as CLAUDE.md "Folders" says. `--self-test` proves the check
 // still bites, like the lint probes do.
 import { mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 const MAX_FILES = 12;
 const ROOTS = ['src', 'packages/ui/src'];
@@ -30,7 +30,8 @@ const isCounted = (name) => /\.(ts|js|svelte)$/.test(name) && !/\.test\.ts$/.tes
 export function findCrowdedFolders(roots) {
 	const crowded = [];
 	const walk = (dir) => {
-		const rel = relative('.', dir);
+		// Forward slashes on every OS: SKIP, SHADCN_PARTS and the self-test are written that way.
+		const rel = relative('.', dir).split(sep).join('/');
 		if (SKIP.includes(rel)) return;
 		const entries = readdirSync(dir);
 		const files = entries.filter((name) => statSync(join(dir, name)).isFile() && isCounted(name));
