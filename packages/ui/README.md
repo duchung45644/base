@@ -16,6 +16,18 @@ import { toast } from '@eiol/ui/sonner';
 @source '../packages/ui/src'; /* let Tailwind see the library's classes */
 ```
 
+## Motion
+
+Small changes take 150 ms (`--motion-fast`), panels and list moves 200 ms (`--motion-panel`);
+nothing ever exceeds 300 ms. Enter uses `--ease-enter` (ease-out), leave `--ease-exit` (ease-in),
+and only `opacity` and `transform` animate. All CSS animation and transition stops under
+`prefers-reduced-motion: reduce` (WCAG 2.3.3): the state change still happens, without the
+movement.
+
+Svelte's `flip` / `fade` transitions run in JS and never see that CSS rule. Import `MOTION_MS` and
+`prefersReducedMotion()` from `@eiol/ui/cn`, and pass a number — not a CSS variable — as the
+duration: `duration: prefersReducedMotion() ? 0 : MOTION_MS.fast` (or `.panel`).
+
 ## What it may and may not do
 
 - **Never imports the app** — no `#lib/...`, no SvelteKit `$app/...` (lint-enforced). It knows
