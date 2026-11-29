@@ -33,3 +33,6 @@ project.inlang/cache/
 
 # opencode per-task agents (scratch)
 .opencode/agent/impl-*
+.opencode/package.json
+.opencode/node_modules/
+.opencode/bun.lock
