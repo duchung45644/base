@@ -9,7 +9,7 @@
 	// (the public API); each maps onto HeroUI's. `link` is not a HeroUI button, so it keeps its
 	// own classes without the button box; `xs` has no HeroUI size and narrows `button--sm`.
 	export const buttonVariants = tv({
-		base: '',
+		base: 'transition-[transform,background-color,box-shadow] duration-(--motion-fast)',
 		variants: {
 			variant: {
 				default: 'button button--primary',
@@ -59,13 +59,16 @@
 		children,
 		...restProps
 	}: ButtonProps = $props();
+
+	// A disabled control must not react to a press; the transition itself still applies.
+	const activeScale = $derived(disabled ? '' : 'active:scale-[0.97]');
 </script>
 
 {#if href}
 	<a
 		bind:this={ref}
 		data-slot="button"
-		class={cn(buttonVariants({ variant, size }), className)}
+		class={cn(buttonVariants({ variant, size }), activeScale, className)}
 		href={disabled ? undefined : href}
 		aria-disabled={disabled}
 		role={disabled ? 'link' : undefined}
@@ -78,7 +81,7 @@
 	<button
 		bind:this={ref}
 		data-slot="button"
-		class={cn(buttonVariants({ variant, size }), className)}
+		class={cn(buttonVariants({ variant, size }), activeScale, className)}
 		{type}
 		{disabled}
 		{...restProps}

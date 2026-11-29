@@ -23,13 +23,16 @@
 			{...props}
 			{...mapDisabledState(props)}
 			class={cn(
-				'switch touch-target relative outline-none',
+				'switch touch-target relative transition duration-(--motion-fast) outline-none',
 				size === 'sm' ? 'switch--sm' : 'switch--md',
 				className
 			)}
 		>
 			<span data-slot="switch-control" class="switch__control">
-				<SwitchPrimitive.Thumb data-slot="switch-thumb" class="switch__thumb" />
+				<SwitchPrimitive.Thumb
+					data-slot="switch-thumb"
+					class="switch__thumb transition duration-(--motion-fast)"
+				/>
 			</span>
 		</button>
 	{/snippet}
