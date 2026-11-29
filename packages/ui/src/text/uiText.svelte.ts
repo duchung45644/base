@@ -78,6 +78,12 @@ export interface UiText {
 	showHiddenPath: string;
 	/** "3 more people" — the "+3" at the end of an avatar group. */
 	morePeople: (count: number) => string;
+	/** Read out after a card moves between columns. */
+	moveCard: (card: string, column: string) => string;
+	/** Screen reader name of a kanban column with its card count. */
+	columnCount: (column: string, count: number) => string;
+	/** Label of the mention suggestion list. */
+	mentionSuggestions: string;
 	resizeHandle: string;
 	/** BCP 47 tag of the user's language: month and weekday names in calendars. */
 	locale: string;
@@ -179,6 +185,9 @@ class UiTextStore {
 		breadcrumb: 'Breadcrumb',
 		showHiddenPath: 'Show hidden levels',
 		morePeople: (count) => `${count} more people`,
+		moveCard: (card, column) => `${card} moved to ${column}`,
+		columnCount: (column, count) => `${column}, ${count} cards`,
+		mentionSuggestions: 'People to mention',
 		resizeHandle: 'Drag to resize',
 		locale: 'en',
 		datePattern: 'mm/dd/yyyy',
