@@ -15,7 +15,10 @@ detailed review). Read it first; everything there applies to each task here.
   generated code, `package.json`, a shared `index.ts`) → give each such file to exactly one
   task, or do it first in a serial "base" task that lands before the fan-out.
 - Dependent steps stay in one task. Do not split a refactor that one spec change drives.
-- 2–4 tasks. More means more merge and review than it saves.
+- 2–4 tasks, each within the `opencode` skill's run size (≤ 10 files, one concern). More
+  means more merge and review than it saves.
+- Keep the hard part for Claude: tasks with framework lifecycle, routing or e2e tests stay
+  out of the fan-out (Claude does them, before or after).
 - Write one plan per task: `docs/plans/<job>/<task>.md`, plus `docs/plans/<job>/README.md`
   listing tasks, their Files, and the merge order. Commit on `feature/<job>`.
 - No split is clean → say so and fall back to the single-agent `opencode` skill.

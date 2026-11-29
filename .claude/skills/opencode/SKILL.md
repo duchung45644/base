@@ -12,8 +12,8 @@ opencode (`opencode run`) is installed globally. It does the typing; Claude plan
 - Read the code the task touches first. Write `docs/plans/<topic>.md`: goal, files, numbered
   steps (one commit each), tests to add, done criteria. Name exact paths — opencode models are
   weaker; vague steps produce wrong code.
-- Rules line in every plan: follow CLAUDE.md, commit only when `npm run verify` exits 0, no AI
-  attribution in commits, never push, write `docs/plans/<topic>.STATUS.md` at the end
+- Rules line in every plan: follow CLAUDE.md, run the step's own check, then commit with the
+  step's exact message (no AI attribution) before starting the next step, never push, write `docs/plans/<topic>.STATUS.md` at the end
   (commits, commands run + results, what was skipped).
 - Each step lists **Files** (exact paths to edit/create) and **Read** (exact paths it may
   read), what to change in each, and the command that proves the step. Detail level: a junior
@@ -74,9 +74,10 @@ permission:
   external_directory: deny
   bash:
     '*': deny
-    'npm run verify': allow
+    'npm run check': allow
     'npm run gen:api': allow
-    'npm run test:e2e*': allow
+    'npx vitest run *': allow
+    'npm run lint': allow
     'npx prettier --write *': allow
     'git status*': allow
     'git diff*': allow
@@ -97,7 +98,7 @@ Run with `--agent impl-<topic>`.
 One task, foreground-free:
 
 ```bash
-opencode run --agent impl-<topic> -m <model> --title <topic> "Execute docs/plans/<topic>.md step by step. Read CLAUDE.md first; its rules are binding." > <scratchpad>/opencode-<topic>.log 2>&1
+opencode run --agent impl-<topic> -m <model> --title <topic> "Execute docs/plans/<topic>.md step by step. Read CLAUDE.md first; its rules are binding. After each step run its check and commit with its message before the next step." > <scratchpad>/opencode-<topic>.log 2>&1
 ```
 
 Run it with Bash `run_in_background: true`; wait for the notification, do not poll.
@@ -128,6 +129,8 @@ Progress check (only when the user asks): `tail` the log, `git log --oneline`, `
    - STATUS.md claims match the real commands and exit codes;
    - `git diff --stat <base>..HEAD` lists only the plan's files; any "needs another file"
      note in STATUS.md is decided by Claude (widen the allowlist and `-c` continue, or do it).
-4. Re-run `npm run verify` and the area's e2e; read the exit code directly.
+4. Claude runs `npm run verify` and the area's e2e (opencode never does); read the exit code
+   directly. On Windows, `check:folders` and `build:like-prod` fail for reasons of their own
+   (path separators, `VAR=x` under cmd): run the other steps and the build through bash.
 5. Fix small issues directly; send larger ones back: `opencode run -c "<fix list>"`.
 6. Report to the user with evidence (commands + exit codes).
