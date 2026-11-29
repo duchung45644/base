@@ -92,3 +92,7 @@ motion, `MOTION_MS` and `prefersReducedMotion()` for Svelte transitions. Prettie
 Touch only the files named; need another → stop, write it in STATUS.md. No `any`, no lint
 disables, no `<style>`. Never raise a test timeout to make a test pass: shorten the motion.
 Prettier before each check.
+
+- Stage by name: `git add <the files of this step>`, never `git add -A` or `git add .` (other
+  work may sit in the tree). A `docs:` commit holds docs only.
+- Run `npx prettier --write docs/plans/ui-batch-4.STATUS.md` after writing it, and commit it.
