@@ -29,7 +29,8 @@
 					<li>
 						<Label class="font-normal">
 							<Checkbox
-								checked={task.done}
+								checked={view.isDone(task)}
+								disabled={!view.canToggle(task)}
 								onCheckedChange={() => view.toggleDone(task)}
 								aria-label={m.task_list_toggle_done({ title: task.title })}
 							/>

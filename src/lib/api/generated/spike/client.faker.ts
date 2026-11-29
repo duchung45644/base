@@ -11,14 +11,9 @@ import {
 
 import type {
   CalendarEvent,
-  Member,
-  Task
+  Member
 } from './model';
 
-
-export const getListTasksResponseMock = (overrideResponse?: Task[]): Task[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), title: faker.string.alpha({length: {min: 10, max: 20}}), done: faker.datatype.boolean(), dueDate: faker.date.past().toISOString().slice(0, 10)})))
-
-export const getUpdateTaskResponseMock = (overrideResponse: Partial<Extract<Task, object>> = {}): Task => ({id: faker.string.alpha({length: {min: 10, max: 20}}), title: faker.string.alpha({length: {min: 10, max: 20}}), done: faker.datatype.boolean(), dueDate: faker.date.past().toISOString().slice(0, 10), ...overrideResponse})
 
 export const getListCalendarEventsResponseMock = (overrideResponse?: CalendarEvent[]): CalendarEvent[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), taskId: faker.string.alpha({length: {min: 10, max: 20}}), date: faker.date.past().toISOString().slice(0, 10), label: faker.string.alpha({length: {min: 10, max: 20}})})))
 

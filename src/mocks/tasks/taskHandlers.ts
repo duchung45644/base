@@ -46,10 +46,18 @@ function readListParams(url: URL): ListTasksParams {
 	};
 }
 
+/** Told of every successful write, so the fake backend can push it over realtime. */
+export type TaskChangeListener = (workspace: string, taskId: string) => void;
+
 export function buildTaskHandlers(
 	storeOf: (workspace: string) => TaskStore,
-	guard: WorkspaceGuard
+	guard: WorkspaceGuard,
+	onChange: TaskChangeListener
 ) {
+	const notify = <T extends { id: string } | null>(workspace: string, result: StoreResult<T>) => {
+		if (result.ok && result.value) onChange(workspace, result.value.id);
+		return result;
+	};
 	const withStore =
 		(
 			handle: (
@@ -71,11 +79,11 @@ export function buildTaskHandlers(
 		),
 		http.post<Params>(
 			BASE,
-			withStore(async (store, { request }) => {
+			withStore(async (store, { request, params }) => {
 				const idempotencyKey = request.headers.get('Idempotency-Key');
 				if (!idempotencyKey) return missingHeader('Idempotency-Key');
 				const body = (await request.json()) as CreateTaskRequest;
-				return respond(store.createTask(body, idempotencyKey), 201);
+				return respond(notify(params.workspace, store.createTask(body, idempotencyKey)), 201);
 			})
 		),
 		http.get<Params>(
@@ -88,7 +96,9 @@ export function buildTaskHandlers(
 				const ifMatch = request.headers.get('If-Match');
 				if (!ifMatch) return missingHeader('If-Match');
 				const changes = (await request.json()) as UpdateTaskRequest;
-				return respond(store.updateTask(params.key ?? '', changes, ifMatch));
+				return respond(
+					notify(params.workspace, store.updateTask(params.key ?? '', changes, ifMatch))
+				);
 			})
 		),
 		http.delete<Params>(

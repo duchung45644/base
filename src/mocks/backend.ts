@@ -4,34 +4,38 @@
 import { http, HttpResponse, ws } from 'msw';
 import {
 	getListCalendarEventsMockHandler,
-	getListMembersMockHandler,
-	getListTasksMockHandler,
-	getUpdateTaskMockHandler
+	getListMembersMockHandler
 } from '../lib/api/generated/spike/client.msw.ts';
-import type { Task } from '../lib/api/generated/spike/model/index.ts';
-import { FAILING_MEMBER_QUERY, listMatchingMembers } from './members.ts';
+import { FAILING_MEMBER_QUERY, listMatchingMembers, MEMBERS_BY_WORKSPACE } from './members.ts';
+import { buildTaskHandlers } from './tasks/taskHandlers.ts';
+import { buildSeed } from './tasks/taskSeed.ts';
+import { createTaskStore, type TaskStore } from './tasks/taskStore.ts';
 
 const USER_ID = 'user-1';
 export const WORKSPACES = ['acme', 'globex'] as const;
 const MEMBER_WORKSPACES = new Set<string>(WORKSPACES);
-/** A task whose update the fake server refuses, to exercise optimistic rollback. */
-const LOCKED_TASK_ID = 'acme-3';
-/** A task whose update crashes the fake server (500), to exercise error reporting. */
-const BROKEN_TASK_ID = 'globex-2';
 /** Sentry envelopes the app sent, in order — read by e2e through /__mock/sentry-events. */
 const sentryEnvelopes: string[] = [];
 
-const tasksByWorkspace: Record<string, Task[]> = {
-	acme: [
-		{ id: 'acme-1', title: 'Write the spike', done: false, dueDate: '2026-11-27' },
-		{ id: 'acme-2', title: 'Review the structure', done: true, dueDate: '2026-11-28' },
-		{ id: LOCKED_TASK_ID, title: 'Locked task (update fails)', done: false, dueDate: '2026-11-30' }
-	],
-	globex: [
-		{ id: 'globex-1', title: 'Globex onboarding', done: false, dueDate: '2026-12-01' },
-		{ id: BROKEN_TASK_ID, title: 'Broken task (server error)', done: false, dueDate: '2026-12-02' }
-	]
-};
+const KEY_PREFIX: Record<string, string> = { acme: 'ACME', globex: 'GLX' };
+const taskStores = new Map<string, TaskStore>();
+
+/** One store per workspace, created on first use so its members are known. */
+function taskStoreOf(workspace: string): TaskStore {
+	let store = taskStores.get(workspace);
+	if (!store) {
+		const people = MEMBERS_BY_WORKSPACE[workspace] ?? [];
+		const seed = buildSeed(workspace, people);
+		store = createTaskStore({
+			prefix: KEY_PREFIX[workspace] ?? 'T',
+			callerId: USER_ID,
+			people,
+			seed
+		});
+		taskStores.set(workspace, store);
+	}
+	return store;
+}
 
 let activeWorkspace: string = WORKSPACES[0];
 
@@ -92,42 +96,27 @@ function pushTaskUpdated(workspaceId: string, id: string): void {
 export const handlers = [
 	http.post('*/api/auth/refresh', () => HttpResponse.json({ accessToken: tokenFor() })),
 
-	http.get(
-		'*/api/workspaces/:workspace/tasks',
-		({ request, params }) => guardWorkspace(request, params) ?? undefined
+	...buildTaskHandlers(
+		taskStoreOf,
+		(request, workspace) => guardWorkspace(request, { workspace }),
+		pushTaskUpdated
 	),
-	getListTasksMockHandler(({ params }) => tasksByWorkspace[workspaceOf(params) ?? ''] ?? []),
-
-	http.patch('*/api/workspaces/:workspace/tasks/:taskId', ({ request, params }) => {
-		const denied = guardWorkspace(request, params);
-		if (denied) return denied;
-		return params.taskId === LOCKED_TASK_ID
-			? HttpResponse.json(
-					{ error: 'TASK_NOT_FOUND', message: 'Locked in the mock' },
-					{ status: 404 }
-				)
-			: params.taskId === BROKEN_TASK_ID
-				? HttpResponse.json({ error: 'INTERNAL', message: 'Crashed in the mock' }, { status: 500 })
-				: undefined;
-	}),
-	getUpdateTaskMockHandler(async ({ request, params }) => {
-		const workspace = workspaceOf(params) ?? '';
-		const changes = (await request.json()) as Partial<Task>;
-		const list = tasksByWorkspace[workspace] ?? [];
-		const index = list.findIndex((t) => t.id === params.taskId);
-		list[index] = { ...list[index], ...changes };
-		pushTaskUpdated(workspace, list[index].id);
-		return list[index];
-	}),
 
 	http.get(
 		'*/api/workspaces/:workspace/calendar/events',
 		({ request, params }) => guardWorkspace(request, params) ?? undefined
 	),
+	// Calendar entries are open tasks with a due date, as the real server will derive them.
 	getListCalendarEventsMockHandler(({ params }) =>
-		(tasksByWorkspace[workspaceOf(params) ?? ''] ?? [])
-			.filter((t) => !t.done)
-			.map((t) => ({ id: `ev-${t.id}`, taskId: t.id, date: t.dueDate, label: t.title }))
+		taskStoreOf(workspaceOf(params) ?? '')
+			.listTasks({ status: ['st_todo', 'st_doing'], sort: 'dueDate', limit: 100 })
+			.items.filter((task) => task.dueDate)
+			.map((task) => ({
+				id: `ev-${task.id}`,
+				taskId: task.id,
+				date: task.dueDate ?? '',
+				label: task.title
+			}))
 	),
 
 	http.get('*/api/workspaces/:workspace/members', ({ request, params }) => {
@@ -150,9 +139,9 @@ export const handlers = [
 
 	// Mock-only: someone else completes a task, so the change arrives through realtime alone.
 	http.post('*/__mock/remote-change', () => {
-		const open = tasksByWorkspace[activeWorkspace].find((t) => !t.done && t.id !== LOCKED_TASK_ID);
-		if (open) {
-			open.done = true;
+		const store = taskStoreOf(activeWorkspace);
+		const [open] = store.listTasks({ status: ['st_todo'], limit: 1 }).items;
+		if (open && store.updateTask(open.key, { statusId: 'st_done' }, open.version).ok) {
 			pushTaskUpdated(activeWorkspace, open.id);
 		}
 		return new HttpResponse(null, { status: 204 });

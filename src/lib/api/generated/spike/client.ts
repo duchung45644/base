@@ -8,77 +8,10 @@
 import type {
   CalendarEvent,
   ListMembersParams,
-  Member,
-  Task,
-  UpdateTaskRequest
+  Member
 } from './model';
 
 import { httpRequest } from '../../transport/http.ts';
-
-const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
-  const seen = new Set<string>();
-  const layers: [string, string | readonly string[]][][] = [];
-  for (const source of sources.reverse()) {
-    if (!source) continue;
-    const entries = source instanceof Headers
-      ? source.entries()
-      : Symbol.iterator in source
-        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
-        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
-    const layer: [string, string | readonly string[]][] = [];
-    for (const [name, value] of entries) {
-      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
-    }
-    for (const [name] of layer) seen.add(name.toLowerCase());
-    layers.push(layer);
-  }
-  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
-};
-
-export const getListTasksUrl = (workspace: string,) => {
-
-
-
-
-  return `/api/workspaces/${workspace}/tasks`
-}
-
-export const listTasks = async (workspace: string, options?: Parameters<typeof httpRequest>[1]): Promise<Task[]> => {
-
-  return httpRequest<Task[]>(getListTasksUrl(workspace),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-export const getUpdateTaskUrl = (workspace: string,
-    taskId: string,) => {
-
-
-
-
-  return `/api/workspaces/${workspace}/tasks/${taskId}`
-}
-
-export const updateTask = async (workspace: string,
-    taskId: string,
-    updateTaskRequest: UpdateTaskRequest, options?: Parameters<typeof httpRequest>[1]): Promise<Task> => {
-
-  return httpRequest<Task>(getUpdateTaskUrl(workspace,taskId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateTaskRequest)
-  }
-);}
-
-
 
 export const getListCalendarEventsUrl = (workspace: string,) => {
 

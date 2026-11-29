@@ -486,9 +486,9 @@
 					"allowedTransitions": {
 						"type": "array",
 						"items": {
-							"type": "string"
+							"$ref": "#/components/schemas/TaskStatus"
 						},
-						"description": "Status ids the caller may move this task to."
+						"description": "Statuses the caller may move this task to, whole, so the app can name them and reason by category without a statuses call."
 					}
 				}
 			},
@@ -554,7 +554,7 @@
 					},
 					"statusId": {
 						"type": "string",
-						"description": "Must be in allowedTransitions."
+						"description": "Must be one of allowedTransitions."
 					},
 					"assigneeId": {
 						"type": ["string", "null"]

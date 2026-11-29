@@ -16,44 +16,16 @@ import type {
 
 import {
   getListCalendarEventsResponseMock,
-  getListMembersResponseMock,
-  getListTasksResponseMock,
-  getUpdateTaskResponseMock
+  getListMembersResponseMock
 } from './client.faker.ts';
 
 import type {
   CalendarEvent,
-  Member,
-  Task,
-  UpdateTaskRequest
+  Member
 } from './model';
 
-export { getListTasksResponseMock, getUpdateTaskResponseMock, getListCalendarEventsResponseMock, getListMembersResponseMock } from './client.faker.ts';
+export { getListCalendarEventsResponseMock, getListMembersResponseMock } from './client.faker.ts';
 
-
-export const getListTasksMockHandler = (overrideResponse?: Task[] | ((info: Parameters<HttpResponseResolver<{ workspace: string }>>[0]) => Promise<Task[]> | Task[]), options?: RequestHandlerOptions) => {
-  return http.get<{ workspace: string }>('*/api/workspaces/:workspace/tasks', async (info: Parameters<HttpResponseResolver<{ workspace: string }>>[0]) => {
-
-
-    return HttpResponse.json(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getListTasksResponseMock(),
-      { status: 200
-      })
-  }, options)
-}
-
-export const getUpdateTaskMockHandler = (overrideResponse?: Task | ((info: Parameters<HttpResponseResolver<{ workspace: string; taskId: string }, UpdateTaskRequest>>[0]) => Promise<Task> | Task), options?: RequestHandlerOptions) => {
-  return http.patch<{ workspace: string; taskId: string }, UpdateTaskRequest>('*/api/workspaces/:workspace/tasks/:taskId', async (info: Parameters<HttpResponseResolver<{ workspace: string; taskId: string }, UpdateTaskRequest>>[0]) => {
-
-
-    return HttpResponse.json(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getUpdateTaskResponseMock(),
-      { status: 200
-      })
-  }, options)
-}
 
 export const getListCalendarEventsMockHandler = (overrideResponse?: CalendarEvent[] | ((info: Parameters<HttpResponseResolver<{ workspace: string }>>[0]) => Promise<CalendarEvent[]> | CalendarEvent[]), options?: RequestHandlerOptions) => {
   return http.get<{ workspace: string }>('*/api/workspaces/:workspace/calendar/events', async (info: Parameters<HttpResponseResolver<{ workspace: string }>>[0]) => {
@@ -79,7 +51,5 @@ export const getListMembersMockHandler = (overrideResponse?: Member[] | ((info: 
   }, options)
 }
 export const getSpikeAPIMock = () => [
-  getListTasksMockHandler(),
-  getUpdateTaskMockHandler(),
   getListCalendarEventsMockHandler(),
   getListMembersMockHandler()]

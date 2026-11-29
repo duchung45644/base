@@ -12,5 +12,10 @@ export default async function warmUp(config: FullConfig): Promise<void> {
 	// The buffered reload arrives once the HMR socket connects; no reload within 10 s means none was queued.
 	await page.waitForEvent('framenavigated', { timeout: 10_000 }).catch(() => undefined);
 	await page.waitForLoadState('load');
+	// The app routes pull in dependencies /dev/ui does not (query client, fake Task API). Vite
+	// finds them on first visit, re-bundles and reloads the page; without this visit that lands in
+	// whichever test opens an app route first, which then misses its 5 s expectation.
+	await page.goto(`${baseURL}/acme/tasks`);
+	await page.getByRole('checkbox', { name: /Write the spike/ }).waitFor({ timeout: 60_000 });
 	await browser.close();
 }

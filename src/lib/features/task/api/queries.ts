@@ -1,5 +1,5 @@
 import { createQuery } from '@tanstack/svelte-query';
-import { listTasks } from '../../../api/generated/spike/client.ts';
+import { listTasks } from '../../../api/generated/task/client.ts';
 import { getWorkspace } from '../../../core/session/session.svelte.ts';
 import { taskKeys } from './keys.ts';
 
@@ -8,7 +8,7 @@ export function createTaskListQuery() {
 		const workspace = getWorkspace();
 		return {
 			queryKey: taskKeys.list(),
-			queryFn: ({ signal }) => listTasks(workspace, { signal })
+			queryFn: ({ signal }) => listTasks(workspace, {}, { signal })
 		};
 	});
 }

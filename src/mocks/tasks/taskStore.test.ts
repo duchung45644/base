@@ -81,7 +81,7 @@ describe('updateTask', () => {
 	it('allows only the listed transitions', () => {
 		const store = storeOf(seed(1, { status: STATUSES[2] }));
 		const task = store.getTask('T-1');
-		expect(task.ok && task.value.allowedTransitions).toEqual(['st_todo']);
+		expect(task.ok && task.value.allowedTransitions.map((s) => s.id)).toEqual(['st_todo']);
 		expect(store.updateTask('T-1', { statusId: 'st_doing' }, '1')).toMatchObject({
 			status: 403,
 			error: 'TASK_TRANSITION_NOT_ALLOWED'

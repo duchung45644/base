@@ -28,6 +28,6 @@ export interface Task {
   createdAt: string;
   updatedAt: string;
   can: TaskCan;
-  /** Status ids the caller may move this task to. */
-  allowedTransitions: string[];
+  /** Statuses the caller may move this task to, whole, so the app can name them and reason by category without a statuses call. */
+  allowedTransitions: TaskStatus[];
 }

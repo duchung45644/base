@@ -20,7 +20,7 @@ export interface UpdateTaskRequest {
      * @nullable
      */
   description?: string | null;
-  /** Must be in allowedTransitions. */
+  /** Must be one of allowedTransitions. */
   statusId?: string;
   /** @nullable */
   assigneeId?: string | null;

@@ -21,6 +21,9 @@ interface StoredTask extends Omit<Task, 'can' | 'allowedTransitions'> {
 	reporterId: string;
 	/** Mock-only: a task the caller may view but not change, to exercise can.edit = false. */
 	isReadOnly?: boolean;
+	/** Mock-only: every update fails like this (a task deleted meanwhile, a server crash), to
+	 * exercise rollback and error reporting on a task that still looks editable. */
+	refusal?: { status: number; error: string };
 }
 
 export const STATUSES: readonly TaskStatus[] = [
@@ -84,7 +87,9 @@ export function createTaskStore({ prefix, callerId, people, seed = [] }: TaskSto
 			...{ id, key, title, description, status, assignee, watcherIds, dueDate },
 			...{ rank, version, createdAt, updatedAt },
 			can: canOf(task),
-			allowedTransitions: task.isReadOnly ? [] : [...(TRANSITIONS[task.status.id] ?? [])]
+			allowedTransitions: task.isReadOnly
+				? []
+				: STATUSES.filter((status) => TRANSITIONS[task.status.id]?.includes(status.id))
 		};
 	}
 
@@ -169,6 +174,9 @@ export function createTaskStore({ prefix, callerId, people, seed = [] }: TaskSto
 	function updateTask(key: string, changes: UpdateTaskRequest, ifMatch: string): StoreResult<Task> {
 		const task = find(key);
 		if (!task) return fail(404, 'TASK_NOT_FOUND');
+		if (task.refusal) {
+			return { ok: false, status: task.refusal.status, error: task.refusal.error as ApiErrorError };
+		}
 		if (ifMatch !== task.version) return fail(412, 'TASK_VERSION_CHANGED');
 		const can = canOf(task);
 		if (!can.edit) return fail(403, 'TASK_EDIT_FORBIDDEN');

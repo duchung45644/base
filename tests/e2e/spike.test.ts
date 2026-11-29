@@ -104,3 +104,8 @@ test('a workspace the user is not in shows not found', async ({ page }) => {
 		'This workspace was not found, or you do not have access to it.'
 	);
 });
+
+test('a task the user may not change has its checkbox turned off', async ({ page }) => {
+	await expect(taskBox(page, 'Read-only task')).toBeDisabled();
+	await expect(taskBox(page, 'Write the spike')).toBeEnabled();
+});

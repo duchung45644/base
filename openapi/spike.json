@@ -6,53 +6,18 @@
 		"description": "Throwaway spec for the stack spike: a task list and a calendar that depends on it."
 	},
 	"paths": {
-		"/api/workspaces/{workspace}/tasks": {
-			"get": {
-				"operationId": "listTasks",
-				"parameters": [
-					{ "name": "workspace", "in": "path", "required": true, "schema": { "type": "string" } }
-				],
-				"responses": {
-					"200": {
-						"description": "Tasks of the workspace in the path",
-						"content": {
-							"application/json": {
-								"schema": { "type": "array", "items": { "$ref": "#/components/schemas/Task" } }
-							}
-						}
-					},
-					"401": { "$ref": "#/components/responses/Error" },
-					"404": { "$ref": "#/components/responses/Error" }
-				}
-			}
-		},
-		"/api/workspaces/{workspace}/tasks/{taskId}": {
-			"patch": {
-				"operationId": "updateTask",
-				"parameters": [
-					{ "name": "workspace", "in": "path", "required": true, "schema": { "type": "string" } },
-					{ "name": "taskId", "in": "path", "required": true, "schema": { "type": "string" } }
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": { "schema": { "$ref": "#/components/schemas/UpdateTaskRequest" } }
-					}
-				},
-				"responses": {
-					"200": {
-						"description": "Updated task",
-						"content": { "application/json": { "schema": { "$ref": "#/components/schemas/Task" } } }
-					},
-					"404": { "$ref": "#/components/responses/Error" }
-				}
-			}
-		},
 		"/api/workspaces/{workspace}/calendar/events": {
 			"get": {
 				"operationId": "listCalendarEvents",
 				"parameters": [
-					{ "name": "workspace", "in": "path", "required": true, "schema": { "type": "string" } }
+					{
+						"name": "workspace",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
 				],
 				"responses": {
 					"200": {
@@ -61,13 +26,19 @@
 							"application/json": {
 								"schema": {
 									"type": "array",
-									"items": { "$ref": "#/components/schemas/CalendarEvent" }
+									"items": {
+										"$ref": "#/components/schemas/CalendarEvent"
+									}
 								}
 							}
 						}
 					},
-					"401": { "$ref": "#/components/responses/Error" },
-					"404": { "$ref": "#/components/responses/Error" }
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
 				}
 			}
 		},
@@ -76,13 +47,32 @@
 				"operationId": "listMembers",
 				"description": "Members of the workspace in the path whose name or email contains q (case and accents ignored), the caller first when they match.",
 				"parameters": [
-					{ "name": "workspace", "in": "path", "required": true, "schema": { "type": "string" } },
-					{ "name": "q", "in": "query", "required": false, "schema": { "type": "string" } },
+					{
+						"name": "workspace",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"name": "q",
+						"in": "query",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
 					{
 						"name": "limit",
 						"in": "query",
 						"required": false,
-						"schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 }
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 50,
+							"default": 20
+						}
 					}
 				],
 				"responses": {
@@ -90,43 +80,44 @@
 						"description": "Matching members",
 						"content": {
 							"application/json": {
-								"schema": { "type": "array", "items": { "$ref": "#/components/schemas/Member" } }
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/Member"
+									}
+								}
 							}
 						}
 					},
-					"401": { "$ref": "#/components/responses/Error" },
-					"404": { "$ref": "#/components/responses/Error" }
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
 				}
 			}
 		}
 	},
 	"components": {
 		"schemas": {
-			"Task": {
-				"type": "object",
-				"required": ["id", "title", "done", "dueDate"],
-				"properties": {
-					"id": { "type": "string" },
-					"title": { "type": "string" },
-					"done": { "type": "boolean" },
-					"dueDate": { "type": "string", "format": "date" }
-				}
-			},
-			"UpdateTaskRequest": {
-				"type": "object",
-				"properties": {
-					"done": { "type": "boolean" },
-					"dueDate": { "type": "string", "format": "date" }
-				}
-			},
 			"CalendarEvent": {
 				"type": "object",
 				"required": ["id", "taskId", "date", "label"],
 				"properties": {
-					"id": { "type": "string" },
-					"taskId": { "type": "string" },
-					"date": { "type": "string", "format": "date" },
-					"label": { "type": "string" }
+					"id": {
+						"type": "string"
+					},
+					"taskId": {
+						"type": "string"
+					},
+					"date": {
+						"type": "string",
+						"format": "date"
+					},
+					"label": {
+						"type": "string"
+					}
 				}
 			},
 			"Member": {
@@ -134,15 +125,27 @@
 				"description": "A person in the workspace. The name comes in parts so one initials rule fits Vietnamese and Western names; displayName is the server's ordering for display.",
 				"required": ["id", "displayName"],
 				"properties": {
-					"id": { "type": "string" },
-					"displayName": { "type": "string" },
+					"id": {
+						"type": "string"
+					},
+					"displayName": {
+						"type": "string"
+					},
 					"givenName": {
 						"type": "string",
 						"description": "Given name with any middle name: 'Văn An', 'John'."
 					},
-					"familyName": { "type": "string" },
-					"email": { "type": "string", "format": "email" },
-					"avatarUrl": { "type": "string", "format": "uri" }
+					"familyName": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string",
+						"format": "email"
+					},
+					"avatarUrl": {
+						"type": "string",
+						"format": "uri"
+					}
 				}
 			},
 			"ApiError": {
@@ -153,14 +156,22 @@
 						"type": "string",
 						"enum": ["UNAUTHENTICATED", "TASK_NOT_FOUND", "WORKSPACE_NOT_FOUND"]
 					},
-					"message": { "type": "string" }
+					"message": {
+						"type": "string"
+					}
 				}
 			}
 		},
 		"responses": {
 			"Error": {
 				"description": "Machine-coded error",
-				"content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } } }
+				"content": {
+					"application/json": {
+						"schema": {
+							"$ref": "#/components/schemas/ApiError"
+						}
+					}
+				}
 			}
 		}
 	}
