@@ -24,5 +24,20 @@ export const DATA: readonly CatalogEntry[] = [
 		'Client pages, and a server-backed table: sort, filter and page on the server.',
 		"import { DataTable, type DataColumn } from '@eiol/ui/data-table';",
 		'data-table'
+	),
+	entry(
+		'data',
+		'timeline',
+		'Timeline',
+		'Activity of one item: a tone dot or an icon on a line, with an optional body per event.',
+		"import { Timeline, type TimelineItem } from '@eiol/ui/timeline';"
+	),
+	entry(
+		'data',
+		'notification-item',
+		'Notification item',
+		'A notification row with unread state, avatar, link and mark-as-read action.',
+		"import { NotificationItem } from '@eiol/ui/notification';",
+		'notification'
 	)
 ];

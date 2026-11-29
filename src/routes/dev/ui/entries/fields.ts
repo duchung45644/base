@@ -1,0 +1,33 @@
+// Catalog pages of the fields group, in sidebar order.
+import { entry, type CatalogEntry } from '../catalogModel.ts';
+
+export const FIELDS: readonly CatalogEntry[] = [
+	entry(
+		'fields',
+		'status-menu',
+		'Status menu',
+		'The current status as a pill; the menu only offers the transitions allowed by the server.',
+		"import { StatusMenu, type StatusOption } from '@eiol/ui/status-menu';"
+	),
+	entry(
+		'fields',
+		'inline-edit',
+		'Inline edit',
+		'Click text to edit it; Enter or blur saves, and a failed save keeps the draft.',
+		"import { InlineEdit } from '@eiol/ui/inline-edit';"
+	),
+	entry(
+		'fields',
+		'tag-input',
+		'Tag input',
+		'Chips and an input: Enter or comma adds a tag, Backspace in an empty input removes the last.',
+		"import { TagInput } from '@eiol/ui/tag-input';"
+	),
+	entry(
+		'fields',
+		'time-input',
+		'Time input',
+		'Native time control with minute steps; fits FormField and its aria-* wiring.',
+		"import { TimeInput } from '@eiol/ui/time-input';"
+	)
+];
