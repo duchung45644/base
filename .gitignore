@@ -29,3 +29,6 @@ vite.config.ts.timestamp-*
 
 # Paraglide compile cache
 project.inlang/cache/
+
+# opencode per-task agents (scratch)
+.opencode/agent/impl-*
