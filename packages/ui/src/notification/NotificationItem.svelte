@@ -1,7 +1,8 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
 	import type { Snippet } from 'svelte';
-	import { cn } from '../cn/index.ts';
+	import { fade } from 'svelte/transition';
+	import { cn, MOTION_MS, prefersReducedMotion } from '../cn/index.ts';
 	import { uiText } from '../text/index.ts';
 
 	// A notification row. Time arrives already formatted (the app owns locale and relative time),
@@ -30,7 +31,11 @@
 				<span class={cn('truncate text-sm', isUnread && 'font-semibold')}>{title}</span>
 			{/if}
 			{#if isUnread}
-				<span class="size-2 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+				<span
+					class="size-2 shrink-0 rounded-full bg-accent"
+					aria-hidden="true"
+					out:fade={{ duration: prefersReducedMotion() ? 0 : MOTION_MS.fast }}
+				></span>
 				<span class="sr-only">{uiText.current.unread}</span>
 			{/if}
 		</div>

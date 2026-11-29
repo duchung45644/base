@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { flip } from 'svelte/animate';
 	import { m } from '#lib/core/i18n/locale.ts';
 	import * as Card from '@eiol/ui/card';
+	import { MOTION_MS, prefersReducedMotion } from '@eiol/ui/cn';
 	import { Checkbox } from '@eiol/ui/checkbox';
 	import { Label } from '@eiol/ui/label';
 	import { resolve } from '$app/paths';
@@ -34,7 +36,7 @@
 		{:else}
 			<ul class="space-y-2">
 				{#each view.visibleTasks as task (task.id)}
-					<li>
+					<li animate:flip={{ duration: prefersReducedMotion() ? 0 : MOTION_MS.panel }}>
 						<div class="flex items-center gap-2">
 							<Checkbox
 								checked={view.isDone(task)}

@@ -1,7 +1,9 @@
 <script lang="ts">
 	import X from '@lucide/svelte/icons/x';
+	import { flip } from 'svelte/animate';
+	import { fade } from 'svelte/transition';
 	import { Badge } from '../badge/index.ts';
-	import { cn } from '../cn/index.ts';
+	import { cn, MOTION_MS, prefersReducedMotion } from '../cn/index.ts';
 	import { Input } from '../input/index.ts';
 	import { uiText } from '../text/index.ts';
 	import { addTag, removeTag } from './tagList.ts';
@@ -46,17 +48,24 @@
 
 <div role="group" aria-label={label} class={cn('flex flex-wrap items-center gap-1', className)}>
 	{#each tags as tag, index (index)}
-		<Badge variant="secondary" class="gap-0.5 pe-0.5">
-			{tag}
-			<button
-				type="button"
-				aria-label={uiText.current.removeTag(tag)}
-				class="inline-flex size-4 items-center justify-center rounded-sm hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-focus"
-				onclick={() => remove(index)}
-			>
-				<X class="size-3" aria-hidden="true" />
-			</button>
-		</Badge>
+		<span
+			class="inline-flex"
+			animate:flip={{ duration: prefersReducedMotion() ? 0 : MOTION_MS.panel }}
+			in:fade={{ duration: prefersReducedMotion() ? 0 : MOTION_MS.fast }}
+			out:fade={{ duration: prefersReducedMotion() ? 0 : MOTION_MS.fast }}
+		>
+			<Badge variant="secondary" class="gap-0.5 pe-0.5">
+				{tag}
+				<button
+					type="button"
+					aria-label={uiText.current.removeTag(tag)}
+					class="inline-flex size-4 items-center justify-center rounded-sm hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-focus"
+					onclick={() => remove(index)}
+				>
+					<X class="size-3" aria-hidden="true" />
+				</button>
+			</Badge>
+		</span>
 	{/each}
 	<Input
 		bind:value={draft}

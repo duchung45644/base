@@ -2,8 +2,10 @@
 	// A board of columns; cards move by drag or Alt+Arrows. The board never reorders by itself:
 	// the caller updates `cards` (optimistically) and the board re-renders.
 	import type { Snippet } from 'svelte';
+	import { flip } from 'svelte/animate';
 	import { SvelteMap } from 'svelte/reactivity';
-	import { cn } from '../cn/index.ts';
+	import { fade } from 'svelte/transition';
+	import { cn, MOTION_MS, prefersReducedMotion } from '../cn/index.ts';
 	import type { GroupTone } from '../data-table/index.ts';
 	import { GROUP_TONE_CLASSES } from '../data-table/tree/groupTone.ts';
 	import { uiText } from '../text/index.ts';
@@ -27,6 +29,7 @@
 	let { columns, cards, card, onmove, canMove, class: className }: Props = $props();
 
 	let draggedId = $state<string | null>(null);
+	let hoveredColumnId = $state<string | null>(null);
 	let announcement = $state('');
 	let cardElements = new SvelteMap<string, HTMLElement>();
 
@@ -72,16 +75,18 @@
 		if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
 	}
 
-	function handleDragOver(event: DragEvent): void {
+	function handleDragOver(event: DragEvent, columnId: string): void {
 		if (!draggedId) return;
 		event.preventDefault();
 		if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+		hoveredColumnId = columnId;
 	}
 
 	function handleDrop(event: DragEvent, columnId: string): void {
 		event.preventDefault();
 		const movingId = draggedId ?? event.dataTransfer?.getData('text/plain') ?? null;
 		draggedId = null;
+		hoveredColumnId = null;
 		if (!movingId) return;
 		const moving = cards.find((entry) => entry.id === movingId);
 		if (!moving || !isMovable(moving)) return;
@@ -93,6 +98,7 @@
 
 	function handleDragEnd(): void {
 		draggedId = null;
+		hoveredColumnId = null;
 	}
 
 	function announce(cardId: string, columnId: string): void {
@@ -130,9 +136,12 @@
 	{#each columns as column (column.id)}
 		{@const columnCards = cardsIn(column.id)}
 		<section
-			class="rounded-box flex min-w-72 flex-1 flex-col border border-default bg-default/30"
+			class={cn(
+				'rounded-box flex min-w-72 flex-1 flex-col border border-default bg-default/30',
+				hoveredColumnId === column.id && 'bg-default/50'
+			)}
 			aria-label={uiText.current.columnCount(column.title, columnCards.length)}
-			ondragover={handleDragOver}
+			ondragover={(event) => handleDragOver(event, column.id)}
 			ondrop={(event) => handleDrop(event, column.id)}
 		>
 			<header class="flex items-center gap-2 border-b border-default px-3 py-2">
@@ -154,9 +163,13 @@
 						draggable={movable ? 'true' : undefined}
 						tabindex="0"
 						role="listitem"
+						animate:flip={{ duration: prefersReducedMotion() ? 0 : MOTION_MS.panel }}
+						in:fade={{ duration: prefersReducedMotion() ? 0 : MOTION_MS.fast }}
+						out:fade={{ duration: prefersReducedMotion() ? 0 : MOTION_MS.fast }}
 						class={cn(
 							'rounded-field border border-default bg-default p-3 outline-none focus-visible:ring-2 focus-visible:ring-focus',
-							movable && 'cursor-grab active:cursor-grabbing'
+							movable && 'cursor-grab active:cursor-grabbing',
+							draggedId === entry.id && 'opacity-50'
 						)}
 						ondragstart={(event) => handleDragStart(event, entry)}
 						ondragend={handleDragEnd}
