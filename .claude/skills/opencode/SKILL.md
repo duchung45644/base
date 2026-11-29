@@ -20,7 +20,33 @@ opencode (`opencode run`) is installed globally. It does the typing; Claude plan
   could do it without searching. Put code snippets for anything non-obvious.
 - Branch first (`feature/<topic>`), commit the plan.
 
-## 1b. Lock opencode to those files
+## 1a. What opencode can and cannot do (measured 2026-11-29, default free model)
+
+From the workspace-api-path run (spec change across ~30 files):
+
+- Good at: mechanical, spec-driven edits — renames, new params threaded through callers,
+  regenerating code, mock handlers, messages vi+en. Typecheck came out clean.
+- Weak at: framework timing (put scope in `$effect` + cleanup, leaving a render without it),
+  noticing duplicated code, pages outside the obvious path (missed the `/dev/ui` picker page),
+  test updates (touched no e2e), and process (ignored "commit per step"; ~1 h without finishing).
+- It never ran e2e, so it could not see its own runtime bugs.
+
+So write plans that:
+
+- Give each step **one verify command it can run fast** (`npm run check`, one vitest file),
+  not `npm run verify` (minutes) per step. Claude runs full verify and e2e at review.
+- **Name every caller** to change (`grep -rn` the symbol while planning and list the hits),
+  including dev/catalog pages and tests. It does not search well beyond what it is told.
+- **Write the tricky code in the plan** (where state is set, lifecycle, error handling);
+  leave it only the mechanical spreading.
+- **Write the e2e tests in the plan** verbatim, or keep tests for Claude.
+- Keep a run to **≤ 10 files / ~1 concern**; split bigger work into sequential runs
+  (`-c` to continue), each ending in a commit Claude can check.
+- Tell it to **stop and commit after each step** with the exact message; check `git log`
+  for progress instead of reading its log.
+- Budget: if a run passes ~30 min with no commit, stop it and take over.
+
+to those files
 
 Write `.opencode/agent/impl-<topic>.md` (gitignored scratch agent; delete after review).
 Rules: last matching pattern wins, so `"*": deny` comes first. Paths are relative to the repo.
