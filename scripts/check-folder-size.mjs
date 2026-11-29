@@ -21,7 +21,8 @@ const SHADCN_PARTS = new Set(
 		'dialog',
 		'dropdown-menu',
 		'range-calendar',
-		'select'
+		'select',
+		'sidebar'
 	].map((name) => `packages/ui/src/${name}`)
 );
 
