@@ -145,7 +145,7 @@ relation to the task. A guest uses the column of their project role (section 2.3
 | `view`                                                                    | Y          | Y        | Y        | Y        | Y       | Y           | Y           |
 | `edit` (title, description, priority, labels, start and due dates, links) | Y          | Y        | Y        | -        | -       | Y           | -           |
 | `assign` (set/change assignee)                                            | Y          | Y        | Y        | -        | -       | Y²          | -           |
-| `set_reviewer` (reviewer and `review_required`)                           | Y          | Y        | -        | -        | -       | -           | -           |
+| `set_reviewer` (reviewer and `reviewRequired`)                            | Y          | Y        | -        | -        | -       | -           | -           |
 | `change_status`                                                           | Y          | Y        | Y        | -        | -       | Y²          | -           |
 | `review` (approve / request changes)                                      | Y          | -        | -        | Y        | -       | -           | -           |
 | `add_subtask`                                                             | Y          | Y        | Y        | -        | -       | Y           | -           |
@@ -172,9 +172,9 @@ Conventions behind the rows:
   and reviews; they do not edit the task, and they have no separate `change_status`. The review
   moves the status: on approve the server moves the task to the done category, on "changes
   requested" back to in progress.
-- **Review required.** `task.review_required` (boolean, default from
-  `project.settings.review_required_default`) is set together with the reviewer
-  (`set_reviewer`). While it is true and the task is not approved, `allowed_transitions`
+- **Review required.** `task.reviewRequired` (boolean, default from
+  `project.settings.reviewRequiredDefault`) is set together with the reviewer
+  (`set_reviewer`). While it is true and the task is not approved, `allowedTransitions`
   excludes done-category statuses. This is the Jira workflow-condition pattern; GitHub
   required reviews are the analogue.
 - **Attachments.** `delete_file` = Jira "Delete own attachments" (the uploader, `own`) plus
@@ -203,23 +203,25 @@ EIOL: 4 relations + one triage setting. Why: Jira/Linear need no more.
 
 ## 7. API shape
 
+Field names are camelCase, as in every spec (`openapi/task.json` is the real one).
+
 ```json
 {
 	"id": "tsk_123",
 	"key": "ENG-42",
 	"title": "…",
 	"status": { "id": "st_2", "category": "in_progress" },
-	"review_required": true,
-	"my_relations": ["reporter", "watcher"],
+	"reviewRequired": true,
+	"myRelations": ["reporter", "watcher"],
 	"can": { "view": true, "edit": true, "assign": true, "review": false, "delete": true },
-	"allowed_transitions": ["st_3"]
+	"allowedTransitions": ["st_3"]
 }
 ```
 
 - `can` is an OpenAPI **object schema with required boolean properties**, one schema per
   entity (`TaskCan`, `ProjectCan`, `WorkspaceCan`); orval generates typed fields, so a renamed
   action breaks the build (ADR 0003).
-- `my_relations` is for badges only, never for decisions.
+- `myRelations` is for badges only, never for decisions.
 - Lists compute `can` in a fixed number of queries per page (no N+1).
 - Every write endpoint calls the same policy function as the serializer; a test per action
   asserts "`can.x === false` ⇒ the endpoint returns 403 with code `<ENTITY>_<X>_FORBIDDEN`",
