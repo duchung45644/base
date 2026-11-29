@@ -34,6 +34,9 @@ these apart. Guessing from `displayName` is what made the old app show different
 the same person on different screens. When the parts are missing, the app falls back to the last
 two words of `displayName`.
 
+`q` is a plain substring, never a pattern: escape `%`, `_` and `\` before it reaches `LIKE`/
+`ILIKE`. A bound parameter stops SQL injection but not wildcards — `q=%` would list everyone.
+
 Only members of `{workspace}` are returned. If the caller is not a member, the response is 404
 (item 3).
 
@@ -52,3 +55,32 @@ including the `can` object (`docs/permission-matrix.md`).
 
 `{ error: CODE, message }`. `error` is a code listed in the spec and is what the app translates.
 `message` is English, for logs only (item 2).
+
+## Security every endpoint needs
+
+Learned from a public white-box audit of a similar app (phimheo-secure, 2026-11); each line is a
+bug that app shipped before its fix.
+
+- **Caching:** every response with user data carries `Cache-Control: private, no-store`, so a
+  shared proxy or the browser's back button never shows one user's data to another.
+- **Search:** every free-text filter escapes `LIKE` wildcards, as for `q` above.
+- **Refresh tokens:** stored as an HMAC (or SHA-256) of the token, never the token itself, so a
+  database leak is not a session leak. Signing in again revokes the cookie's old token;
+  changing the password or removing a member revokes all of that user's tokens.
+- **Passwords:** Argon2id at OWASP's minimum (m = 19 MiB, t = 2, p = 1). Reject passwords longer
+  than 128 characters _before_ hashing (a long input is a CPU attack). An unknown email still
+  runs one hash against a dummy, so the response time does not tell which emails exist.
+- **Rate limits** (login, sign-up, invite, password reset; `RATE_LIMITED` + `Retry-After`):
+  counted per IP _and_ per account, in a store shared by all instances (Redis), not in process
+  memory, which resets on deploy and splits across instances.
+- **Payment webhooks:** HMAC-SHA256 over `timestamp.body`, compared in constant time; refuse a
+  timestamp older than 5 minutes (replay) and apply each event id once (idempotent). Only the
+  webhook grants a plan; the browser's return page only reads status (`docs/user-flows.md`).
+- **Files behind a permission** (attachments, recordings): served through an endpoint that checks
+  the permission first, honours `Range`, and resolves the stored name against its folder
+  (`realpath`) so `../` or a symlink cannot leave it. Never a public bucket URL.
+- **Audit log:** security events (`auth.login_failed`, `workspace.grant.created`…) written with
+  passwords, tokens and cookies redacted by the logger, not by each caller.
+
+The app's side: `?next=` after sign-in goes through `parseNextPath()`
+(`src/lib/core/auth/nextPath.ts`), which keeps only a same-origin path.
