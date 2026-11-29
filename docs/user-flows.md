@@ -276,11 +276,11 @@ flowchart TD
 
 All open decisions are also collected in `decisions-pending.md`.
 
-| #   | Decision                                                                          | Recommendation                                       |
-| --- | --------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| U1  | REST naming above (workspace-nested resources, tasks addressed by key)            | Adopt as the starting OpenAPI shape for each service |
-| U2  | `Idempotency-Key` on create/send, `If-Match` on task edits                        | Yes                                                  |
-| U3  | Guest RSVP adds "maybe"                                                           | Yes                                                  |
-| U4  | Invite accept requires matching email                                             | Yes                                                  |
-| U5  | One WebSocket per tab with contract-4 event shape                                 | Yes; SSE only if a proxy blocks WS                   |
-| U6  | Client reads the `can` object on each resource (`permission-matrix.md` section 7) | Yes; backend must send it (fix at source)            |
+| #   | Decision                                                                          | Recommendation                                                                       |
+| --- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| U1  | REST naming above (workspace-nested resources, tasks addressed by key)            | Adopt as the starting OpenAPI shape for each service — _Decided (owner, 29/11/2026)_ |
+| U2  | `Idempotency-Key` on create/send, `If-Match` on task edits                        | Yes — _Decided (owner, 29/11/2026)_                                                  |
+| U3  | Guest RSVP adds "maybe"                                                           | Yes                                                                                  |
+| U4  | Invite accept requires matching email                                             | Yes — _Decided (owner, 29/11/2026)_                                                  |
+| U5  | One WebSocket per tab with contract-4 event shape                                 | Yes; SSE only if a proxy blocks WS                                                   |
+| U6  | Client reads the `can` object on each resource (`permission-matrix.md` section 7) | Yes; backend must send it (fix at source) — _Decided (owner, 29/11/2026)_            |
