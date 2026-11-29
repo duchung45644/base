@@ -67,6 +67,8 @@
 		} catch {
 			editor.isSaving = false;
 			editor.isInvalid = true;
+			// The input was disabled while saving; it takes focus only once the DOM has re-enabled it.
+			await tick();
 			input?.focus();
 		}
 	}
