@@ -103,6 +103,12 @@ export interface UiText {
 	tooManyFiles: (max: number) => string;
 	/** 1.5 MB / 1,5 MB: numbers are the app's to format. */
 	formatFileSize: (bytes: number) => string;
+	edit: string;
+	changeStatus: string;
+	addTag: string;
+	removeTag: (tag: string) => string;
+	unread: string;
+	markAsRead: string;
 }
 
 class UiTextStore {
@@ -193,7 +199,13 @@ class UiTextStore {
 		fileTypeNotAllowed: (name) => `${name}: this type of file is not accepted`,
 		fileTooLarge: (name, max) => `${name}: larger than ${max}`,
 		tooManyFiles: (max) => `At most ${max} files`,
-		formatFileSize: (bytes) => `${bytes} B`
+		formatFileSize: (bytes) => `${bytes} B`,
+		edit: 'Edit',
+		changeStatus: 'Change status',
+		addTag: 'Add a tag',
+		removeTag: (tag) => `Remove ${tag}`,
+		unread: 'Unread',
+		markAsRead: 'Mark as read'
 	});
 }
 
