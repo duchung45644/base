@@ -107,12 +107,7 @@
 	function handleKeyDown(event: KeyboardEvent, entry: T): void {
 		if (!event.altKey) return;
 		const key = event.key;
-		if (
-			key !== 'ArrowLeft' &&
-			key !== 'ArrowRight' &&
-			key !== 'ArrowUp' &&
-			key !== 'ArrowDown'
-		) {
+		if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'ArrowUp' && key !== 'ArrowDown') {
 			return;
 		}
 		if (!isMovable(entry)) return;
@@ -135,7 +130,7 @@
 	{#each columns as column (column.id)}
 		{@const columnCards = cardsIn(column.id)}
 		<section
-			class="flex min-w-72 flex-1 flex-col rounded-box border border-default bg-default/30"
+			class="rounded-box flex min-w-72 flex-1 flex-col border border-default bg-default/30"
 			aria-label={uiText.current.columnCount(column.title, columnCards.length)}
 			ondragover={handleDragOver}
 			ondrop={(event) => handleDrop(event, column.id)}
@@ -154,7 +149,7 @@
 				{#each columnCards as entry (entry.id)}
 					{@const movable = isMovable(entry)}
 					<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-				<li
+					<li
 						use:registerCard={entry.id}
 						draggable={movable ? 'true' : undefined}
 						tabindex="0"

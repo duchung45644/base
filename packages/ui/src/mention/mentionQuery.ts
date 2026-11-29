@@ -15,7 +15,12 @@ export function findMentionQuery(text: string, caret: number): MentionQuery | nu
 	const at = before.lastIndexOf('@');
 	if (at < 0) return null;
 	const charBefore = before[at - 1];
-	if (charBefore !== undefined && charBefore !== ' ' && charBefore !== '\n' && charBefore !== '\t') {
+	if (
+		charBefore !== undefined &&
+		charBefore !== ' ' &&
+		charBefore !== '\n' &&
+		charBefore !== '\t'
+	) {
 		return null;
 	}
 	const query = before.slice(at + 1);

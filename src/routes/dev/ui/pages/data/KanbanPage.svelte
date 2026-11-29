@@ -31,9 +31,10 @@
 		if (!card) return;
 		const without = cards.filter((entry) => entry.id !== cardId);
 		const columnCards = without.filter((entry) => entry.column === move.column);
-		const afterIndex = move.afterId ? columnCards.findIndex((entry) => entry.id === move.afterId) : -1;
-		const insertBefore =
-			afterIndex >= 0 ? columnCards[afterIndex + 1]?.id : columnCards[0]?.id;
+		const afterIndex = move.afterId
+			? columnCards.findIndex((entry) => entry.id === move.afterId)
+			: -1;
+		const insertBefore = afterIndex >= 0 ? columnCards[afterIndex + 1]?.id : columnCards[0]?.id;
 		const next = { ...card, column: move.column };
 		if (insertBefore) {
 			const index = without.findIndex((entry) => entry.id === insertBefore);
