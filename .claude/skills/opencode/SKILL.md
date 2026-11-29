@@ -32,13 +32,13 @@ description: Implements docs/plans/<topic>.md only.
 mode: primary
 permission:
   read:
-    "*": deny
-    "CLAUDE.md": allow
-    "docs/plans/<topic>*": allow
+    '*': deny
+    'CLAUDE.md': allow
+    'docs/plans/<topic>*': allow
     "<every path from the plan's Read + Files lists>": allow
   edit:
-    "*": deny
-    "docs/plans/<topic>.STATUS.md": allow
+    '*': deny
+    'docs/plans/<topic>.STATUS.md': allow
     "<every path from the plan's Files lists>": allow
   glob: deny
   grep: deny
@@ -47,16 +47,17 @@ permission:
   websearch: deny
   external_directory: deny
   bash:
-    "*": deny
-    "npm run verify": allow
-    "npm run gen:api": allow
-    "npm run test:e2e*": allow
-    "npx prettier --write *": allow
-    "git status*": allow
-    "git diff*": allow
-    "git add *": allow
-    "git commit *": allow
+    '*': deny
+    'npm run verify': allow
+    'npm run gen:api': allow
+    'npm run test:e2e*': allow
+    'npx prettier --write *': allow
+    'git status*': allow
+    'git diff*': allow
+    'git add *': allow
+    'git commit *': allow
 ---
+
 Execute docs/plans/<topic>.md. Touch only the files it names. If a step needs another file,
 stop and write the path and reason into docs/plans/<topic>.STATUS.md — do not work around it.
 ```

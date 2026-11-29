@@ -7,12 +7,12 @@ tools:
   patch: false
 permission:
   bash:
-    "git diff*": allow
-    "git log*": allow
-    "git show*": allow
-    "git status*": allow
-    "npm run verify*": allow
-    "*": deny
+    'git diff*': allow
+    'git log*': allow
+    'git show*': allow
+    'git status*': allow
+    'npm run verify*': allow
+    '*': deny
 ---
 
 You review code; you never change files.
