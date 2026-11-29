@@ -7,7 +7,7 @@
 // localStorage everywhere, and the conventional home for view settings is the server (Linear
 // and Jira keep them per user there), so a durable backend is a "user preferences" endpoint
 // plugged in as another PreferenceStorage — no caller changes.
-import { session, type SessionClaims } from '../session/session.svelte.ts';
+import { session } from '../session/session.svelte.ts';
 
 export interface PreferenceStorage {
 	read: (key: string) => Promise<unknown>;
@@ -35,17 +35,25 @@ export interface UserPreference {
 	save: (key: string, value: unknown) => Promise<void>;
 }
 
+export interface PreferenceScope {
+	userId: string;
+	workspace: string;
+}
+
 export interface UserPreferenceOptions {
 	storage?: PreferenceStorage;
 	/** Who the preference belongs to; defaults to the session. null = nobody: nothing is kept. */
-	scope?: () => Pick<SessionClaims, 'userId' | 'workspaceId'> | null;
+	scope?: () => PreferenceScope | null;
 }
 
-export function buildPreferenceKey(
-	scope: Pick<SessionClaims, 'userId' | 'workspaceId'>,
-	name: string
-): string {
-	return JSON.stringify([scope.userId, scope.workspaceId, name]);
+export function buildPreferenceKey(scope: PreferenceScope, name: string): string {
+	return JSON.stringify([scope.userId, scope.workspace, name]);
+}
+
+function sessionScope(): PreferenceScope | null {
+	const claims = session.claims;
+	const { workspace } = session;
+	return claims && workspace ? { userId: claims.userId, workspace } : null;
 }
 
 /** A named preference of the current user in the current workspace. The key is taken once per
@@ -56,7 +64,7 @@ export function createUserPreference(
 	options: UserPreferenceOptions = {}
 ): UserPreference {
 	const storage = options.storage ?? memoryPreferences;
-	const scope = options.scope ?? (() => session.claims);
+	const scope = options.scope ?? sessionScope;
 	return {
 		key: () => {
 			const owner = scope();

@@ -44,3 +44,10 @@ The access token carries identity only (`sub`); the workspace comes from the app
   stop and write what failed into `docs/plans/workspace-api-path.STATUS.md`.
 - At the end write `docs/plans/workspace-api-path.STATUS.md`: commits made, test commands
   run with results, anything skipped.
+
+## Status (2026-11-29)
+
+Done. opencode did steps 1–5 and was stopped before committing; Claude reviewed, fixed and
+finished: `getWorkspace()` instead of four inline checks, workspace set in the route `load` (an
+effect left one render without it), no retry on 4xx, catalog picker page takes a workspace, e2e
+for two tabs and an unknown workspace.

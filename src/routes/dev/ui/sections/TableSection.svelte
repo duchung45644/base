@@ -90,7 +90,7 @@
 	// The workbench has no session: a fixed dev scope stands in for user + workspace.
 	const layout = new PersistedLayout({
 		store: createUserPreference('table-layout:dev-work-items', {
-			scope: () => ({ userId: 'dev', workspaceId: 'dev' })
+			scope: () => ({ userId: 'dev', workspace: 'dev' })
 		}),
 		columns: () => columns
 	});

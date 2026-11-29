@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { bootAuth } from '#lib/core/auth/auth.ts';
+	import { setWorkspace } from '#lib/core/session/scope.ts';
 	import { PersonMultiPicker, PersonPicker, type Person } from '#lib/entities/person/index.ts';
 	import { FormField } from '@eiol/ui/form-field';
 	import Example from '../../catalog/Example.svelte';
 
 	// The picker searches the members API, so this page starts the fake backend and a session
-	// first, as the app shell does.
+	// first, as the app shell does. The catalog has no /:workspace route, so it takes the fake
+	// backend's first workspace.
 	const CHOSEN: Person[] = [
 		{ id: 'user-2', displayName: 'Nguyễn Văn An', givenName: 'Văn An', familyName: 'Nguyễn' }
 	];
@@ -20,6 +22,7 @@
 		void (async () => {
 			const { startMockBackend } = await import('../../../../../mocks/browser.ts');
 			await startMockBackend();
+			setWorkspace('acme');
 			isReady = await bootAuth(() => {});
 		})();
 	});

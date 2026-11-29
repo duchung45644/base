@@ -41,7 +41,7 @@
 	{:else}
 		<AppHeader />
 		<main class="mx-auto grid max-w-3xl gap-4 p-4 md:grid-cols-2">
-			{#key session.claims?.workspaceId}
+			{#key session.workspace}
 				{@render children()}
 			{/key}
 		</main>

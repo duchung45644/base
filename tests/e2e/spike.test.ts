@@ -13,7 +13,7 @@ async function pick(page: Page, trigger: string, option: string): Promise<void> 
 }
 
 test.beforeEach(async ({ page }) => {
-	await page.goto('/tasks');
+	await page.goto('/acme/tasks');
 	await expect(tasks(page).getByText('Write the spike')).toBeVisible();
 });
 
@@ -87,4 +87,20 @@ test('a server error is reported; an expected 404 and the token are not', async 
 	expect(envelope).toContain('INTERNAL');
 	expect(envelope).toContain('"workspace":"globex"');
 	expect(envelope).not.toMatch(/token=|Bearer|eyJ/);
+});
+
+test('two tabs stay in two workspaces at once', async ({ page, context }) => {
+	const other = await context.newPage();
+	await other.goto('/globex/tasks');
+	await expect(tasks(other).getByText('Globex onboarding')).toBeVisible();
+	await page.reload();
+	await expect(tasks(page).getByText('Write the spike')).toBeVisible();
+	await expect(page.getByText('Globex onboarding')).toHaveCount(0);
+});
+
+test('a workspace the user is not in shows not found', async ({ page }) => {
+	await page.goto('/nowhere/tasks');
+	await expect(page.getByRole('alert').first()).toHaveText(
+		'This workspace was not found, or you do not have access to it.'
+	);
 });

@@ -12,4 +12,5 @@ export type ApiErrorError = typeof ApiErrorError[keyof typeof ApiErrorError];
 export const ApiErrorError = {
   UNAUTHENTICATED: 'UNAUTHENTICATED',
   TASK_NOT_FOUND: 'TASK_NOT_FOUND',
+  WORKSPACE_NOT_FOUND: 'WORKSPACE_NOT_FOUND',
 } as const;

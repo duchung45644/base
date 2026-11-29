@@ -6,26 +6,31 @@
 		"description": "Throwaway spec for the stack spike: a task list and a calendar that depends on it."
 	},
 	"paths": {
-		"/api/tasks": {
+		"/api/workspaces/{workspace}/tasks": {
 			"get": {
 				"operationId": "listTasks",
+				"parameters": [
+					{ "name": "workspace", "in": "path", "required": true, "schema": { "type": "string" } }
+				],
 				"responses": {
 					"200": {
-						"description": "Tasks of the workspace in the access token",
+						"description": "Tasks of the workspace in the path",
 						"content": {
 							"application/json": {
 								"schema": { "type": "array", "items": { "$ref": "#/components/schemas/Task" } }
 							}
 						}
 					},
-					"401": { "$ref": "#/components/responses/Error" }
+					"401": { "$ref": "#/components/responses/Error" },
+					"404": { "$ref": "#/components/responses/Error" }
 				}
 			}
 		},
-		"/api/tasks/{taskId}": {
+		"/api/workspaces/{workspace}/tasks/{taskId}": {
 			"patch": {
 				"operationId": "updateTask",
 				"parameters": [
+					{ "name": "workspace", "in": "path", "required": true, "schema": { "type": "string" } },
 					{ "name": "taskId", "in": "path", "required": true, "schema": { "type": "string" } }
 				],
 				"requestBody": {
@@ -43,9 +48,12 @@
 				}
 			}
 		},
-		"/api/calendar/events": {
+		"/api/workspaces/{workspace}/calendar/events": {
 			"get": {
 				"operationId": "listCalendarEvents",
+				"parameters": [
+					{ "name": "workspace", "in": "path", "required": true, "schema": { "type": "string" } }
+				],
 				"responses": {
 					"200": {
 						"description": "Calendar events, one per task due date",
@@ -57,15 +65,18 @@
 								}
 							}
 						}
-					}
+					},
+					"401": { "$ref": "#/components/responses/Error" },
+					"404": { "$ref": "#/components/responses/Error" }
 				}
 			}
 		},
-		"/api/members": {
+		"/api/workspaces/{workspace}/members": {
 			"get": {
 				"operationId": "listMembers",
-				"description": "Members of the workspace in the access token whose name or email contains q (case and accents ignored), the caller first when they match.",
+				"description": "Members of the workspace in the path whose name or email contains q (case and accents ignored), the caller first when they match.",
 				"parameters": [
+					{ "name": "workspace", "in": "path", "required": true, "schema": { "type": "string" } },
 					{ "name": "q", "in": "query", "required": false, "schema": { "type": "string" } },
 					{
 						"name": "limit",
@@ -83,7 +94,8 @@
 							}
 						}
 					},
-					"401": { "$ref": "#/components/responses/Error" }
+					"401": { "$ref": "#/components/responses/Error" },
+					"404": { "$ref": "#/components/responses/Error" }
 				}
 			}
 		}
@@ -137,7 +149,10 @@
 				"type": "object",
 				"required": ["error", "message"],
 				"properties": {
-					"error": { "type": "string", "enum": ["UNAUTHENTICATED", "TASK_NOT_FOUND"] },
+					"error": {
+						"type": "string",
+						"enum": ["UNAUTHENTICATED", "TASK_NOT_FOUND", "WORKSPACE_NOT_FOUND"]
+					},
 					"message": { "type": "string" }
 				}
 			}

@@ -5,9 +5,8 @@ For the backend team. The rules every endpoint follows are in `README.md` → "B
 (`openapi/spike.json`, served by MSW), so building them is enough to switch the fake off.
 The spec file is the source of truth; this page explains why each field is there.
 
-**Paths:** written here as ADR 0019 decided (`/api/workspaces/{workspace}/...`). The spike spec
-and the app still call `/api/...`, with the workspace taken from the token. Moving them is the
-next frontend task; build the backend on the paths below.
+**Paths:** as ADR 0019 decided (`/api/workspaces/{workspace}/...`); the spike spec and the app
+already call them. The token carries identity only; `/api/auth/switch-workspace` is gone.
 
 ## Members: `GET /api/workspaces/{workspace}/members`
 

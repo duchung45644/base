@@ -35,17 +35,17 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
 
-export const getListTasksUrl = () => {
+export const getListTasksUrl = (workspace: string,) => {
 
 
 
 
-  return `/api/tasks`
+  return `/api/workspaces/${workspace}/tasks`
 }
 
-export const listTasks = async ( options?: Parameters<typeof httpRequest>[1]): Promise<Task[]> => {
+export const listTasks = async (workspace: string, options?: Parameters<typeof httpRequest>[1]): Promise<Task[]> => {
 
-  return httpRequest<Task[]>(getListTasksUrl(),
+  return httpRequest<Task[]>(getListTasksUrl(workspace),
   {
     ...options,
     method: 'GET'
@@ -56,18 +56,20 @@ export const listTasks = async ( options?: Parameters<typeof httpRequest>[1]): P
 
 
 
-export const getUpdateTaskUrl = (taskId: string,) => {
+export const getUpdateTaskUrl = (workspace: string,
+    taskId: string,) => {
 
 
 
 
-  return `/api/tasks/${taskId}`
+  return `/api/workspaces/${workspace}/tasks/${taskId}`
 }
 
-export const updateTask = async (taskId: string,
+export const updateTask = async (workspace: string,
+    taskId: string,
     updateTaskRequest: UpdateTaskRequest, options?: Parameters<typeof httpRequest>[1]): Promise<Task> => {
 
-  return httpRequest<Task>(getUpdateTaskUrl(taskId),
+  return httpRequest<Task>(getUpdateTaskUrl(workspace,taskId),
   {
     ...options,
     method: 'PATCH',
@@ -78,17 +80,17 @@ export const updateTask = async (taskId: string,
 
 
 
-export const getListCalendarEventsUrl = () => {
+export const getListCalendarEventsUrl = (workspace: string,) => {
 
 
 
 
-  return `/api/calendar/events`
+  return `/api/workspaces/${workspace}/calendar/events`
 }
 
-export const listCalendarEvents = async ( options?: Parameters<typeof httpRequest>[1]): Promise<CalendarEvent[]> => {
+export const listCalendarEvents = async (workspace: string, options?: Parameters<typeof httpRequest>[1]): Promise<CalendarEvent[]> => {
 
-  return httpRequest<CalendarEvent[]>(getListCalendarEventsUrl(),
+  return httpRequest<CalendarEvent[]>(getListCalendarEventsUrl(workspace),
   {
     ...options,
     method: 'GET'
@@ -99,7 +101,8 @@ export const listCalendarEvents = async ( options?: Parameters<typeof httpReques
 
 
 
-export const getListMembersUrl = (params?: ListMembersParams,) => {
+export const getListMembersUrl = (workspace: string,
+    params?: ListMembersParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -111,15 +114,16 @@ export const getListMembersUrl = (params?: ListMembersParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/members?${stringifiedParams}` : `/api/members`
+  return stringifiedParams.length > 0 ? `/api/workspaces/${workspace}/members?${stringifiedParams}` : `/api/workspaces/${workspace}/members`
 }
 
 /**
- * Members of the workspace in the access token whose name or email contains q (case and accents ignored), the caller first when they match.
+ * Members of the workspace in the path whose name or email contains q (case and accents ignored), the caller first when they match.
  */
-export const listMembers = async (params?: ListMembersParams, options?: Parameters<typeof httpRequest>[1]): Promise<Member[]> => {
+export const listMembers = async (workspace: string,
+    params?: ListMembersParams, options?: Parameters<typeof httpRequest>[1]): Promise<Member[]> => {
 
-  return httpRequest<Member[]>(getListMembersUrl(params),
+  return httpRequest<Member[]>(getListMembersUrl(workspace,params),
   {
     ...options,
     method: 'GET'

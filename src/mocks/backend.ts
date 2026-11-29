@@ -1,6 +1,6 @@
-// Dev-only fake backend for the spike. It plays the backend contract: tokens carry the
-// workspace, every change is pushed as a realtime event, errors carry machine codes.
-// Built on the orval-generated handlers so the mocks cannot drift from the spec.
+// Dev-only fake backend for the spike. It plays the backend contract: the token carries
+// identity only, the workspace comes from the API path (ADR 0019), every change is pushed as a
+// realtime event, and errors carry machine codes.
 import { http, HttpResponse, ws } from 'msw';
 import {
 	getListCalendarEventsMockHandler,
@@ -13,6 +13,7 @@ import { FAILING_MEMBER_QUERY, listMatchingMembers } from './members.ts';
 
 const USER_ID = 'user-1';
 export const WORKSPACES = ['acme', 'globex'] as const;
+const MEMBER_WORKSPACES = new Set<string>(WORKSPACES);
 /** A task whose update the fake server refuses, to exercise optimistic rollback. */
 const LOCKED_TASK_ID = 'acme-3';
 /** A task whose update crashes the fake server (500), to exercise error reporting. */
@@ -32,28 +33,55 @@ const tasksByWorkspace: Record<string, Task[]> = {
 	]
 };
 
-let currentWorkspace: string = WORKSPACES[0];
+let activeWorkspace: string = WORKSPACES[0];
 
 function base64Url(value: object): string {
 	return btoa(JSON.stringify(value)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-function tokenFor(workspaceId: string): string {
-	return `${base64Url({ alg: 'none' })}.${base64Url({ sub: USER_ID, workspaceId })}.`;
+function tokenFor(): string {
+	return `${base64Url({ alg: 'none' })}.${base64Url({ sub: USER_ID })}.`;
 }
 
-function workspaceOf(request: Request): string | null {
+function isAuthenticated(request: Request): boolean {
 	const token = request.headers.get('Authorization')?.replace('Bearer ', '');
 	const payload = token?.split('.')[1];
-	if (!payload) return null;
-	const claims = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as {
-		workspaceId: string;
-	};
-	return claims.workspaceId;
+	if (!payload) return false;
+	try {
+		const claims = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as {
+			sub?: unknown;
+		};
+		return typeof claims.sub === 'string';
+	} catch {
+		return false;
+	}
+}
+
+function workspaceOf(
+	params: Record<string, string | readonly string[] | undefined>
+): string | null {
+	const value = params.workspace;
+	return typeof value === 'string' ? value : null;
 }
 
 const unauthenticated = () =>
 	HttpResponse.json({ error: 'UNAUTHENTICATED', message: 'No token' }, { status: 401 });
+const workspaceNotFound = () =>
+	HttpResponse.json(
+		{ error: 'WORKSPACE_NOT_FOUND', message: 'Workspace not found' },
+		{ status: 404 }
+	);
+
+function guardWorkspace(
+	request: Request,
+	params: Record<string, string | readonly string[] | undefined>
+) {
+	if (!isAuthenticated(request)) return unauthenticated();
+	const workspace = workspaceOf(params);
+	if (!workspace || !MEMBER_WORKSPACES.has(workspace)) return workspaceNotFound();
+	activeWorkspace = workspace;
+	return null;
+}
 
 const realtime = ws.link(`${location.origin.replace(/^http/, 'ws')}/api/realtime`);
 
@@ -62,34 +90,28 @@ function pushTaskUpdated(workspaceId: string, id: string): void {
 }
 
 export const handlers = [
-	http.post('*/api/auth/refresh', () =>
-		HttpResponse.json({ accessToken: tokenFor(currentWorkspace) })
+	http.post('*/api/auth/refresh', () => HttpResponse.json({ accessToken: tokenFor() })),
+
+	http.get(
+		'*/api/workspaces/:workspace/tasks',
+		({ request, params }) => guardWorkspace(request, params) ?? undefined
 	),
+	getListTasksMockHandler(({ params }) => tasksByWorkspace[workspaceOf(params) ?? ''] ?? []),
 
-	http.post('*/api/auth/switch-workspace', async ({ request }) => {
-		const { workspaceId } = (await request.json()) as { workspaceId: string };
-		currentWorkspace = workspaceId;
-		return HttpResponse.json({ accessToken: tokenFor(workspaceId) });
-	}),
-
-	http.get('*/api/tasks', ({ request }) => {
-		const workspace = workspaceOf(request);
-		return workspace ? undefined : unauthenticated();
-	}),
-	getListTasksMockHandler(({ request }) => tasksByWorkspace[workspaceOf(request) ?? ''] ?? []),
-
-	http.patch('*/api/tasks/:taskId', ({ params }) =>
-		params.taskId === LOCKED_TASK_ID
+	http.patch('*/api/workspaces/:workspace/tasks/:taskId', ({ request, params }) => {
+		const denied = guardWorkspace(request, params);
+		if (denied) return denied;
+		return params.taskId === LOCKED_TASK_ID
 			? HttpResponse.json(
 					{ error: 'TASK_NOT_FOUND', message: 'Locked in the mock' },
 					{ status: 404 }
 				)
 			: params.taskId === BROKEN_TASK_ID
 				? HttpResponse.json({ error: 'INTERNAL', message: 'Crashed in the mock' }, { status: 500 })
-				: undefined
-	),
+				: undefined;
+	}),
 	getUpdateTaskMockHandler(async ({ request, params }) => {
-		const workspace = workspaceOf(request) ?? '';
+		const workspace = workspaceOf(params) ?? '';
 		const changes = (await request.json()) as Partial<Task>;
 		const list = tasksByWorkspace[workspace] ?? [];
 		const index = list.findIndex((t) => t.id === params.taskId);
@@ -98,23 +120,28 @@ export const handlers = [
 		return list[index];
 	}),
 
-	getListCalendarEventsMockHandler(({ request }) =>
-		(tasksByWorkspace[workspaceOf(request) ?? ''] ?? [])
+	http.get(
+		'*/api/workspaces/:workspace/calendar/events',
+		({ request, params }) => guardWorkspace(request, params) ?? undefined
+	),
+	getListCalendarEventsMockHandler(({ params }) =>
+		(tasksByWorkspace[workspaceOf(params) ?? ''] ?? [])
 			.filter((t) => !t.done)
 			.map((t) => ({ id: `ev-${t.id}`, taskId: t.id, date: t.dueDate, label: t.title }))
 	),
 
-	http.get('*/api/members', ({ request }) => {
-		if (!workspaceOf(request)) return unauthenticated();
+	http.get('*/api/workspaces/:workspace/members', ({ request, params }) => {
+		const denied = guardWorkspace(request, params);
+		if (denied) return denied;
 		return new URL(request.url).searchParams.get('q') === FAILING_MEMBER_QUERY
 			? HttpResponse.json({ error: 'INTERNAL', message: 'Search failed' }, { status: 500 })
 			: undefined;
 	}),
-	getListMembersMockHandler(({ request }) => {
+	getListMembersMockHandler(({ request, params }) => {
 		const url = new URL(request.url);
 		const limit = Number(url.searchParams.get('limit') ?? 20);
 		return listMatchingMembers(
-			workspaceOf(request) ?? '',
+			workspaceOf(params) ?? '',
 			USER_ID,
 			url.searchParams.get('q') ?? '',
 			limit
@@ -123,10 +150,10 @@ export const handlers = [
 
 	// Mock-only: someone else completes a task, so the change arrives through realtime alone.
 	http.post('*/__mock/remote-change', () => {
-		const open = tasksByWorkspace[currentWorkspace].find((t) => !t.done && t.id !== LOCKED_TASK_ID);
+		const open = tasksByWorkspace[activeWorkspace].find((t) => !t.done && t.id !== LOCKED_TASK_ID);
 		if (open) {
 			open.done = true;
-			pushTaskUpdated(currentWorkspace, open.id);
+			pushTaskUpdated(activeWorkspace, open.id);
 		}
 		return new HttpResponse(null, { status: 204 });
 	}),

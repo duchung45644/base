@@ -9,7 +9,8 @@ type ErrorCode = ApiErrorError;
 // Typed by the spec's error enum: a new code in openapi/ without a message here fails tsc.
 const MESSAGES: Record<ErrorCode, () => string> = {
 	UNAUTHENTICATED: m.error_unauthenticated,
-	TASK_NOT_FOUND: m.error_task_not_found
+	TASK_NOT_FOUND: m.error_task_not_found,
+	WORKSPACE_NOT_FOUND: m.error_workspace_not_found
 };
 
 function isKnownCode(code: string): code is ErrorCode {

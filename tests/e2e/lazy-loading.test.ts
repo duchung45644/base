@@ -26,7 +26,7 @@ const readErrorEnvelopes = async (page: Page): Promise<string[]> =>
 
 test('an error thrown before Sentry has loaded still reaches it', async ({ page, context }) => {
 	const release = await holdModule(context, '**/@sentry_svelte.js*');
-	await page.goto('/tasks');
+	await page.goto('/acme/tasks');
 	await expect(page.getByRole('checkbox', { name: 'Mark done: Write the spike' })).toBeVisible();
 	await page.evaluate(() => {
 		setTimeout(() => {

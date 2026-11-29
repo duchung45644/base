@@ -83,7 +83,7 @@ async function loadSdk(dsn: string): Promise<void> {
 
 function identify(sdk: Sentry, claims: SessionClaims | null): void {
 	sdk.setUser(claims ? { id: claims.userId } : null);
-	sdk.setTag('workspace', claims?.workspaceId ?? null);
+	sdk.setTag('workspace', session.workspace);
 }
 
 function capture(sdk: Sentry, { error, context }: EarlyError): void {
