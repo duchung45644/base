@@ -1,4 +1,4 @@
-# Theme `eios` — the default theme is the old app's look
+# Theme `eiol` — the default theme is the old app's look
 
 Owner, 30/11/2026: the old app's UI was designed by the owner's boss with AI, and the boss likes
 it. The default theme of this app must look **exactly** like it, so the move does not change what
@@ -6,8 +6,8 @@ was approved. Every other theme (HeroUI, tweakcn, a designer's) is optional and 
 is allowed to differ. Components stay token-only, so any theme works.
 
 Source: `Eios/frontend/src/styles/variables.css` (light `:root`, dark `[data-theme="dark"]`, about
-346 variables) and per-module token files (`features/eios-task/tokens.css`, chat, AI, daily cards).
-Target: `packages/ui/src/themes/eios.css`, scope `[data-ui-theme='eios']` (+ `.dark`), made the
+346 variables) and per-module token files (`features/eiol-task/tokens.css`, chat, AI, daily cards).
+Target: `packages/ui/src/themes/eiol.css`, scope `[data-ui-theme='eiol']` (+ `.dark`), made the
 default instead of HeroUI's values in `tokens.css`.
 
 ## Core tokens (these alone restyle every `@eiol/ui` part)
@@ -49,14 +49,14 @@ nothing is mapped before there is a screen to compare it with.
 Everything else passes as is. Proposal (the repo's own method for tweakcn themes: lightness only):
 `--subtle` light #647083 (4.51:1 on the page), dark #758aa6 (4.72:1 on the surface). The change is a
 few percent of lightness on the dimmest text only. The alternative is to keep #77859c / #5a6a80 and
-record `eios` as an exception for that one token, which the owner refused for the switch on
+record `eiol` as an exception for that one token, which the owner refused for the switch on
 28/11/2026 and which changes `themeContrast.ts`.
 
 ## Order of work
 
-1. This map, agreed. 2. `eios.css` with the core tokens, light and dark, plus the two new tokens
+1. This map, agreed. 2. `eiol.css` with the core tokens, light and dark, plus the two new tokens
    (`--background-image`, `--rim*`, `--subtle`, `--accent-hover`) in `tokens.css` and the Tailwind
    `@theme`, and Inter. 3. Side-by-side screenshots, old app against new, per screen (chat list,
    sign-in, task list); fix until they match. 4. The sign-in page takes its dark look from the theme,
-   not from a forced `.dark`. 5. `eios` becomes the default; HeroUI and the tweakcn themes stay in the
+   not from a forced `.dark`. 5. `eiol` becomes the default; HeroUI and the tweakcn themes stay in the
    picker.
