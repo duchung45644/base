@@ -28,6 +28,11 @@ When a row is decided, mark it in its doc as _Decided (owner, date)_ and move it
 
 ## Decided
 
+- **Look and themes** (owner, 28–30/11/2026): HeroUI's look is the starting theme, drawn with
+  HeroUI's component CSS on our tokens; the tweakcn themes stay selectable (`theme:add` maps
+  them onto the same tokens). Fields may go borderless (a WCAG 1.4.11 exception, fields only);
+  toggle controls keep a 3:1 off state. The HeroUI look is not the final design: a designer's
+  theme replaces it later and HeroUI stays selectable, so every value is a token.
 - **S-P3, S-P5, S-P6** (owner, 29/11/2026): slug `a-z0-9-`, 3–40 chars, reserved list, old slug
   redirects after a rename; `/join/:code` needs an account and membership; switching workspace
   is a client navigation (built: ADR 0019 branch).
