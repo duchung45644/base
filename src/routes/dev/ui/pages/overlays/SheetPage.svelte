@@ -105,3 +105,26 @@
 		</Sheet.Root>
 	{/each}
 </Example>
+
+<Example title="Filters from the bottom">
+	<Sheet.Root>
+		<Sheet.Trigger class={buttonVariants({ variant: 'outline' })}>Filters</Sheet.Trigger>
+		<Sheet.Content side="bottom" size="md" class="mx-auto max-w-xl">
+			<Sheet.Header>
+				<Sheet.Title>Filters</Sheet.Title>
+				<Sheet.Description>Choose what the list shows.</Sheet.Description>
+			</Sheet.Header>
+			<div class="grid gap-2 px-4">
+				<Label for="filter-status">Status</Label>
+				<Input id="filter-status" value="Any status" />
+				<Label for="filter-owner">Owner</Label>
+				<Input id="filter-owner" value="Anyone" />
+				<Label for="filter-project">Project</Label>
+				<Input id="filter-project" value="All projects" />
+			</div>
+			<Sheet.Footer>
+				<Sheet.Close class={buttonVariants()}>Apply</Sheet.Close>
+			</Sheet.Footer>
+		</Sheet.Content>
+	</Sheet.Root>
+</Example>
