@@ -1,0 +1,15 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"chat_list_label": "Danh sách trò chuyện",
+	"chat_you_prefix": "Bạn:",
+	"chat_preview_image": "[Hình ảnh]",
+	"chat_preview_file": "[Tệp]",
+	"chat_ai_badge": "AI",
+	"chat_pinned": "Đã ghim",
+	"chat_unread_count": "{count} tin chưa đọc",
+	"chat_time_now": "Vừa xong",
+	"chat_time_minutes": "{count} phút",
+	"chat_time_hours": "{count} giờ",
+	"chat_list_empty": "Chưa có cuộc trò chuyện nào",
+	"chat_list_retry": "Thử lại"
+}

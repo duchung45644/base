@@ -26,6 +26,14 @@ export default defineConfig({
 			schemas: './src/lib/api/generated/task/model'
 		}
 	},
+	chat: {
+		input: { target: './openapi/chat.json' },
+		output: {
+			...SHARED_OUTPUT,
+			target: './src/lib/api/generated/chat/client.ts',
+			schemas: './src/lib/api/generated/chat/model'
+		}
+	},
 	spike: {
 		input: { target: './openapi/spike.json' },
 		output: {
