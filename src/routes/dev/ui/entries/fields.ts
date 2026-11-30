@@ -36,5 +36,12 @@ export const FIELDS: readonly CatalogEntry[] = [
 		'Mention input',
 		'Type @ to search people and insert a mention; keyboard and screen reader friendly.',
 		"import { MentionInput } from '@eiol/ui/mention';"
+	),
+	entry(
+		'fields',
+		'number-field',
+		'Number field',
+		'A number with − / + and arrow keys, kept inside min and max: estimates, limits, counts.',
+		"import { NumberField } from '@eiol/ui/number-field';"
 	)
 ];
