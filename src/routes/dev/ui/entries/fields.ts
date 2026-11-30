@@ -36,5 +36,12 @@ export const FIELDS: readonly CatalogEntry[] = [
 		'Mention input',
 		'Type @ to search people and insert a mention; keyboard and screen reader friendly.',
 		"import { MentionInput } from '@eiol/ui/mention';"
+	),
+	entry(
+		'fields',
+		'input-otp',
+		'Input OTP',
+		'One digit per slot with bits-ui keyboard handling; groups and a separator split long codes.',
+		"import { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator } from '@eiol/ui/input-otp';"
 	)
 ];
