@@ -43,8 +43,8 @@ Check: `npm run check:messages`. Commit: `feat(chat): filter wording`
 ## Step 3 — the tabs
 
 New file: `src/lib/features/chat/components/ConversationFilterTabs.svelte`. Props
-`{ value: ListConversationsFilter; onChange: (value: ListConversationsFilter) => void }` (type from
-`#lib/api/generated/chat/model/index.ts`: a type import is allowed in a component). It renders
+`{ value: ConversationFilter; onChange: (value: ConversationFilter) => void }` (`ConversationFilter`, a type import from
+`../state/conversationListState.svelte.ts`; a component must not import from api/ or generated/). It renders
 `Tabs.Root` (controlled: `value`, `onValueChange`), `Tabs.List` with `aria-label={m.chat_filter_label()}`
 (the list should scroll sideways on a narrow screen: `overflow-x-auto`), and one `Tabs.Trigger` per
 filter in this order: all, unread, starred, people, ai, with the `chat_filter_*` words. No

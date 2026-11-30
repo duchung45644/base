@@ -1,6 +1,7 @@
-import type { ListConversationsFilter } from '../../../api/generated/chat/model/index.ts';
 import { formatErrorMessage } from '../../../core/errors/errorMessage.ts';
-import { createConversationListQuery } from '../api/queries.ts';
+import { type ConversationFilter, createConversationListQuery } from '../api/queries.ts';
+
+export type { ConversationFilter };
 
 const REFRESH_TIME_MS = 60_000;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -16,7 +17,7 @@ export class ConversationListState {
 	/** The text the list is actually filtered by: `query`, trimmed, once typing has paused. */
 	private term = $state('');
 	/** The tab chosen above the list; applies at once, unlike the search text. */
-	filter = $state<ListConversationsFilter>('all');
+	filter = $state<ConversationFilter>('all');
 	readonly conversations = createConversationListQuery(
 		() => this.term,
 		() => this.filter

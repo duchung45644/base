@@ -1,5 +1,8 @@
 import { createInfiniteQuery, keepPreviousData } from '@tanstack/svelte-query';
 import type { ListConversationsFilter } from '../../../api/generated/chat/model/index.ts';
+
+/** The list's tabs (all, unread, starred, people, ai), as the contract names them. */
+export type ConversationFilter = ListConversationsFilter;
 import { listConversations } from '../../../api/generated/chat/client.ts';
 import { getWorkspace } from '../../../core/session/session.svelte.ts';
 import { chatKeys } from './keys.ts';
@@ -11,7 +14,7 @@ import { chatKeys } from './keys.ts';
  */
 export function createConversationListQuery(
 	getTerm: () => string,
-	getFilter: () => ListConversationsFilter
+	getFilter: () => ConversationFilter
 ) {
 	return createInfiniteQuery(() => {
 		const workspace = getWorkspace();
