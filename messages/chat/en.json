@@ -21,5 +21,11 @@
 	"chat_filter_starred": "Starred",
 	"chat_filter_people": "People & groups",
 	"chat_filter_ai": "AI",
-	"chat_filter_empty": "Nothing in this tab"
+	"chat_filter_empty": "Nothing in this tab",
+	"chat_row_menu": "Conversation options",
+	"chat_action_pin": "Pin conversation",
+	"chat_action_unpin": "Unpin",
+	"chat_action_mark_read": "Mark as read",
+	"chat_action_mark_unread": "Mark as unread",
+	"chat_action_failed": "Couldn't do that. Try again."
 }
