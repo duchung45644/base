@@ -7,8 +7,11 @@ import { buildConversations } from './chatSeed.ts';
 type Guard = (request: Request, workspace: string) => Response | null;
 
 const DEFAULT_LIMIT = 30;
-// Per-caller marks survive refetches, as they would on the server.
-const overrides = new Map<string, { isPinned?: boolean; isUnread?: boolean }>();
+// Per-caller marks and archive flag survive refetches, as they would on the server.
+const overrides = new Map<
+	string,
+	{ isPinned?: boolean; isUnread?: boolean; isArchived?: boolean }
+>();
 
 /** Mock-only workspace whose list fails: the first request and the client's 3 retries. */
 export const OFFLINE_CHAT_WORKSPACE = 'offline';
@@ -62,6 +65,7 @@ function withOverrides(workspace: string, conversation: Conversation): Conversat
 	return {
 		...conversation,
 		isPinned: change.isPinned ?? conversation.isPinned,
+		isArchived: change.isArchived ?? conversation.isArchived,
 		unreadCount
 	};
 }
@@ -100,7 +104,11 @@ export function buildChatHandlers(guard: Guard) {
 			// A workspace with no conversations yet (globex) shows the empty state.
 			if (workspace === 'globex') return HttpResponse.json({ items: [] });
 
-			const all = listConversationsFor(workspace);
+			const filter = url.searchParams.get('filter');
+			// An archived row belongs only to the Archived tab; search cannot bring it back into another one.
+			const all = listConversationsFor(workspace).filter((conversation) =>
+				filter === 'archived' ? conversation.isArchived : !conversation.isArchived
+			);
 			const term = url.searchParams.get('q')?.trim() ?? '';
 			// A search follows activity alone: pinning must not lift a match above a newer one.
 			const matches =
@@ -109,7 +117,6 @@ export function buildChatHandlers(guard: Guard) {
 					: all
 							.filter((conversation) => matchesSearch(conversation.name, term))
 							.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-			const filter = url.searchParams.get('filter');
 			const filtered = matches.filter((conversation) => matchesFilter(conversation, filter));
 			const limit = Number(url.searchParams.get('limit') ?? DEFAULT_LIMIT);
 			const items = filtered.slice(offset, offset + limit);
@@ -138,6 +145,7 @@ export function buildChatHandlers(guard: Guard) {
 				const change = (await request.json()) as {
 					isPinned?: boolean;
 					isUnread?: boolean;
+					isArchived?: boolean;
 				};
 				const key = `${workspace}:${conversationId}`;
 				overrides.set(key, { ...overrides.get(key), ...change });
