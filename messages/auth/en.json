@@ -43,5 +43,21 @@
 	"auth_login_identifier": "Email / Username / Phone number",
 	"auth_tab_login": "Login",
 	"auth_tab_signup": "Register",
-	"auth_caps_lock": "Caps Lock is on"
+	"auth_caps_lock": "Caps Lock is on",
+	"auth_nav_product": "Product",
+	"auth_nav_resources": "Resources",
+	"auth_nav_pricing": "Pricing",
+	"auth_nav_about": "About us",
+	"auth_nav_contact": "Contact",
+	"auth_hero_tagline": "Your second brain",
+	"auth_hero_line_1": "Remember everything.",
+	"auth_hero_line_2": "Understand deeply.",
+	"auth_hero_line_3": "Grow without limits.",
+	"auth_login_google": "Sign in with Google",
+	"auth_footer_copyright": "© {year} EIOL Inc. All rights reserved.",
+	"auth_footer_privacy": "Privacy",
+	"auth_footer_terms": "Terms",
+	"auth_footer_cookies": "Cookie settings",
+	"auth_footer_security": "Security",
+	"auth_footer_status": "System status"
 }

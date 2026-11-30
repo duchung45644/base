@@ -43,5 +43,21 @@
 	"auth_login_identifier": "Email / Username / Số điện thoại",
 	"auth_tab_login": "Đăng nhập",
 	"auth_tab_signup": "Đăng ký",
-	"auth_caps_lock": "Caps Lock đang bật"
+	"auth_caps_lock": "Caps Lock đang bật",
+	"auth_nav_product": "Sản phẩm",
+	"auth_nav_resources": "Tài nguyên",
+	"auth_nav_pricing": "Bảng giá",
+	"auth_nav_about": "Về chúng tôi",
+	"auth_nav_contact": "Liên hệ",
+	"auth_hero_tagline": "Bộ não thứ hai của bạn",
+	"auth_hero_line_1": "Ghi nhớ mọi thứ.",
+	"auth_hero_line_2": "Thấu hiểu sâu sắc.",
+	"auth_hero_line_3": "Phát triển không ngừng.",
+	"auth_login_google": "Đăng nhập bằng Google",
+	"auth_footer_copyright": "© {year} EIOL Inc. Bảo lưu mọi quyền.",
+	"auth_footer_privacy": "Quyền riêng tư",
+	"auth_footer_terms": "Điều khoản",
+	"auth_footer_cookies": "Cài đặt cookie",
+	"auth_footer_security": "Bảo mật",
+	"auth_footer_status": "Trạng thái hệ thống"
 }
