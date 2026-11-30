@@ -130,6 +130,10 @@
 	--motion-panel: 200ms;
 	--ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
 	--ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+	/* The off state of a toggle control — switch track, checkbox and radio edge. A control, not
+	   a field, so it keeps 3:1 against the page and the surface (owner, 28/11/2026: no
+	   exception); HeroUI's --default track is 1.1:1. */
+	--control-off: oklch(0.645 0.006 286);
 }
 
 .dark {
@@ -150,6 +154,7 @@
 	--status-warning: oklch(0.828 0.189 84.429);
 	--status-info: oklch(0.707 0.165 254.624);
 	--border: oklch(0.28 0.006 286.033);
+	--control-off: oklch(0.504 0.006 286);
 	--chart-1: oklch(0.488 0.243 264.376);
 	--chart-2: oklch(0.696 0.17 162.48);
 	--chart-3: oklch(0.769 0.188 70.08);
@@ -235,6 +240,7 @@
 	--color-status-success: var(--status-success);
 	--color-status-warning: var(--status-warning);
 	--color-status-info: var(--status-info);
+	--color-control-off: var(--control-off);
 	--color-chart-1: var(--chart-1);
 	--color-chart-2: var(--chart-2);
 	--color-chart-3: var(--chart-3);

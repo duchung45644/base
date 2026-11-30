@@ -12,12 +12,7 @@
 	}: WithoutChildrenOrChild<RangeCalendarPrimitive.MonthSelectProps> = $props();
 </script>
 
-<span
-	class={cn(
-		'relative flex rounded-md border border-field-border shadow-xs has-focus:border-focus has-focus:ring-[3px] has-focus:ring-focus/50',
-		className
-	)}
->
+<span class={cn('relative flex rounded-xl bg-default has-focus-visible:focus-ring', className)}>
 	<RangeCalendarPrimitive.MonthSelect bind:ref class="absolute inset-0 opacity-0" {...restProps}>
 		{#snippet child({ props, monthItems, selectedMonthItem })}
 			<select {...props} {value} {onchange}>

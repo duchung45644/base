@@ -21,7 +21,7 @@
 	bind:ref
 	data-slot="command"
 	class={cn(
-		'flex size-full flex-col overflow-hidden rounded-xl! bg-overlay p-1 text-overlay-foreground',
+		'flex size-full flex-col overflow-hidden rounded-[inherit] bg-overlay p-1.5 text-overlay-foreground',
 		className
 	)}
 	{...restProps}

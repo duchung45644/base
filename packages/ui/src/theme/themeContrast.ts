@@ -137,7 +137,12 @@ function listPairs(fieldBorder: string): Pair[] {
 	// Borderless fields (field-border-width 0, HeroUI's look) are an exception to WCAG 1.4.11
 	// the owner accepted on 28/11/2026: such a field needs neither a 3:1 edge nor a 3:1 fill; it
 	// is found by its label, placeholder and shadow. Fields with an edge still need 3:1.
-	const edges = parseFloat(fieldBorder) === 0 ? ['focus'] : ['field-border', 'focus'];
+	// Toggle controls are not fields: the off state (switch track, checkbox and radio edge) keeps
+	// 3:1 with no exception (owner, 28/11/2026).
+	const edges =
+		parseFloat(fieldBorder) === 0
+			? ['focus', 'control-off']
+			: ['field-border', 'focus', 'control-off'];
 	for (const surface of ['background', 'surface']) {
 		for (const edge of edges) {
 			pairs.push({ rule: 'edge', fore: edge, back: surface, need: EDGE, adjust: edge });

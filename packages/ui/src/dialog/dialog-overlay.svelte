@@ -13,7 +13,7 @@
 	bind:ref
 	data-slot="dialog-overlay"
 	class={cn(
-		'fixed inset-0 isolate z-50 bg-black/10 duration-(--motion-panel) data-[state=closed]:ease-(--ease-exit) data-[state=open]:ease-(--ease-enter) supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
+		'fixed inset-0 isolate z-50 bg-backdrop motion-reduce:animate-none data-open:[animation:heroui-overlay-fade-in_var(--motion-panel)_var(--ease-enter)] data-closed:[animation:heroui-overlay-fade-out_var(--motion-panel)_var(--ease-exit)]',
 		className
 	)}
 	{...restProps}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { cn, type WithElementRef, type WithoutChildren } from '../cn/index.ts';
+	import { cn, mapInvalidState, type WithElementRef, type WithoutChildren } from '../cn/index.ts';
 	import type { HTMLTextareaAttributes } from 'svelte/elements';
 
 	type Props = WithoutChildren<WithElementRef<HTMLTextareaAttributes>> & {
@@ -42,15 +42,14 @@
 	});
 </script>
 
+<!-- HeroUI's textarea (components/textarea.css): native :hover, :focus and :disabled match;
+     its invalid look reads data-invalid="true", bridged from aria-invalid. -->
 <textarea
 	bind:this={ref}
 	data-slot={dataSlot}
 	data-auto-grow={autoGrow ? '' : undefined}
 	{rows}
-	class={cn(
-		'flex w-full min-w-0 resize-y rounded-field border-(length:--field-border-width) border-field-border bg-field px-2.5 py-2 text-base shadow-field transition-[color,box-shadow] outline-none placeholder:text-muted focus-visible:border-focus focus-visible:ring-1 focus-visible:ring-focus disabled:cursor-not-allowed disabled:bg-default disabled:opacity-70 aria-invalid:border-danger aria-invalid:ring-1 aria-invalid:ring-danger md:text-sm dark:bg-field-border/30 dark:aria-invalid:border-danger dark:aria-invalid:ring-danger',
-		autoGrow && 'resize-none',
-		className
-	)}
+	class={cn('textarea flex w-full min-w-0 resize-y', autoGrow && 'resize-none', className)}
 	bind:value
+	{...mapInvalidState(restProps['aria-invalid'])}
 	{...restProps}></textarea>

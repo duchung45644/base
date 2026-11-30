@@ -2,7 +2,7 @@
 	import { DropdownMenu as DropdownMenuPrimitive } from 'bits-ui';
 	import MinusIcon from '@lucide/svelte/icons/minus';
 	import CheckIcon from '@lucide/svelte/icons/check';
-	import { cn, type WithoutChildrenOrChild } from '../cn/index.ts';
+	import { cn, MENU_ITEM, type WithoutChildrenOrChild } from '../cn/index.ts';
 	import type { Snippet } from 'svelte';
 
 	let {
@@ -24,10 +24,7 @@
 	bind:checked
 	bind:indeterminate
 	data-slot="dropdown-menu-checkbox-item"
-	class={cn(
-		"relative flex cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none focus:bg-default focus:text-default-foreground focus:**:text-default-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-		className
-	)}
+	class={cn(MENU_ITEM, "pe-8 [&_svg:not([class*='size-'])]:size-4", className)}
 	{...restProps}
 >
 	{#snippet children({ checked, indeterminate })}

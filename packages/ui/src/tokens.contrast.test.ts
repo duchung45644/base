@@ -70,6 +70,13 @@ describe('the contrast rules', () => {
 		);
 	});
 
+	it('ask the off state of a toggle control for 3:1, borderless fields or not', () => {
+		const faint = { 'control-off': [0.9, 0, 0] as [number, number, number] };
+		expect(listContrastFailures(withTokens(faint, '0px')).map((f) => f.fore)).toContain(
+			'control-off'
+		);
+	});
+
 	it('fix by lightness only, keeping hue and chroma', () => {
 		const theme = withTokens({ danger: [0.65, 0.2, 27] });
 		const fixed = fixContrast(theme).get('danger');

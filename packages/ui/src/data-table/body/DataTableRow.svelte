@@ -116,7 +116,7 @@
 	aria-expanded={tree?.expandable ? tree.expanded : undefined}
 	aria-setsize={tree?.siblingCount}
 	aria-posinset={tree?.position}
-	class="group absolute left-0 grid cursor-pointer border-b border-border text-sm hover:bg-default/50 data-[active=true]:bg-default data-[dragging=true]:opacity-50 data-[drop-into=true]:bg-accent/10 data-[drop-into=true]:ring-2 data-[drop-into=true]:ring-accent data-[drop-into=true]:ring-inset data-[filter-context=true]:text-muted data-[selected=true]:bg-accent/5"
+	class="group absolute left-0 grid cursor-pointer border-b border-separator/50 bg-surface text-sm hover:bg-default/50 data-[active=true]:bg-default data-[dragging=true]:opacity-50 data-[drop-into=true]:bg-accent/10 data-[drop-into=true]:ring-2 data-[drop-into=true]:ring-accent data-[drop-into=true]:ring-inset data-[filter-context=true]:text-muted data-[selected=true]:bg-accent/5"
 	data-active={active}
 	data-selected={selected}
 	data-dragging={dragging}

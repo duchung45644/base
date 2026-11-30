@@ -67,14 +67,14 @@
 	onpointerdowncapture={() => headerRow?.parentElement && finishGlides(headerRow.parentElement)}
 	role="row"
 	aria-rowindex={1}
-	class="sticky top-0 z-10 grid border-b border-border bg-default/60 text-xs font-medium text-muted backdrop-blur"
+	class="sticky top-0 z-10 grid border-b border-separator/50 bg-surface-secondary text-xs font-medium text-muted backdrop-blur"
 	style:grid-template-columns="var(--dt-columns)"
 	style:width="var(--dt-width)"
 >
 	{#if selectable}
 		<div
 			role="columnheader"
-			class="sticky left-0 z-20 flex items-center justify-center bg-default/60"
+			class="sticky left-0 z-20 flex items-center justify-center bg-surface-secondary"
 		>
 			<Checkbox
 				aria-label={uiText.current.selectAll}
