@@ -112,6 +112,13 @@ catalog page (a unit test fails otherwise).
   (owner, 28/11/2026). This rule wins over a tool's default attribution.
 - Never push without the owner asking.
 
+## 8a. Delegation to opencode (owner, 30/11/2026: save Claude tokens)
+
+- opencode writes the code by default; Claude plans, writes shared base files and the tricky
+  logic, reviews, and runs `verify` and e2e. Skills `opencode`, `opencode-parallel`.
+- Review findings go back to opencode as a fix plan; Claude edits by hand only a one-line fix
+  or what opencode failed at twice.
+
 ## 9. Before saying "done"
 
 - [ ] `npm run verify` exited 0; the e2e tests of the area pass (say which command).
