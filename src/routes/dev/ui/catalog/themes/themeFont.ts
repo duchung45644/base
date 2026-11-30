@@ -10,7 +10,9 @@ const SYSTEM_FAMILIES = new Set([
 	'Segoe UI',
 	'Roboto',
 	'Arial',
-	'Helvetica'
+	'Helvetica',
+	// Bundled with the app (@fontsource-variable/inter), so nothing to fetch.
+	'Inter Variable'
 ]);
 const loaded = new Set<string>();
 
