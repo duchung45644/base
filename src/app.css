@@ -18,3 +18,9 @@
 		background-attachment: fixed;
 	}
 }
+
+/* Sign-in screens' backdrop (the old app's image). A token, not a literal in the layout, so a
+   product theme can swap or drop it (designer's theme later; owner 30/11/2026). */
+:root {
+	--auth-backdrop: url('./lib/assets/auth/login-background.webp');
+}

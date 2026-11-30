@@ -68,4 +68,21 @@ describe('httpRequest', () => {
 			code: 'UNKNOWN'
 		});
 	});
+
+	it('reads Retry-After seconds into the error', async () => {
+		server.use(
+			http.get(`${BASE}/thing`, () =>
+				HttpResponse.json(
+					{ error: 'RATE_LIMITED', message: 'x' },
+					{ status: 429, headers: { 'Retry-After': '30' } }
+				)
+			)
+		);
+		configureHttp({ getToken: () => 't', refresh: vi.fn(), onAuthFail: vi.fn() });
+
+		await expect(httpRequest(`${BASE}/thing`)).rejects.toMatchObject({
+			code: 'RATE_LIMITED',
+			retryAfterSeconds: 30
+		});
+	});
 });
