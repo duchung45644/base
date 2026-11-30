@@ -2,7 +2,8 @@
 // core/i18n, so the app hands them over once at start (routes/+layout.svelte) and every ui
 // component reads them here. English fallbacks only cover tests that mount a part alone.
 
-export interface UiText {
+/** Dialogs and confirms. */
+export interface DialogText {
 	close: string;
 	cancel: string;
 	confirm: string;
@@ -11,6 +12,10 @@ export interface UiText {
 	discardChangesDescription: string;
 	discard: string;
 	keepEditing: string;
+}
+
+/** DataTable: columns, rows, sorting, filters, paging, layout. */
+export interface TableText {
 	columns: string;
 	selectAll: string;
 	selectRow: string;
@@ -71,6 +76,10 @@ export interface UiText {
 	open: string;
 	loadingRows: string;
 	/** The action of a toast raised after a delete or a move. */
+}
+
+/** Fields and smaller parts: dates, search, files, tags, kanban, notifications. */
+export interface FieldText {
 	undo: string;
 	/** Name of the breadcrumb landmark. */
 	breadcrumb: string;
@@ -91,6 +100,13 @@ export interface UiText {
 	datePattern: string;
 	chooseDate: string;
 	clearDate: string;
+	clearSearch: string;
+	searchPlaceholder: string;
+	increase: string;
+	decrease: string;
+	showPassword: string;
+	hidePassword: string;
+	pickColour: string;
 	previousMonth: string;
 	nextMonth: string;
 	dateInvalid: (pattern: string) => string;
@@ -116,6 +132,8 @@ export interface UiText {
 	unread: string;
 	markAsRead: string;
 }
+
+export type UiText = DialogText & TableText & FieldText;
 
 class UiTextStore {
 	current = $state<UiText>({
@@ -193,6 +211,13 @@ class UiTextStore {
 		datePattern: 'mm/dd/yyyy',
 		chooseDate: 'Choose date',
 		clearDate: 'Clear date',
+		clearSearch: 'Clear search',
+		searchPlaceholder: 'Search',
+		increase: 'Increase',
+		decrease: 'Decrease',
+		showPassword: 'Show password',
+		hidePassword: 'Hide password',
+		pickColour: 'Pick a colour',
 		previousMonth: 'Previous month',
 		nextMonth: 'Next month',
 		dateInvalid: (pattern) => `Enter a date as ${pattern}`,
