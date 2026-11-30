@@ -16,12 +16,14 @@
 		{ value: 'unread', label: () => m.chat_filter_unread() },
 		{ value: 'starred', label: () => m.chat_filter_starred() },
 		{ value: 'people', label: () => m.chat_filter_people() },
-		{ value: 'ai', label: () => m.chat_filter_ai() }
+		{ value: 'ai', label: () => m.chat_filter_ai() },
+		{ value: 'archived', label: () => m.chat_filter_archived() }
 	] as const satisfies ReadonlyArray<{ value: ConversationFilter; label: () => string }>;
 </script>
 
 <Tabs.Root {value} onValueChange={(next) => onChange(next as ConversationFilter)}>
-	<Tabs.List aria-label={m.chat_filter_label()} class="w-full overflow-x-auto">
+	<!-- justify-start: a centred row that overflows loses its left end, which cannot be scrolled to. -->
+	<Tabs.List aria-label={m.chat_filter_label()} class="w-full justify-start overflow-x-auto">
 		{#each FILTERS as filter (filter.value)}
 			<Tabs.Trigger value={filter.value}>{filter.label()}</Tabs.Trigger>
 		{/each}

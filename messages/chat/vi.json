@@ -21,11 +21,14 @@
 	"chat_filter_starred": "Gắn sao",
 	"chat_filter_people": "Người & nhóm",
 	"chat_filter_ai": "AI",
+	"chat_filter_archived": "Đã lưu trữ",
 	"chat_filter_empty": "Không có hội thoại nào trong mục này",
 	"chat_row_menu": "Tuỳ chọn hội thoại",
 	"chat_action_pin": "Ghim hội thoại",
 	"chat_action_unpin": "Bỏ ghim",
 	"chat_action_mark_read": "Đánh dấu đã đọc",
 	"chat_action_mark_unread": "Đánh dấu chưa đọc",
-	"chat_action_failed": "Không thực hiện được. Thử lại nhé."
+	"chat_action_failed": "Không thực hiện được. Thử lại nhé.",
+	"chat_action_archive": "Lưu trữ",
+	"chat_action_unarchive": "Bỏ lưu trữ"
 }

@@ -23,4 +23,6 @@ export interface Conversation {
   unreadCount: number;
   lastMessage?: ConversationPreview;
   updatedAt: string;
+  /** Archived by the caller: out of the default list, shown under the archived filter. */
+  isArchived: boolean;
 }

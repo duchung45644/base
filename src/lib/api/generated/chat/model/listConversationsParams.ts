@@ -13,7 +13,7 @@ export type ListConversationsParams = {
    * @maxLength 100
    */
   q?: string;
-  /** Narrows the list. unread: with unread messages. starred: pinned by the caller. people: direct and group conversations that are not AI. ai: AI conversations. Combines with q. */
+  /** Narrows the list. unread: with unread messages. starred: pinned by the caller. people: direct and group conversations that are not AI. ai: AI conversations. Combines with q. archived: only archived conversations; every other filter leaves them out. */
   filter?: ListConversationsFilter;
   /** Opaque; from the previous page's nextCursor. */
   cursor?: string;
