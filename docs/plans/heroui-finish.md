@@ -21,6 +21,7 @@ HeroUI's CSS (`node_modules/@heroui/styles/dist/components/breadcrumbs.css`, rea
 under `.breadcrumbs`, so the list must carry that class.
 
 **Files**
+
 - `packages/ui/src/styles.css`: after the line
   `@import '@heroui/styles/components/chip.css' layer(components);` add
   `@import '@heroui/styles/components/breadcrumbs.css' layer(components);`
@@ -50,6 +51,7 @@ HeroUI's toast (`dist/components/toast.css`, read it): surface fill, overlay sha
 swipe, undo) and its tone tints; only the shape changes.
 
 **File:** `packages/ui/src/sonner/sonner.svelte`
+
 - In `TONE_STYLE`, replace the first string with
   `'--normal-bg: var(--surface); --normal-text: var(--surface-foreground); --normal-border: transparent; --border-radius: var(--toast-radius);'`
   (svelte-sonner reads `--border-radius` for every toast; `--toast-radius` is a token in
@@ -71,6 +73,7 @@ HeroUI's scrollbar thumb is `--scrollbar-thumb` (foreground at 15%, defined by H
 variables, already loaded); its dividers are `--separator`.
 
 **Files**
+
 - `packages/ui/src/scroll-area/scroll-area-scrollbar.svelte`: on the thumb element, `bg-border`
   → `bg-(--scrollbar-thumb)`. Nothing else.
 - `packages/ui/src/resizable/resizable-handle.svelte`: in the handle's class string, `bg-border`
