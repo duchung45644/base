@@ -18,8 +18,7 @@
 
 	let { next }: Props = $props();
 
-	const PROVIDER_NAMES: Record<OAuthProvider, string> = {
-		google: 'Google',
+	const PROVIDER_NAMES: Record<Exclude<OAuthProvider, 'google'>, string> = {
 		microsoft: 'Microsoft',
 		facebook: 'Facebook',
 		linkedin: 'LinkedIn',
@@ -30,6 +29,13 @@
 	let buttonStyle = $state<AuthProviders['buttonStyle']>('labelled');
 	let isPending = $state(false);
 	let errorMessage = $state<string | null>(null);
+
+	const isGoogleEnabled = $derived(providers.includes('google'));
+	const otherProviders = $derived(
+		providers.filter(
+			(provider): provider is Exclude<OAuthProvider, 'google'> => provider !== 'google'
+		)
+	);
 
 	onMount(() => {
 		void (async () => {
@@ -64,23 +70,41 @@
 		<span class="text-xs text-muted uppercase">{m.auth_or()}</span>
 		<div class="h-px flex-1 bg-border"></div>
 	</div>
-	<div class="mt-3 flex flex-wrap gap-2">
-		{#each providers as provider (provider)}
-			{@const name = PROVIDER_NAMES[provider]}
+	{#if isGoogleEnabled}
+		<div class="mt-3 flex justify-center">
 			<Button
 				variant="outline"
-				class="min-w-28 flex-1"
+				class="mx-auto"
 				disabled={isPending}
-				aria-label={buttonStyle === 'icon_only' ? name : undefined}
-				onclick={() => void signInWith(provider)}
+				aria-label={buttonStyle === 'icon_only' ? m.auth_login_google() : undefined}
+				onclick={() => void signInWith('google')}
 			>
-				<BrandIcon {provider} />
+				<BrandIcon provider="google" />
 				{#if buttonStyle === 'labelled'}
-					<span>{name}</span>
+					<span>{m.auth_login_google()}</span>
 				{/if}
 			</Button>
-		{/each}
-	</div>
+		</div>
+	{/if}
+	{#if otherProviders.length > 0}
+		<div class="mt-3 flex flex-wrap gap-2">
+			{#each otherProviders as provider (provider)}
+				{@const name = PROVIDER_NAMES[provider]}
+				<Button
+					variant="outline"
+					class="min-w-28 flex-1"
+					disabled={isPending}
+					aria-label={buttonStyle === 'icon_only' ? name : undefined}
+					onclick={() => void signInWith(provider)}
+				>
+					<BrandIcon {provider} />
+					{#if buttonStyle === 'labelled'}
+						<span>{name}</span>
+					{/if}
+				</Button>
+			{/each}
+		</div>
+	{/if}
 	{#if errorMessage}
 		<div class="mt-2">
 			<Alert.Root variant="destructive">
