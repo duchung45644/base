@@ -6,11 +6,33 @@
  * OpenAPI spec version: 0.1.0
  */
 import type {
+  Conversation,
   ConversationPage,
-  ListConversationsParams
+  ListConversationsParams,
+  UpdateConversationRequest
 } from './model';
 
 import { httpRequest } from '../../transport/http.ts';
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 export const getListConversationsUrl = (workspace: string,
     params?: ListConversationsParams,) => {
@@ -40,6 +62,33 @@ export const listConversations = async (workspace: string,
     method: 'GET'
 
 
+  }
+);}
+
+
+
+export const getUpdateConversationUrl = (workspace: string,
+    conversationId: string,) => {
+
+
+
+
+  return `/api/workspaces/${workspace}/conversations/${conversationId}`
+}
+
+/**
+ * @summary Pins or unpins a conversation for the caller, or marks it read or unread. Only the fields sent change.
+ */
+export const updateConversation = async (workspace: string,
+    conversationId: string,
+    updateConversationRequest: UpdateConversationRequest, options?: Parameters<typeof httpRequest>[1]): Promise<Conversation> => {
+
+  return httpRequest<Conversation>(getUpdateConversationUrl(workspace,conversationId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateConversationRequest)
   }
 );}
 

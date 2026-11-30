@@ -15,14 +15,17 @@ import type {
 } from 'msw';
 
 import {
-  getListConversationsResponseMock
+  getListConversationsResponseMock,
+  getUpdateConversationResponseMock
 } from './client.faker.ts';
 
 import type {
-  ConversationPage
+  Conversation,
+  ConversationPage,
+  UpdateConversationRequest
 } from './model';
 
-export { getListConversationsResponseMock } from './client.faker.ts';
+export { getListConversationsResponseMock, getUpdateConversationResponseMock } from './client.faker.ts';
 
 
 export const getListConversationsMockHandler = (overrideResponse?: ConversationPage | ((info: Parameters<HttpResponseResolver<{ workspace: string }>>[0]) => Promise<ConversationPage> | ConversationPage), options?: RequestHandlerOptions) => {
@@ -36,5 +39,18 @@ export const getListConversationsMockHandler = (overrideResponse?: ConversationP
       })
   }, options)
 }
+
+export const getUpdateConversationMockHandler = (overrideResponse?: Conversation | ((info: Parameters<HttpResponseResolver<{ workspace: string; conversationId: string }, UpdateConversationRequest>>[0]) => Promise<Conversation> | Conversation), options?: RequestHandlerOptions) => {
+  return http.patch<{ workspace: string; conversationId: string }, UpdateConversationRequest>('*/api/workspaces/:workspace/conversations/:conversationId', async (info: Parameters<HttpResponseResolver<{ workspace: string; conversationId: string }, UpdateConversationRequest>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getUpdateConversationResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
 export const getChatAPIMock = () => [
-  getListConversationsMockHandler()]
+  getListConversationsMockHandler(),
+  getUpdateConversationMockHandler()]

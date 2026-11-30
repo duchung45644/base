@@ -1,7 +1,8 @@
 import { formatErrorMessage } from '../../../core/errors/errorMessage.ts';
+import { type ConversationChange, createUpdateConversationMutation } from '../api/mutations.ts';
 import { type ConversationFilter, createConversationListQuery } from '../api/queries.ts';
 
-export type { ConversationFilter };
+export type { ConversationChange, ConversationFilter };
 
 const REFRESH_TIME_MS = 60_000;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -62,6 +63,18 @@ export class ConversationListState {
 		}
 		const timer = setTimeout(() => (this.term = text), SEARCH_DEBOUNCE_MS);
 		return () => clearTimeout(timer);
+	}
+
+	private readonly update = createUpdateConversationMutation();
+
+	/** Pins or unpins, marks read or unread. Resolves false when the server refused. */
+	async change(id: string, change: ConversationChange): Promise<boolean> {
+		try {
+			await this.update.mutateAsync({ id, change });
+			return true;
+		} catch {
+			return false;
+		}
 	}
 
 	retry(): void {
