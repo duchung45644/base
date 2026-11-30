@@ -67,7 +67,7 @@ Then `<AuthTabs active="login" {next} />`. Form (`mt-6 flex flex-col gap-4`):
   `@lucide/svelte/icons/mail`, input `autocomplete="username"`, required.
 - password: FormField label `m.auth_password()`, PasswordInput (`autocomplete="current-password"`),
   `onkeydown`/`onkeyup` set `capsLock = isCapsLockOn(event)`, `onblur` sets it false.
-- a row: left `m.auth_caps_lock()` in `text-warning text-xs` (keep its space with `invisible`
+- a row: left `m.auth_caps_lock()` in `text-status-warning text-xs` (keep its space with `invisible`
   when off, so the layout does not jump; `aria-live="polite"`), right a link
   `m.auth_login_forgot()` → /forgot-password.
 - Alert for the error (focus it after a failed submit, see forgot-password for the pattern).
