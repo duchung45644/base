@@ -44,6 +44,10 @@
 	let errorAlert = $state<HTMLDivElement | null>(null);
 
 	const next = $derived(parseNextPath(page.url.searchParams.get('next')));
+	const nextQuery = $derived(next === '/' ? '' : new URLSearchParams({ next }).toString());
+	const loginHref = $derived(
+		nextQuery ? resolve(`/(auth)/login?${nextQuery}`) : resolve('/(auth)/login')
+	);
 
 	function buildErrorMessage(error: unknown): string {
 		if (error instanceof ApiError && error.code === 'RATE_LIMITED') {
@@ -172,5 +176,8 @@
 	{/if}
 	<Card.Content>
 		<SocialButtons {next} />
+		<p class="mt-6 text-center text-sm">
+			<a href={loginHref} class="text-link">{m.auth_signup_has_account()}</a>
+		</p>
 	</Card.Content>
 </Card.Root>
