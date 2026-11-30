@@ -1,0 +1,12 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"task_list_title": "Công việc",
+	"task_list_hide_done": "Ẩn việc đã xong",
+	"task_list_toggle_done": "Đánh dấu hoàn thành: {title}",
+	"task_detail_status": "Trạng thái",
+	"task_detail_assignee": "Người thực hiện",
+	"task_detail_unassigned": "Chưa giao",
+	"task_detail_due": "Hạn",
+	"task_detail_no_due": "Không có hạn",
+	"task_peek_open_full_page": "Mở trang đầy đủ"
+}

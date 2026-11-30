@@ -1,0 +1,5 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"auth_login_title": "Đăng nhập",
+	"auth_login_pending": "Đăng nhập sẽ có khi backend mới sẵn sàng."
+}

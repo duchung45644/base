@@ -1,0 +1,7 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"person_picker_placeholder": "Choose a person",
+	"person_picker_search": "Search by name or email",
+	"person_picker_me": "Me",
+	"person_picker_empty": "No one found"
+}

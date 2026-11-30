@@ -1,0 +1,12 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"task_list_title": "Tasks",
+	"task_list_hide_done": "Hide done",
+	"task_list_toggle_done": "Mark done: {title}",
+	"task_detail_status": "Status",
+	"task_detail_assignee": "Assignee",
+	"task_detail_unassigned": "Unassigned",
+	"task_detail_due": "Due",
+	"task_detail_no_due": "No due date",
+	"task_peek_open_full_page": "Open full page"
+}

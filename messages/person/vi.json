@@ -1,0 +1,7 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"person_picker_placeholder": "Chọn người",
+	"person_picker_search": "Tìm theo tên hoặc email",
+	"person_picker_me": "Tôi",
+	"person_picker_empty": "Không tìm thấy ai"
+}

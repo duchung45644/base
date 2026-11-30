@@ -1,0 +1,5 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"auth_login_title": "Sign in",
+	"auth_login_pending": "Sign-in arrives with the new backend."
+}
