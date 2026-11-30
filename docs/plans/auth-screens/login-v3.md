@@ -82,7 +82,14 @@ anything skipped and why).
 ## Correction (Claude) — public-site links
 
 This SvelteKit has no `base` export in `$app/paths`: do NOT use `{base}`. The paths of the public
-site are in `src/lib/core/publicSite.ts` (`PUBLIC_SITE_PATHS`): write
-`href={PUBLIC_SITE_PATHS.product}` and so on, with `import { PUBLIC_SITE_PATHS } from '#lib/core/publicSite.ts'`.
+site are in `src/lib/core/site/publicSite.ts` (`PUBLIC_SITE_PATHS`): write
+`href={PUBLIC_SITE_PATHS.product}` and so on, with `import { PUBLIC_SITE_PATHS } from '#lib/core/site/publicSite.ts'`.
 Keys: product, resources, pricing, about, contact, privacy, terms, cookies, security, status.
 The step-1 files already exist uncommitted: edit them, then continue from step 1's commit.
+
+## Correction 2 (Claude) — lint
+
+The public-site links carry `rel="external"` (they leave the SPA for another site; the lint rule
+`svelte/no-navigation-without-resolve` accepts that and nothing else for untyped paths). The file lives in a
+core module folder, `src/lib/core/site/publicSite.ts`, so the boundaries rule knows it. Step 1 is already
+committed: start at step 2. Do not touch eslint files.
