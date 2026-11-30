@@ -50,5 +50,12 @@ export const FIELDS: readonly CatalogEntry[] = [
 		'Input group',
 		'Leading and trailing addons around an input, plus ready search and password fields.',
 		"import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, SearchField, PasswordInput } from '@eiol/ui/input-group';"
+	),
+	entry(
+		'fields',
+		'slider',
+		'Slider',
+		'One thumb or a range on the same track, with a visible focus ring on each thumb.',
+		"import { Slider } from '@eiol/ui/slider';"
 	)
 ];
