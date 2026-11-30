@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
-	import logo from '#lib/assets/auth/logo.svg';
 	import { bootAuth } from '#lib/core/auth/auth.ts';
 	import { m } from '#lib/core/i18n/locale.ts';
+	import { AuthFooter, AuthHeader, AuthHero } from '#lib/widgets/auth-shell/index.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -24,22 +23,23 @@
 	});
 </script>
 
-<div class="relative min-h-dvh bg-background">
+<div class="dark relative flex min-h-dvh flex-col bg-background text-foreground">
 	<div
 		aria-hidden="true"
 		class="pointer-events-none absolute inset-0 bg-(image:--auth-backdrop) bg-cover bg-center"
 	></div>
-	<header class="relative px-4 py-5 md:px-10">
-		<!-- The root page lives in (app), so its typed route id is /(app) rather than /. -->
-		<a href={resolve('/(app)')}>
-			<img src={logo} alt="EIOL" class="h-7 w-auto" />
-		</a>
-	</header>
-	<main class="relative grid place-items-center p-4">
-		{#if ready}
-			{@render children()}
-		{:else}
-			<p class="text-center text-muted">{m.app_starting()}</p>
-		{/if}
+	<AuthHeader />
+	<main
+		class="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-8 p-4 md:grid-cols-2 md:px-10"
+	>
+		<AuthHero />
+		<div class="flex justify-center md:justify-end">
+			{#if ready}
+				{@render children()}
+			{:else}
+				<p class="text-center text-muted">{m.app_starting()}</p>
+			{/if}
+		</div>
 	</main>
+	<AuthFooter />
 </div>
