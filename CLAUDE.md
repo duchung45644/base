@@ -99,7 +99,12 @@ catalog page (a unit test fails otherwise).
 
 ## 8. Git
 
-- Branches: `feature/<thing>`, `fix/<thing>`, `docs/<thing>`; one worktree per parallel job.
+- `main` is the trunk (owner, 30/11/2026). Every branch is cut from `main` —
+  `feature/<thing>`, `fix/<thing>`, `docs/<thing>`, `standards/<thing>` — and goes back into
+  `main` with `git merge --no-ff`, after which it is deleted. Never cut a branch from another
+  feature branch: that chain is how a feature branch ended up acting as the trunk.
+- One worktree per parallel job. There is no staging/production branch until the app has a
+  deployed environment; that release model will be set up then.
 - Commit subject: `type(scope): what changed` — `feat`, `fix`, `refactor`, `perf`, `test`,
   `docs`, `standards`. The body says why. A pure move is its own `refactor` commit.
 - No `Co-Authored-By` (or any AI attribution) line in commit messages or PR descriptions
