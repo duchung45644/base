@@ -3,7 +3,9 @@
 Branch `feature/heroui-finish`. Goal: the last four parts of `@eiol/ui` take HeroUI's look
 (the rest moved in phase 3), with no change to props, markup structure or behaviour.
 
-**Rules (binding):** follow CLAUDE.md. English only in code and comments. Change only the
+**Rules (binding):** follow CLAUDE.md. The HeroUI look is one theme, not the product's final
+design: every colour, radius and shadow comes from a token or a HeroUI class that reads tokens,
+never a literal value in a component. English only in code and comments. Change only the
 files a step lists. No new colours: use token classes (`text-muted`, `bg-separator`,
 `bg-(--scrollbar-thumb)`), never a raw `oklch(...)`/hex value in a class. After each step run
 its check, then `npx prettier --write <the step's files>`, then commit with the step's exact
@@ -49,8 +51,9 @@ swipe, undo) and its tone tints; only the shape changes.
 
 **File:** `packages/ui/src/sonner/sonner.svelte`
 - In `TONE_STYLE`, replace the first string with
-  `'--normal-bg: var(--surface); --normal-text: var(--surface-foreground); --normal-border: transparent; --border-radius: min(32px, var(--radius-3xl));'`
-  (svelte-sonner reads `--border-radius` for every toast).
+  `'--normal-bg: var(--surface); --normal-text: var(--surface-foreground); --normal-border: transparent; --border-radius: var(--toast-radius);'`
+  (svelte-sonner reads `--border-radius` for every toast; `--toast-radius` is a token in
+  tokens.css, so a theme can change it — never write a size here).
 - `toastOptions.classes.toast` becomes `'cn-toast shadow-overlay'`.
 - Update the comment above `tint` so it says the neutral toast is HeroUI's surface chip and the
   tones keep their tint (one sentence; do not delete the rest of the comment).
