@@ -3,11 +3,11 @@
 All three steps were executed in order. Each step's checks ran before its commit; no step needed
 a file outside the plan.
 
-| Step | Files | Check | Commit |
-| --- | --- | --- | --- |
-| 1 — mock honours `q` | `src/mocks/chat/chatHandlers.ts` | `npm run check` → exit 0 (0 errors, 0 warnings); `npm run lint` → exit 0 | `444c24c` |
-| 2 — the words | `messages/chat/vi.json`, `messages/chat/en.json` | `npm run check:messages` → exit 0 ("7 areas, vi, en have the same 144 keys"); `npm run lint` → exit 0 | `917a71c` |
-| 3 — the box | `src/lib/features/chat/components/ConversationList.svelte` | `npm run check` → exit 0 (0 errors, 0 warnings); `npm run lint` → exit 0 | `e018e8e` |
+| Step                 | Files                                                      | Check                                                                                                 | Commit    |
+| -------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------- |
+| 1 — mock honours `q` | `src/mocks/chat/chatHandlers.ts`                           | `npm run check` → exit 0 (0 errors, 0 warnings); `npm run lint` → exit 0                              | `444c24c` |
+| 2 — the words        | `messages/chat/vi.json`, `messages/chat/en.json`           | `npm run check:messages` → exit 0 ("7 areas, vi, en have the same 144 keys"); `npm run lint` → exit 0 | `917a71c` |
+| 3 — the box          | `src/lib/features/chat/components/ConversationList.svelte` | `npm run check` → exit 0 (0 errors, 0 warnings); `npm run lint` → exit 0                              | `e018e8e` |
 
 `npx prettier --write <files>` ran before every commit: the mock and both message files were
 already formatted, the component was reformatted. No commit carries an attribution line.

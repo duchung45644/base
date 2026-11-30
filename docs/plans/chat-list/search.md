@@ -29,11 +29,11 @@ matching in a small exported function `matchesSearch(name, term)` in the same fi
 
 Files: `messages/chat/vi.json`, `messages/chat/en.json`. Add exactly these keys (same order in both):
 
-| key | vi | en |
-| --- | --- | --- |
-| `chat_search_label` | Tìm hội thoại | Search conversations |
-| `chat_search_placeholder` | Tìm kiếm người, nhóm… | Search people, groups… |
-| `chat_search_empty` | Không có hội thoại nào khớp “{query}” | No conversations match “{query}” |
+| key                       | vi                                    | en                               |
+| ------------------------- | ------------------------------------- | -------------------------------- |
+| `chat_search_label`       | Tìm hội thoại                         | Search conversations             |
+| `chat_search_placeholder` | Tìm kiếm người, nhóm…                 | Search people, groups…           |
+| `chat_search_empty`       | Không có hội thoại nào khớp “{query}” | No conversations match “{query}” |
 
 Check: `npm run check:messages`. Commit: `feat(chat): search wording`
 
@@ -52,4 +52,4 @@ File: `src/lib/features/chat/components/ConversationList.svelte`.
 - Empty result: where `list.items.length === 0` is shown, if `list.isSearching` show
   `m.chat_search_empty({ query: list.query.trim() })` instead of `chat_list_empty`.
 - `aria-busy` of the scroller also true while `list.isRefreshing`.
-Check: `npm run check`. Commit: `feat(chat): search box on the conversation list`
+  Check: `npm run check`. Commit: `feat(chat): search box on the conversation list`
