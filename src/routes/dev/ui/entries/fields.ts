@@ -57,5 +57,12 @@ export const FIELDS: readonly CatalogEntry[] = [
 		'Slider',
 		'One thumb or a range on the same track, with a visible focus ring on each thumb.',
 		"import { Slider } from '@eiol/ui/slider';"
+	),
+	entry(
+		'fields',
+		'color-swatch',
+		'Colour swatch',
+		'Round radios that show a colour from your data; arrow keys move between choices.',
+		"import { ColorSwatchPicker } from '@eiol/ui/color-swatch';"
 	)
 ];
