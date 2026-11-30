@@ -33,3 +33,4 @@
 @import '@heroui/styles/components/skeleton.css' layer(components);
 @import '@heroui/styles/components/card.css' layer(components);
 @import '@heroui/styles/components/chip.css' layer(components);
+@import '@heroui/styles/components/breadcrumbs.css' layer(components);

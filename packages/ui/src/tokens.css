@@ -126,6 +126,8 @@
 	   28/11/2026; themeContrast.ts records it. Surfaces are lifted by shadow, not a ring. */
 	--field-border-width: 0px;
 	--surface-ring-width: 0px;
+	/* Toast corner; a theme sets its own (HeroUI: its toast radius). */
+	--toast-radius: min(32px, var(--radius-3xl));
 	--motion-fast: 150ms;
 	--motion-panel: 200ms;
 	--ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
