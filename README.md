@@ -28,23 +28,27 @@ npm run dev                           # dev server with HMR and the fake backend
 ## Rules are code
 
 Lint rules, Prettier config, `tokens.css`, the `scripts/check-*` files, CI and hooks change
-only in commits whose subject starts with `standards:` (checked in CI). `eslint-disable`
+only in commits whose subject starts with `standards:` or `standards(<scope>):` (checked by
+pre-push and CI). `eslint-disable`
 comments are refused (`noInlineConfig`): a rule is followed, or changed in the open.
 
 ## Styling
 
 Tailwind v4 with the default palette switched off. The only colours are the semantic tokens in
-`packages/ui/src/tokens.css`, named as shadcn names them (`bg-background`, `text-foreground`,
-`text-muted-foreground`, `bg-primary`, `text-destructive`, `border-border`…), each with a
-dark-mode value. A class like `bg-red-500` produces nothing, and a raw value (`#fff`, `rgb(…)`,
+`packages/ui/src/tokens.css`, named as HeroUI names them (`bg-background`, `text-foreground`,
+`text-muted`, `bg-accent`, `text-link`, `text-danger`, `bg-surface`, `border-border`…), each
+with a dark-mode value. Every colour, radius, shadow and duration is a token, so a theme
+(`packages/ui/src/themes/*.css`, applied with `data-ui-theme`) replaces the look without touching
+a component. The current HeroUI look is a starting theme, not the product's final design
+(owner, 30/11/2026); a designer's theme will replace it, and the HeroUI look stays selectable. A class like `bg-red-500` produces nothing, and a raw value (`#fff`, `rgb(…)`,
 `bg-[#fff]`) is a lint error. No `<style>` blocks. Dark mode: `.dark` on `<html>`, set by
 `mode-watcher` from the system preference.
 
 ## UI components
 
 The design system is a library in this repo, `packages/ui` (`@eiol/ui`) — see its README. It
-holds shadcn-svelte components (style "vega", Lucide icons), built on
-bits-ui, plus confirm(), FormDialog and DataTable. Look there first; add a missing shadcn part
+holds shadcn-svelte components built on bits-ui (Lucide icons), drawn with HeroUI's component
+CSS (`@heroui/styles`) on our tokens, plus confirm(), FormDialog and DataTable. Look there first; add a missing shadcn part
 with `npm run ui:add -- <name>`. The library never imports the app (lint-enforced).
 
 ## Text and languages
@@ -84,14 +88,14 @@ src/
     (public)/        no login
     (guest)/         guest links: meeting guest, chat join, invite, email verify
     (auth)/          login, register, oauth callback
-    (app)/           behind login; old URLs are kept exactly
+    (app)/[workspace]/ behind login; the workspace is in the URL (ADR 0017, ADR 0019)
   lib/
     api/
       transport/     http.ts (the only fetch), realtime.ts, sse.ts; configured by core at boot
       generated/     orval output from openapi/ — committed, never edited by hand
     core/            app infrastructure, no business knowledge:
                      auth, session, query (scopedKey), events (domain bus), errors, monitoring, i18n
-    ui/              design system; no API, no business knowledge; vendor/ wraps imperative libs
+    (design system: packages/ui, imported as @eiol/ui; no API, no business knowledge)
     shared/          pure functions, no I/O
     entities/<name>/ shared entities (person, member, workspace, project): api, model, components
     features/<name>/ api (keys, queries, mutations, events), state, model, components, index.ts
@@ -119,9 +123,10 @@ inside a feature or entity:
 - Only `features/*/api` and `entities/*/api` import `lib/api/generated` or create queries.
 - Cross-feature cache invalidation goes through `core/events`: a feature emits a domain event,
   other features listen in their own `api/events.ts` and invalidate their own keys.
-- Every query key is built with `scopedKey()`, which prefixes `[userId, workspaceId]`.
+- Every query key is built with `scopedKey()`, which prefixes `[userId, workspace]` (the
+  workspace from the URL).
 
-These rules are enforced by ESLint and CI (to be added in step 0), not by review.
+These rules are enforced by ESLint, pre-push and CI (`.github/workflows/ci.yml`), not by review.
 
 ## Backend contract
 
