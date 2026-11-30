@@ -8,6 +8,7 @@ Read first: `_rules.md` (same folder), `src/lib/core/auth/authApi.ts`, `landing.
 Files: `src/mocks/auth.ts` (new), `src/mocks/backend.ts`.
 `auth.ts` exports `buildAuthHandlers(tokenFor: () => string)` returning msw `http` handlers that
 play the contract (bodies `{ error: CODE, message }`, English messages):
+
 - `POST */api/auth/sessions` `{email,password}`: `demo@eiol.dev`/`password123` → 200
   `{accessToken: tokenFor()}`; `unverified@eiol.dev` (any password) → 403 EMAIL_NOT_VERIFIED;
   `limited@eiol.dev` → 429 RATE_LIMITED with header `Retry-After: 30`; else 401 INVALID_CREDENTIALS.
@@ -25,9 +26,9 @@ play the contract (bodies `{ error: CODE, message }`, English messages):
 - `GET */api/me/workspaces` → `{items: [{slug:'acme',name:'Acme'},{slug:'globex',name:'Globex'}], lastUsed: null}`.
 - `GET */api/workspaces/slug-availability?slug=` → `{available: !['acme','globex'].includes(slug)}`.
 - `POST */api/workspaces` `{name,slug}` → slug taken → 409 SLUG_TAKEN; else 201 `{slug,name}`.
-In `backend.ts`: spread `...buildAuthHandlers(tokenFor)` right after the refresh handler.
-Check: `npx tsc --noEmit -p tsconfig.json` is not available to you; just keep types explicit.
-Commit: `feat(mocks): auth endpoints in the dev backend`
+  In `backend.ts`: spread `...buildAuthHandlers(tokenFor)` right after the refresh handler.
+  Check: `npx tsc --noEmit -p tsconfig.json` is not available to you; just keep types explicit.
+  Commit: `feat(mocks): auth endpoints in the dev backend`
 
 ## Step 2 — /login
 

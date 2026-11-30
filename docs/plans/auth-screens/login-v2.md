@@ -23,6 +23,7 @@ Never `eslint-disable` (the config forbids inline disables).
 ## Step 1 — the (auth) shell
 
 File: `src/routes/(auth)/+layout.svelte`.
+
 - Keep its boot logic. While booting show `m.app_starting()` (muted text, centred) instead of
   nothing.
 - Page: `relative min-h-dvh bg-background` with the backdrop as a layer:
@@ -30,18 +31,18 @@ File: `src/routes/(auth)/+layout.svelte`.
 - Header (relative, `px-4 py-5 md:px-10`): the logo `<img src={logo} alt="EIOL" class="h-7 w-auto">`
   (import from `#lib/assets/auth/logo.svg`) inside `<a href={resolve('/')}>`. No nav menu.
 - `<main class="relative grid place-items-center p-4">` around `{@render children()}`.
-Commit: `feat(auth): sign-in shell with the old app's backdrop and logo`
+  Commit: `feat(auth): sign-in shell with the old app's backdrop and logo`
 
 ## Step 2 — widget auth-card
 
 Files (new): `src/lib/widgets/auth-card/AuthTabs.svelte`, `SocialButtons.svelte`,
 `BrandIcon.svelte`, `capsLock.ts`, `capsLock.test.ts`, `index.ts` (exports the three components
 and `isCapsLockOn`).
+
 - `AuthTabs.svelte` props `{ active: 'login' | 'signup'; next: string }`. A `<nav>` with two links
   of equal width: `m.auth_tab_login()` → `/login`, `m.auth_tab_signup()` → `/signup`, both
   keeping `?next=` when next !== '/' (`resolve(\`/(auth)/signup?${new URLSearchParams({ next })}\`)`).
-  The active one has `aria-current="page"`, `text-foreground` and a 2px bottom border
-  `border-accent`; the other `text-muted hover:text-foreground`. Under both, a 1px `border-border` line.
+The active one has `aria-current="page"`, `text-foreground`and a 2px bottom border`border-accent`; the other `text-muted hover:text-foreground`. Under both, a 1px `border-border` line.
 - `BrandIcon.svelte` prop `provider: OAuthProvider`, renders a 16px icon, `aria-hidden="true"`:
   google, microsoft, facebook as inline SVG (official marks; brand colours are the one allowed
   literal colour — say so in a comment); linkedin and apple as `<img>` of the asset files.
@@ -55,7 +56,7 @@ and `isCapsLockOn`).
 - `capsLock.ts`: `export function isCapsLockOn(event: KeyboardEvent): boolean` →
   `event.getModifierState('CapsLock')`. Test with `new KeyboardEvent('keydown', { modifierCapsLock: true })`
   and without. Check: `npx vitest run src/lib/widgets/auth-card/capsLock.test.ts`.
-Commit: `feat(auth): tabs, social buttons and Caps Lock check for the sign-in card`
+  Commit: `feat(auth): tabs, social buttons and Caps Lock check for the sign-in card`
 
 ## Step 3 — /login
 
@@ -63,6 +64,7 @@ File: `src/routes/(auth)/login/+page.svelte` (replace the placeholder).
 Card `w-full max-w-md`, centred text header:
 title `m.auth_login_title()` (large, bold), description `m.auth_login_subtitle()`.
 Then `<AuthTabs active="login" {next} />`. Form (`mt-6 flex flex-col gap-4`):
+
 - identifier: FormField label `m.auth_login_identifier()`, InputGroup with an Addon holding
   `@lucide/svelte/icons/mail`, input `autocomplete="username"`, required.
 - password: FormField label `m.auth_password()`, PasswordInput (`autocomplete="current-password"`),
@@ -72,14 +74,14 @@ Then `<AuthTabs active="login" {next} />`. Form (`mt-6 flex flex-col gap-4`):
   `m.auth_login_forgot()` → /forgot-password.
 - Alert for the error (focus it after a failed submit, see forgot-password for the pattern).
 - submit `m.auth_login_submit()` full width, spinner while pending.
-Then `<SocialButtons {next} />`.
-`next = parseNextPath(page.url.searchParams.get('next'))`. Submit: `createSession(identifier, password)`
-→ `goto(resolve(buildLandingPath(next, await listMyWorkspaces())))`.
-Errors: INVALID_CREDENTIALS → `auth_login_failed`; EMAIL_NOT_VERIFIED → `auth_email_not_verified`
-and a link-style button `auth_verify_resend` → `createEmailVerification(identifier)` then the text
-`auth_check_email`; RATE_LIMITED → `auth_rate_limited({ seconds: error.retryAfterSeconds ?? 60 })`;
-else `formatErrorMessage(error)`. Keep the field values after an error.
-Commit: `feat(auth): sign-in screen in the old app's layout`
+  Then `<SocialButtons {next} />`.
+  `next = parseNextPath(page.url.searchParams.get('next'))`. Submit: `createSession(identifier, password)`
+  → `goto(resolve(buildLandingPath(next, await listMyWorkspaces())))`.
+  Errors: INVALID_CREDENTIALS → `auth_login_failed`; EMAIL_NOT_VERIFIED → `auth_email_not_verified`
+  and a link-style button `auth_verify_resend` → `createEmailVerification(identifier)` then the text
+  `auth_check_email`; RATE_LIMITED → `auth_rate_limited({ seconds: error.retryAfterSeconds ?? 60 })`;
+  else `formatErrorMessage(error)`. Keep the field values after an error.
+  Commit: `feat(auth): sign-in screen in the old app's layout`
 
 ## Step 4 — /signup
 
