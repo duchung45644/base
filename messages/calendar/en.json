@@ -1,0 +1,5 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"calendar_agenda_title": "Calendar",
+	"calendar_agenda_fetched_at": "Updated at {time}"
+}

@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import en from '../../messages/en.json' with { type: 'json' };
-import vi from '../../messages/vi.json' with { type: 'json' };
+import { readdirSync, readFileSync } from 'node:fs';
 import { CATALOG } from '../../src/routes/dev/ui/catalog.ts';
 
 // A language change re-renders in place (no reload). A word computed once and kept — a label
@@ -8,8 +7,18 @@ import { CATALOG } from '../../src/routes/dev/ui/catalog.ts';
 // Vietnamese in place and compared with the same page opened fresh in Vietnamese: an English
 // message text found only in the switched page is stuck. Demo literals appear in both, so they
 // never count.
-const ENGLISH_ONLY = Object.entries(en as Record<string, string>)
-	.filter(([key, text]) => key !== '$schema' && text !== (vi as Record<string, string>)[key])
+// Messages are split per area (messages/<area>/<locale>.json); read them all.
+const readLocale = (locale: string): Record<string, string> =>
+	Object.assign(
+		{},
+		...readdirSync('messages').map((area) =>
+			JSON.parse(readFileSync(`messages/${area}/${locale}.json`, 'utf8'))
+		)
+	);
+const en = readLocale('en');
+const vi = readLocale('vi');
+const ENGLISH_ONLY = Object.entries(en)
+	.filter(([key, text]) => key !== '$schema' && text !== vi[key])
 	.map(([, text]) => text)
 	.filter((text) => text.length >= 4 && !text.includes('{'));
 

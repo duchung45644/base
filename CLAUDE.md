@@ -24,7 +24,8 @@ npm run test:e2e   # Playwright against the dev server and the fake backend
 ## 2. Language
 
 - Code, comments, test names, log and `Error` messages: **English**.
-- Every word a user reads: a message in `messages/vi.json` (base) and `messages/en.json`, named
+- Every word a user reads: a message in `messages/<area>/vi.json` (base) and
+  `messages/<area>/en.json` (the area is the key's prefix), named
   by where it lives (`task_list_hide_done`). Never a literal in a component.
 - A comment says **why** (the constraint, the bug it prevents, the measurement), not what.
 

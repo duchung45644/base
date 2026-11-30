@@ -34,3 +34,16 @@
 @import '@heroui/styles/components/card.css' layer(components);
 @import '@heroui/styles/components/chip.css' layer(components);
 @import '@heroui/styles/components/breadcrumbs.css' layer(components);
+@import '@heroui/styles/components/accordion.css' layer(components);
+@import '@heroui/styles/components/input-otp.css' layer(components);
+@import '@heroui/styles/components/input-group.css' layer(components);
+@import '@heroui/styles/components/number-field.css' layer(components);
+@import '@heroui/styles/components/slider.css' layer(components);
+@import '@heroui/styles/components/search-field.css' layer(components);
+@import '@heroui/styles/components/color-swatch.css' layer(components);
+@import '@heroui/styles/components/color-swatch-picker.css' layer(components);
+@import '@heroui/styles/components/button-group.css' layer(components);
+@import '@heroui/styles/components/toolbar.css' layer(components);
+@import '@heroui/styles/components/progress-circle.css' layer(components);
+@import '@heroui/styles/components/meter.css' layer(components);
+@import '@heroui/styles/components/drawer.css' layer(components);

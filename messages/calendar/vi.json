@@ -1,0 +1,5 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"calendar_agenda_title": "Lịch",
+	"calendar_agenda_fetched_at": "Cập nhật lúc {time}"
+}

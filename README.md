@@ -53,7 +53,10 @@ with `npm run ui:add -- <name>`. The library never imports the app (lint-enforce
 
 ## Text and languages
 
-Every word the user reads is a message in `messages/vi.json` (base) and `messages/en.json`,
+Every word the user reads is a message in `messages/<area>/vi.json` (base) and
+`messages/<area>/en.json`, one folder per key prefix (`task_` → `messages/task/`; `common_`,
+`app_`, `shell_` → `messages/common/`). A new area is a new folder listed in
+`project.inlang/settings.json`; `npm run check:messages` enforces all of it.
 compiled by Paraglide. Keys are English and say where the text lives: `task_list_hide_done`,
 `error_task_not_found`. Components read `m` from `#lib/core/i18n/locale.ts` — the only part of
 `core/` a component may import. The old app's keys (`UI_TEXT_1128`) are not copied: when a

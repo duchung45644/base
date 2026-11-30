@@ -5,7 +5,8 @@
 
 ## Decision
 
-Every user-facing word is a message in `messages/vi.json` (base) and `messages/en.json`,
+Every user-facing word is a message in `messages/<area>/vi.json` (base) and `messages/<area>/en.json`
+(one folder per key prefix since 30/11/2026, read through `pathPattern` as an array),
 compiled by Paraglide. Keys are English and say where the text lives (`task_list_hide_done`).
 Old keys like `UI_TEXT_1128` are not copied; a moving module gets named keys and keeps its
 wording. Backend error codes map to messages in `core/errors`, typed so a missing one fails tsc.

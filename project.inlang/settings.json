@@ -10,6 +10,13 @@
 		"https://cdn.jsdelivr.net/npm/@inlang/plugin-m-function-matcher@2.3.0/dist/index.js"
 	],
 	"plugin.inlang.messageFormat": {
-		"pathPattern": "./messages/{locale}.json"
+		"pathPattern": [
+			"./messages/auth/{locale}.json",
+			"./messages/calendar/{locale}.json",
+			"./messages/common/{locale}.json",
+			"./messages/error/{locale}.json",
+			"./messages/person/{locale}.json",
+			"./messages/task/{locale}.json"
+		]
 	}
 }
