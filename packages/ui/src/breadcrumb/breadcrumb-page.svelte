@@ -16,7 +16,8 @@
 	role="link"
 	aria-disabled="true"
 	aria-current="page"
-	class={cn('font-normal text-foreground', className)}
+	data-current="true"
+	class={cn('breadcrumbs__link', className)}
 	{...restProps}
 >
 	{@render children?.()}

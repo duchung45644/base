@@ -13,10 +13,7 @@
 <ol
 	bind:this={ref}
 	data-slot="breadcrumb-list"
-	class={cn(
-		'flex flex-wrap items-center gap-1.5 text-sm wrap-break-word text-muted sm:gap-2.5',
-		className
-	)}
+	class={cn('breadcrumbs flex-wrap wrap-break-word', className)}
 	{...restProps}
 >
 	{@render children?.()}
