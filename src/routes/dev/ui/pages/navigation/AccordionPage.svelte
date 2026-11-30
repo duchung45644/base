@@ -4,12 +4,7 @@
 </script>
 
 <Example title="FAQ, one answer at a time">
-	<Accordion.Root
-		type="single"
-		collapsible
-		class="w-full max-w-lg"
-		aria-label="Frequently asked questions"
-	>
+	<Accordion.Root type="single" class="w-full max-w-lg" aria-label="Frequently asked questions">
 		<Accordion.Item value="sync">
 			<Accordion.Trigger>When is the workspace synced?</Accordion.Trigger>
 			<Accordion.Content>
@@ -45,7 +40,7 @@
 </Example>
 
 <Example title="A disabled item keeps its question readable">
-	<Accordion.Root type="single" collapsible class="w-full max-w-lg" aria-label="Archive state">
+	<Accordion.Root type="single" class="w-full max-w-lg" aria-label="Archive state">
 		<Accordion.Item value="active">
 			<Accordion.Trigger>Active tasks</Accordion.Trigger>
 			<Accordion.Content>These tasks are still being worked on.</Accordion.Content>

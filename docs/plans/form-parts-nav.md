@@ -27,6 +27,7 @@ the page is `src/routes/dev/ui/pages/<group>/<PascalId>Page.svelte` built from
 `npx vitest run src/routes/dev/ui/catalog.test.ts`.
 
 ## Step 1 — accordion
+
 Files: `packages/ui/src/accordion/*`, `src/routes/dev/ui/entries/navigation.ts`,
 `src/routes/dev/ui/pages/navigation/AccordionPage.svelte`. HeroUI CSS: `accordion.css`.
 Restyle with HeroUI's accordion classes; the chevron turns when open, on
@@ -34,6 +35,7 @@ Restyle with HeroUI's accordion classes; the chevron turns when open, on
 Check: catalog test. Commit: `feat(ui): accordion on HeroUI's look`
 
 ## Step 2 — button group and toolbar
+
 Files: `packages/ui/src/button-group/*`, `src/routes/dev/ui/entries/navigation.ts`,
 `src/routes/dev/ui/pages/navigation/ButtonGroupPage.svelte`. HeroUI CSS: `button-group.css`,
 `toolbar.css`. Restyle with HeroUI's button-group classes. Add a `role` prop to ButtonGroup:
@@ -43,9 +45,11 @@ Page: List / Board / Calendar view switch, a text-format toolbar (bold, italic, 
 Check: catalog test. Commit: `feat(ui): button group and toolbar`
 
 ## Step 3 — progress circle and meter
+
 Files: `packages/ui/src/progress/*` (add `ProgressCircle.svelte`, `Meter.svelte`, export them),
 `src/routes/dev/ui/pages/display/ProgressPage.svelte`. HeroUI CSS: `progress-circle.css`,
 `meter.css`. Read: `packages/ui/src/progress/progress.svelte`.
+
 - `ProgressCircle`: props `value: number` (0–100), `size?: 'sm' | 'md' | 'lg'`,
   `aria-label: string`. An SVG circle with `role="progressbar"`, `aria-valuenow/min/max`; the
   arc uses `stroke-dasharray` from value; colours from tokens (track `stroke-default`, arc
@@ -53,10 +57,11 @@ Files: `packages/ui/src/progress/*` (add `ProgressCircle.svelte`, `Meter.svelte`
 - `Meter`: like Progress but `role="meter"` (a measured amount: storage used, credits), props
   `value`, `max = 100`, `aria-label`; the bar turns `bg-status-warning` above 80% and
   `bg-danger` above 95% of max.
-Page: add examples for both under the existing ones. Check: catalog test.
-Commit: `feat(ui): progress circle and meter`
+  Page: add examples for both under the existing ones. Check: catalog test.
+  Commit: `feat(ui): progress circle and meter`
 
 ## Step 4 — bottom drawer (a Sheet variant)
+
 Files: `packages/ui/src/sheet/sheet-content.svelte`, `src/routes/dev/ui/pages/overlays/SheetPage.svelte`.
 HeroUI CSS: `drawer.css`. Read: `packages/ui/src/sheet/*`.
 With `side="bottom"`, the content takes HeroUI's drawer look: rounded top corners, a small
