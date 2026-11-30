@@ -11,5 +11,8 @@
 	"chat_time_minutes": "{count} min",
 	"chat_time_hours": "{count} h",
 	"chat_list_empty": "No conversations yet",
-	"chat_list_retry": "Retry"
+	"chat_list_retry": "Retry",
+	"chat_search_label": "Search conversations",
+	"chat_search_placeholder": "Search people, groups…",
+	"chat_search_empty": "No conversations match “{query}”"
 }

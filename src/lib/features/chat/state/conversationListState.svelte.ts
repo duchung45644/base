@@ -2,6 +2,7 @@ import { formatErrorMessage } from '../../../core/errors/errorMessage.ts';
 import { createConversationListQuery } from '../api/queries.ts';
 
 const REFRESH_TIME_MS = 60_000;
+const SEARCH_DEBOUNCE_MS = 300;
 
 /**
  * What the conversation list needs: server data (through api/) and a clock for the relative
@@ -9,7 +10,11 @@ const REFRESH_TIME_MS = 60_000;
  * Construct it during component initialisation — queries need the component context.
  */
 export class ConversationListState {
-	readonly conversations = createConversationListQuery();
+	/** What the search box holds, bound by the component. */
+	query = $state('');
+	/** The text the list is actually filtered by: `query`, trimmed, once typing has paused. */
+	private term = $state('');
+	readonly conversations = createConversationListQuery(() => this.term);
 	private tickMs = $state(Date.now());
 	/**
 	 * "4 min ago" must keep moving, so rows read this, not their own clock. It never runs behind
@@ -27,10 +32,28 @@ export class ConversationListState {
 	isLoadingMore = $derived(this.conversations.isFetchingNextPage);
 	loadMoreFailed = $derived(this.conversations.isFetchNextPageError);
 
+	isSearching = $derived(this.term !== '');
+	/** The rows on screen belong to the previous term while the new one loads. */
+	isRefreshing = $derived(this.conversations.isPlaceholderData);
+
 	/** Starts the clock; returns what stops it (use as an $effect body). */
 	startClock(): () => void {
 		const timer = setInterval(() => (this.tickMs = Date.now()), REFRESH_TIME_MS);
 		return () => clearInterval(timer);
+	}
+
+	/**
+	 * Follows `query` into `term` (use as an $effect body). Clearing the box applies at once: the
+	 * list should not stay filtered for 300 ms after the text is gone.
+	 */
+	startSearch(): () => void {
+		const text = this.query.trim();
+		if (text === '') {
+			this.term = '';
+			return () => {};
+		}
+		const timer = setTimeout(() => (this.term = text), SEARCH_DEBOUNCE_MS);
+		return () => clearTimeout(timer);
 	}
 
 	retry(): void {

@@ -7,6 +7,11 @@
  */
 
 export type ListConversationsParams = {
+  /**
+   * Only conversations whose name contains this text, ignoring case and accents. A search result is ordered by newest activity only: pinning does not lift a match.
+   * @maxLength 100
+   */
+  q?: string;
   /** Opaque; from the previous page's nextCursor. */
   cursor?: string;
   /**

@@ -32,6 +32,15 @@
 						"description": "Workspace slug (ADR 0019)."
 					},
 					{
+						"name": "q",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"maxLength": 100
+						},
+						"description": "Only conversations whose name contains this text, ignoring case and accents. A search result is ordered by newest activity only: pinning does not lift a match."
+					},
+					{
 						"name": "cursor",
 						"in": "query",
 						"schema": {
@@ -87,7 +96,7 @@
 			},
 			"ConversationPreview": {
 				"type": "object",
-				"description": "The last message as data. The server sends no display text: the app words 'You:', '[Image]'\u2026 itself.",
+				"description": "The last message as data. The server sends no display text: the app words 'You:', '[Image]'… itself.",
 				"required": ["kind", "sender", "sentAt"],
 				"properties": {
 					"kind": {

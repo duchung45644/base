@@ -1,4 +1,5 @@
 // HTTP side of the fake Chat API. The guard answers 401/404 like the real workspace check.
+import { foldText } from '@eiol/ui/text';
 import { http, HttpResponse } from 'msw';
 import { buildConversations } from './chatSeed.ts';
 
@@ -23,6 +24,11 @@ const decodeCursor = (cursor: string | null) => {
 
 const unavailable = () =>
 	HttpResponse.json({ error: 'INTERNAL', message: 'Chat is down' }, { status: 500 });
+
+/** Folds case and accents so typing "binh" finds "Bình", as in the real search. */
+export function matchesSearch(name: string, term: string): boolean {
+	return foldText(name).includes(foldText(term));
+}
 
 export function buildChatHandlers(guard: Guard) {
 	return [
@@ -50,12 +56,20 @@ export function buildChatHandlers(guard: Guard) {
 			const all = buildConversations(Date.now()).sort(
 				(a, b) => Number(b.isPinned) - Number(a.isPinned) || b.updatedAt.localeCompare(a.updatedAt)
 			);
+			const term = url.searchParams.get('q')?.trim() ?? '';
+			// A search follows activity alone: pinning must not lift a match above a newer one.
+			const matches =
+				term === ''
+					? all
+					: all
+							.filter((conversation) => matchesSearch(conversation.name, term))
+							.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 			const limit = Number(url.searchParams.get('limit') ?? DEFAULT_LIMIT);
-			const items = all.slice(offset, offset + limit);
+			const items = matches.slice(offset, offset + limit);
 			const next = offset + limit;
 			return HttpResponse.json({
 				items,
-				nextCursor: next < all.length ? encodeCursor(next) : undefined
+				nextCursor: next < matches.length ? encodeCursor(next) : undefined
 			});
 		})
 	];

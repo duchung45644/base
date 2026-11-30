@@ -11,5 +11,8 @@
 	"chat_time_minutes": "{count} phút",
 	"chat_time_hours": "{count} giờ",
 	"chat_list_empty": "Chưa có cuộc trò chuyện nào",
-	"chat_list_retry": "Thử lại"
+	"chat_list_retry": "Thử lại",
+	"chat_search_label": "Tìm hội thoại",
+	"chat_search_placeholder": "Tìm kiếm người, nhóm…",
+	"chat_search_empty": "Không có hội thoại nào khớp “{query}”"
 }
