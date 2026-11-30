@@ -176,6 +176,7 @@ export function buildConversations(now: number): Conversation[] {
 		isArchived: seed.isArchived ?? false,
 		unreadCount: seed.unreadCount ?? 0,
 		lastMessage: seed.last(now),
-		updatedAt: new Date(now - seed.agoMs).toISOString()
+		updatedAt: new Date(now - seed.agoMs).toISOString(),
+		memberCount: seed.kind === 'group' ? 8 : undefined
 	}));
 }
