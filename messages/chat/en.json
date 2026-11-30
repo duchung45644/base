@@ -41,5 +41,10 @@
 	"chat_not_found_hint": "This conversation doesn't exist, or you are not in it.",
 	"chat_back_to_list": "Back to conversations",
 	"chat_messages_failed_title": "Couldn't load the messages",
-	"chat_messages_failed_hint": "Check your connection and try again."
+	"chat_messages_failed_hint": "Check your connection and try again.",
+	"chat_composer_label": "Write a message",
+	"chat_composer_placeholder": "Type a message",
+	"chat_send": "Send",
+	"chat_outgoing_sending": "Sending…",
+	"chat_outgoing_failed": "Not sent"
 }
