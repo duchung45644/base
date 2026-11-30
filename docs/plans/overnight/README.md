@@ -6,14 +6,14 @@ Nothing is pushed. Progress is written to `docs/plans/overnight/LOG.md` after ev
 
 ## Order (each phase ends merged into `main` with `npm run verify` exit 0, or is parked)
 
-| # | Phase | Why this order | Who types |
-| - | ----- | -------------- | --------- |
-| 1 | Login v3: header, hero, footer, public-site links (`login-v3.md`, branch `feature/auth-screens-v3`) | Its first run stopped at Step 1 (`base` is not exported); the plan was corrected after (`PUBLIC_SITE_PATHS`) | opencode, re-run |
-| 2 | Merge the auth chain into `main`, remove unused `logo.svg`, delete the `-v2/-v3` worktrees and branches | Auth must be on trunk before chat needs a real sign-in | Claude |
-| 3 | Sign-in on the new default theme: sign-in dark backdrop moves from `--auth-backdrop` into theme tokens | Owner's rule: default look = old app | Claude |
-| 4 | Chat list C search, D filter, E pin and read marks, F trash and archive, G Contacts tab, H new-chat and group buttons | Slices from the 28/11 split; each touches `conversationListState`, so **sequential**, never parallel | opencode per slice |
-| 5 | Chat conversation screen from the mockup (messages, composer, states, join link) | Needs the list's routes | opencode, Claude writes state |
-| 6 | Side-by-side screenshots against the old app for login, chat list, tasks | Closes the theme work | Claude |
+| #   | Phase                                                                                                                 | Why this order                                                                                               | Who types                     |
+| --- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------- |
+| 1   | Login v3: header, hero, footer, public-site links (`login-v3.md`, branch `feature/auth-screens-v3`)                   | Its first run stopped at Step 1 (`base` is not exported); the plan was corrected after (`PUBLIC_SITE_PATHS`) | opencode, re-run              |
+| 2   | Merge the auth chain into `main`, remove unused `logo.svg`, delete the `-v2/-v3` worktrees and branches               | Auth must be on trunk before chat needs a real sign-in                                                       | Claude                        |
+| 3   | Sign-in on the new default theme: sign-in dark backdrop moves from `--auth-backdrop` into theme tokens                | Owner's rule: default look = old app                                                                         | Claude                        |
+| 4   | Chat list C search, D filter, E pin and read marks, F trash and archive, G Contacts tab, H new-chat and group buttons | Slices from the 28/11 split; each touches `conversationListState`, so **sequential**, never parallel         | opencode per slice            |
+| 5   | Chat conversation screen from the mockup (messages, composer, states, join link)                                      | Needs the list's routes                                                                                      | opencode, Claude writes state |
+| 6   | Side-by-side screenshots against the old app for login, chat list, tasks                                              | Closes the theme work                                                                                        | Claude                        |
 
 Parked (not tonight): Contacts backend, group admin, task screens.
 
