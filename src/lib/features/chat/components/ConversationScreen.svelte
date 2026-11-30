@@ -2,6 +2,7 @@
 	import { Skeleton } from '@eiol/ui/skeleton';
 	import { MessageListState } from '../state/messageListState.svelte.ts';
 	import ConversationHeader from './ConversationHeader.svelte';
+	import MessageComposer from './MessageComposer.svelte';
 	import MessageList from './MessageList.svelte';
 
 	interface Props {
@@ -15,7 +16,7 @@
 
 <section class="flex h-full flex-col">
 	{#if list.notFound}
-		<MessageList {list} conversationName="" />
+		<MessageList {list} conversationName="" onRetry={(id) => list.retrySend(id)} />
 	{:else}
 		{#if list.conversation.data}
 			<ConversationHeader
@@ -28,6 +29,11 @@
 				<Skeleton class="h-5 w-32" />
 			</div>
 		{/if}
-		<MessageList {list} conversationName={list.conversation.data?.name ?? ''} />
+		<MessageList
+			{list}
+			conversationName={list.conversation.data?.name ?? ''}
+			onRetry={(id) => list.retrySend(id)}
+		/>
+		<MessageComposer onSend={(text) => list.send(text)} />
 	{/if}
 </section>
