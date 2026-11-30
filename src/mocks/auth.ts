@@ -4,6 +4,7 @@
 import { http, HttpResponse } from 'msw';
 
 interface Credentials {
+	identifier?: string;
 	email?: string;
 	password?: string;
 }
@@ -22,6 +23,8 @@ interface WorkspaceDraft {
 }
 
 const DEMO_EMAIL = 'demo@eiol.dev';
+/** The same demo account by each identifier the sign-in field accepts. */
+const DEMO_IDENTIFIERS = [DEMO_EMAIL, 'demo', '0900000000'];
 const DEMO_PASSWORD = 'password123';
 const UNVERIFIED_EMAIL = 'unverified@eiol.dev';
 const LIMITED_EMAIL = 'limited@eiol.dev';
@@ -52,16 +55,16 @@ async function parseBody<T>(request: Request): Promise<T> {
 export function buildAuthHandlers(tokenFor: () => string) {
 	return [
 		http.post('*/api/auth/sessions', async ({ request }) => {
-			const { email, password } = await parseBody<Credentials>(request);
-			if (email === UNVERIFIED_EMAIL) {
+			const { identifier, password } = await parseBody<Credentials>(request);
+			if (identifier === UNVERIFIED_EMAIL) {
 				return errorResponse(403, 'EMAIL_NOT_VERIFIED', 'Email is not verified');
 			}
-			if (email === LIMITED_EMAIL) {
+			if (identifier === LIMITED_EMAIL) {
 				return errorResponse(429, 'RATE_LIMITED', 'Too many attempts', {
 					'Retry-After': '30'
 				});
 			}
-			if (email === DEMO_EMAIL && password === DEMO_PASSWORD) {
+			if (identifier && DEMO_IDENTIFIERS.includes(identifier) && password === DEMO_PASSWORD) {
 				return HttpResponse.json({ accessToken: tokenFor() });
 			}
 			return errorResponse(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
@@ -94,11 +97,19 @@ export function buildAuthHandlers(tokenFor: () => string) {
 
 		http.post('*/api/auth/email-verifications', () => emptyResponse()),
 
-		http.get('*/api/auth/oauth/google/authorize', () =>
+		// What the CMS turned on; Facebook is off so the screen is seen hiding one.
+		http.get('*/api/auth/providers', () =>
+			HttpResponse.json({
+				providers: ['google', 'microsoft', 'linkedin', 'apple'],
+				buttonStyle: 'labelled'
+			})
+		),
+
+		http.get('*/api/auth/oauth/:provider/authorize', () =>
 			HttpResponse.json({ url: '/oauth/callback?code=mock&state=s1' })
 		),
 
-		http.post('*/api/auth/oauth/google/callback', async ({ request }) => {
+		http.post('*/api/auth/oauth/callback', async ({ request }) => {
 			const { code } = await parseBody<{ code?: string }>(request);
 			if (code === 'mock') {
 				return HttpResponse.json({ accessToken: tokenFor(), next: '/' });

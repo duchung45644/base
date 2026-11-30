@@ -7,7 +7,7 @@
 	import { Button } from '@eiol/ui/button';
 	import * as Card from '@eiol/ui/card';
 	import { Spinner } from '@eiol/ui/spinner';
-	import { completeGoogleSignIn, listMyWorkspaces } from '#lib/core/auth/authApi.ts';
+	import { completeOAuthSignIn, listMyWorkspaces } from '#lib/core/auth/authApi.ts';
 	import { buildLandingPath } from '#lib/core/auth/landing.ts';
 	import { parseNextPath } from '#lib/core/auth/nextPath.ts';
 	import { m } from '#lib/core/i18n/locale.ts';
@@ -24,7 +24,7 @@
 
 		void (async () => {
 			try {
-				const next = await completeGoogleSignIn(code, state);
+				const next = await completeOAuthSignIn(code, state);
 				const landing = buildLandingPath(parseNextPath(next), await listMyWorkspaces());
 				await goto(resolve(landing), { replaceState: true });
 			} catch {

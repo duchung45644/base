@@ -29,9 +29,15 @@ function post<T>(url: string, body: object): Promise<T> {
 	});
 }
 
-/** Password sign-in. Codes: INVALID_CREDENTIALS, EMAIL_NOT_VERIFIED, RATE_LIMITED. */
-export async function createSession(email: string, password: string): Promise<void> {
-	const { accessToken } = await post<TokenResponse>('/api/auth/sessions', { email, password });
+/**
+ * Password sign-in. `identifier` is an email, a username or a phone number (as in the old app);
+ * the server tells which. Codes: INVALID_CREDENTIALS, EMAIL_NOT_VERIFIED, RATE_LIMITED.
+ */
+export async function createSession(identifier: string, password: string): Promise<void> {
+	const { accessToken } = await post<TokenResponse>('/api/auth/sessions', {
+		identifier,
+		password
+	});
 	setAccessToken(accessToken);
 }
 
@@ -72,19 +78,37 @@ export function createEmailVerification(email: string): Promise<void> {
 	return post('/api/auth/email-verifications', { email });
 }
 
-/** Google's consent URL; the server keeps state and the PKCE verifier in its cookie. */
-export async function getGoogleAuthorizeUrl(next: string): Promise<string> {
+export const OAUTH_PROVIDERS = ['google', 'microsoft', 'facebook', 'linkedin', 'apple'] as const;
+export type OAuthProvider = (typeof OAUTH_PROVIDERS)[number];
+
+export interface AuthProviders {
+	/** The providers the CMS turned on, in display order. */
+	providers: OAuthProvider[];
+	/** CMS setting: an icon with the provider's name, or the icon only. */
+	buttonStyle: 'labelled' | 'icon_only';
+}
+
+/** Public: the sign-in screen asks before anyone is signed in. */
+export function getAuthProviders(): Promise<AuthProviders> {
+	return httpRequestWithCookie<AuthProviders>('/api/auth/providers');
+}
+
+/** The provider's consent URL; the server keeps state, PKCE verifier and provider in its cookie. */
+export async function getOAuthAuthorizeUrl(provider: OAuthProvider, next: string): Promise<string> {
 	const query = new URLSearchParams({ next });
 	const { url } = await httpRequestWithCookie<{ url: string }>(
-		`/api/auth/oauth/google/authorize?${query}`
+		`/api/auth/oauth/${provider}/authorize?${query}`
 	);
 	return url;
 }
 
-/** Back from Google. Returns the `next` path the server stored. Code: OAUTH_FAILED. */
-export async function completeGoogleSignIn(code: string, state: string): Promise<string> {
+/**
+ * Back from any provider: the server knows which one from `state`, so there is one callback
+ * page. Returns the `next` path the server stored. Code: OAUTH_FAILED.
+ */
+export async function completeOAuthSignIn(code: string, state: string): Promise<string> {
 	const { accessToken, next } = await post<TokenResponse & { next: string }>(
-		'/api/auth/oauth/google/callback',
+		'/api/auth/oauth/callback',
 		{ code, state }
 	);
 	setAccessToken(accessToken);
