@@ -51,6 +51,20 @@ Only members of `{workspace}` are returned. If the caller is not a member, the r
 These are the spike's shapes, kept small on purpose. The real Task module will add its own spec,
 including the `can` object (`docs/permission-matrix.md`).
 
+## Sign-in: identifier, providers, one OAuth callback
+
+- `POST /api/auth/sessions { identifier, password }` — `identifier` is an email, a username or a
+  phone number (as the old app accepts); the server resolves which. Same `INVALID_CREDENTIALS`
+  for every miss, so it does not tell which identifiers exist.
+- `GET /api/auth/providers` (public) → `{ providers: ("google"|"microsoft"|"facebook"|"linkedin"|"apple")[], buttonStyle: "labelled"|"icon_only" }`
+  — what the CMS turned on, in display order. Client ids stay on the server.
+- `GET /api/auth/oauth/{provider}/authorize?next=` → `{ url }`; the server keeps `state`, the
+  PKCE verifier, the provider and `next` in an httpOnly cookie.
+- `POST /api/auth/oauth/callback { code, state }` → `{ accessToken, next }`; one callback for all
+  providers (the provider is known from `state`). Replaces the Google-only paths in user-flows.
+- `GET /api/me/workspaces` → `{ items: { slug, name }[], lastUsed }` — the server keeps the
+  last used workspace (the app keeps nothing in browser storage).
+
 ## Errors
 
 `{ error: CODE, message }`. `error` is a code listed in the spec and is what the app translates.

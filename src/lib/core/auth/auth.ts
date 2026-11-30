@@ -39,14 +39,31 @@ function realtimeUrl(token: string): string {
 	return `${base}${REALTIME_PATH}?token=${encodeURIComponent(token)}`;
 }
 
-/** Wires transport to the session. Call once, before the first query. Returns signed-in state. */
+let authFailHandler: () => void = () => {};
+let wired = false;
+
+/**
+ * Wires transport to the session before the first query, and returns whether someone is signed
+ * in. Safe to call from every layout: the wiring happens once; a later call only swaps what a
+ * failed refresh does (the (auth) screens stay put, the (app) screens go to /login).
+ */
 export async function bootAuth(onAuthFail: () => void): Promise<boolean> {
+	authFailHandler = onAuthFail;
+	if (!wired) {
+		wired = true;
+		wireTransport();
+	}
+	if (session.accessToken) return true;
+	return (await refreshAccessToken()) !== null;
+}
+
+function wireTransport(): void {
 	configureHttp({
 		getToken: () => session.accessToken,
 		refresh: refreshAccessToken,
 		onAuthFail: () => {
 			setAccessToken(null);
-			onAuthFail();
+			authFailHandler();
 		}
 	});
 
@@ -62,6 +79,4 @@ export async function bootAuth(onAuthFail: () => void): Promise<boolean> {
 		if (event.workspaceId !== session.workspace) return;
 		emitUntypedDomainEvent(event.type, event);
 	});
-
-	return (await refreshAccessToken()) !== null;
 }
