@@ -25,4 +25,9 @@ export interface Conversation {
   updatedAt: string;
   /** Archived by the caller: out of the default list, shown under the archived filter. */
   isArchived: boolean;
+  /**
+     * People in a group conversation, the caller included; absent for a direct one.
+     * @minimum 1
+     */
+  memberCount?: number;
 }

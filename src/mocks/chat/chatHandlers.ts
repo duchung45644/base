@@ -3,6 +3,7 @@ import type { Conversation } from '../../lib/api/generated/chat/model/index.ts';
 import { foldText } from '@eiol/ui/text';
 import { http, HttpResponse } from 'msw';
 import { buildConversations } from './chatSeed.ts';
+import { buildMessages } from './messageSeed.ts';
 
 type Guard = (request: Request, workspace: string) => Response | null;
 
@@ -20,6 +21,8 @@ export const HALFWAY_CHAT_WORKSPACE = 'halfway';
 const FAILED_CALLS_BEFORE_RECOVERY = 4;
 let offlineCalls = 0;
 let halfwayCalls = 0;
+// One conversation's messages fail exactly long enough for the client's retries, then recover.
+let failedMessageCalls = 0;
 
 // The cursor is opaque to the app; here it is the offset of the next item.
 const encodeCursor = (offset: number) => btoa(String(offset));
@@ -126,6 +129,50 @@ export function buildChatHandlers(guard: Guard) {
 				nextCursor: next < filtered.length ? encodeCursor(next) : undefined
 			});
 		}),
+		http.get('*/api/workspaces/:workspace/conversations/:conversationId', ({ request, params }) => {
+			const denied = guard(request, String(params.workspace));
+			if (denied) return denied;
+			const conversation = listConversationsFor(String(params.workspace)).find(
+				(item) => item.id === String(params.conversationId)
+			);
+			if (!conversation) {
+				return HttpResponse.json(
+					{ error: 'NOT_FOUND', message: 'No such conversation' },
+					{ status: 404 }
+				);
+			}
+			return HttpResponse.json(conversation);
+		}),
+		http.get(
+			'*/api/workspaces/:workspace/conversations/:conversationId/messages',
+			({ request, params }) => {
+				const denied = guard(request, String(params.workspace));
+				if (denied) return denied;
+				const conversationId = String(params.conversationId);
+				const exists = listConversationsFor(String(params.workspace)).some(
+					(item) => item.id === conversationId
+				);
+				if (!exists) {
+					return HttpResponse.json(
+						{ error: 'NOT_FOUND', message: 'No such conversation' },
+						{ status: 404 }
+					);
+				}
+				if (conversationId === 'c-hr' && failedMessageCalls++ < FAILED_CALLS_BEFORE_RECOVERY) {
+					return unavailable();
+				}
+				const url = new URL(request.url);
+				const offset = decodeCursor(url.searchParams.get('cursor'));
+				const limit = Number(url.searchParams.get('limit') ?? DEFAULT_LIMIT);
+				const messages = buildMessages(conversationId, Date.now());
+				const items = messages.slice(offset, offset + limit);
+				const next = offset + limit;
+				return HttpResponse.json({
+					items,
+					nextCursor: next < messages.length ? encodeCursor(next) : undefined
+				});
+			}
+		),
 		http.patch(
 			'*/api/workspaces/:workspace/conversations/:conversationId',
 			async ({ request, params }) => {

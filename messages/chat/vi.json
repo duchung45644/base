@@ -30,5 +30,16 @@
 	"chat_action_mark_unread": "Đánh dấu chưa đọc",
 	"chat_action_failed": "Không thực hiện được. Thử lại nhé.",
 	"chat_action_archive": "Lưu trữ",
-	"chat_action_unarchive": "Bỏ lưu trữ"
+	"chat_action_unarchive": "Bỏ lưu trữ",
+	"chat_members_count": "{count} thành viên",
+	"chat_day_today": "Hôm nay",
+	"chat_day_yesterday": "Hôm qua",
+	"chat_messages_label": "Tin nhắn",
+	"chat_messages_empty_title": "Chưa có tin nhắn nào",
+	"chat_messages_empty_hint": "Hãy gửi lời chào đầu tiên cho {name}.",
+	"chat_not_found_title": "Không tìm thấy cuộc trò chuyện",
+	"chat_not_found_hint": "Cuộc trò chuyện này không tồn tại hoặc bạn không có trong đó.",
+	"chat_back_to_list": "Về danh sách trò chuyện",
+	"chat_messages_failed_title": "Không tải được tin nhắn",
+	"chat_messages_failed_hint": "Kiểm tra kết nối rồi thử lại."
 }

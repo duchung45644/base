@@ -9,6 +9,8 @@ import type {
   Conversation,
   ConversationPage,
   ListConversationsParams,
+  ListMessagesParams,
+  MessagePage,
   UpdateConversationRequest
 } from './model';
 
@@ -89,6 +91,67 @@ export const updateConversation = async (workspace: string,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(updateConversationRequest)
+  }
+);}
+
+
+
+export const getGetConversationUrl = (workspace: string,
+    conversationId: string,) => {
+
+
+
+
+  return `/api/workspaces/${workspace}/conversations/${conversationId}`
+}
+
+/**
+ * @summary One conversation of the caller, for the header of its screen.
+ */
+export const getConversation = async (workspace: string,
+    conversationId: string, options?: Parameters<typeof httpRequest>[1]): Promise<Conversation> => {
+
+  return httpRequest<Conversation>(getGetConversationUrl(workspace,conversationId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getListMessagesUrl = (workspace: string,
+    conversationId: string,
+    params?: ListMessagesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/workspaces/${workspace}/conversations/${conversationId}/messages?${stringifiedParams}` : `/api/workspaces/${workspace}/conversations/${conversationId}/messages`
+}
+
+/**
+ * @summary One page of a conversation's messages, newest first; the next page is the older messages.
+ */
+export const listMessages = async (workspace: string,
+    conversationId: string,
+    params?: ListMessagesParams, options?: Parameters<typeof httpRequest>[1]): Promise<MessagePage> => {
+
+  return httpRequest<MessagePage>(getListMessagesUrl(workspace,conversationId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
   }
 );}
 
