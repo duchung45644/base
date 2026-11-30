@@ -79,26 +79,30 @@
 	<span class="min-w-0 flex-1">
 		<span class="flex items-baseline gap-2">
 			<span class="truncate {isUnread ? 'font-semibold' : 'font-medium'}">{conversation.name}</span>
-			<span class="shrink-0 text-xs text-muted">{timeLabel}</span>
+			<span class="ml-auto shrink-0 text-xs text-muted">{timeLabel}</span>
 		</span>
 		{#if conversation.roleLabel}
 			<span class="block truncate text-xs text-muted">{conversation.roleLabel}</span>
 		{/if}
 		{#if conversation.lastMessage}
 			<span class="flex items-center gap-2">
-				<span class="truncate text-sm {isUnread ? 'font-medium text-foreground' : 'text-muted'}">
+				<span
+					class="min-w-0 flex-1 truncate text-sm {isUnread
+						? 'font-medium text-foreground'
+						: 'text-muted'}"
+				>
 					{preview}
 				</span>
 				{#if isUnread}
 					<Badge
 						variant="default"
-						class="rounded-full"
+						class="shrink-0 rounded-full"
 						aria-label={m.chat_unread_count({ count: conversation.unreadCount })}
 					>
 						{conversation.unreadCount}
 					</Badge>
 				{:else if conversation.isPinned}
-					<Pin class="size-4 text-muted" role="img" aria-label={m.chat_pinned()} />
+					<Pin class="size-4 shrink-0 text-muted" role="img" aria-label={m.chat_pinned()} />
 				{/if}
 			</span>
 		{/if}
