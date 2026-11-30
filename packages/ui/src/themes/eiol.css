@@ -1,15 +1,19 @@
 /*
- * Theme "eios": the look of the old EIOS app (Eios/frontend/src/styles/variables.css), which the
+ * Theme "eiol": the look of the old EIOL app (Eios/frontend/src/styles/variables.css), which the
  * owner's boss designed and approved. The default theme must look exactly like it; the map from
- * old to new tokens is docs/theme-eios.md. Colours are the old hex values converted to oklch
+ * old to new tokens is docs/theme-eiol.md. Colours are the old hex values converted to oklch
  * (4 decimals, so the contrast test can read them); shadows and rgba edges are copied as written.
  *
  * Owner decision, 30/11/2026: the old colours are kept exactly. The one that misses WCAG AA is
  * --subtle (the old --text-muted: 3.36:1 on the page, 3.02:1 on the dark surface). No part paints
  * it yet and themeContrast.ts has no rule for it, so nothing fails today; a module that uses it
  * for text owns the exception and must say so where it does.
+ *
+ * Second exception, same decision ("giống hệt"): the red --danger is #c31818 in both modes, so danger
+ * text on its own tint is 3.87:1 (light) and below 4.5 on the dark surface. themeContrast.ts lists it
+ * in THEME_EXCEPTIONS, for this theme only.
  */
-[data-ui-theme='eios'] {
+[data-ui-theme='eiol'] {
 	--font-sans:
 		'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 	--background: oklch(0.9629 0.0182 250.59); /* --bg-app */
@@ -36,9 +40,7 @@
 	--focus: oklch(0.5672 0.2385 260.54);
 	--muted: oklch(0.5175 0.0423 259.73); /* --text-sec */
 	--subtle: oklch(0.6135 0.0386 260.34); /* --text-muted, below AA: see the header */
-	/* --color-danger is #c31818 (L 0.522); 0.467 is the lightness AA needs for danger text on its own
-	   tint (3.87:1 → 4.5:1), hue and chroma kept. The only old colour moved besides --subtle's exception. */
-	--danger: oklch(0.467 0.2017 27.99);
+	--danger: oklch(0.522 0.2017 27.99); /* --color-danger #c31818, as in the old app */
 	--danger-foreground: oklch(1 0 0);
 	--border: rgba(0, 0, 0, 0.15);
 	--separator: rgba(0, 0, 0, 0.1); /* --border-light */
@@ -49,8 +51,8 @@
 	--control-off: oklch(0.64 0.006 286);
 }
 
-.dark [data-ui-theme='eios'],
-[data-ui-theme='eios'].dark {
+.dark [data-ui-theme='eiol'],
+[data-ui-theme='eiol'].dark {
 	--background: oklch(0.1824 0.0152 266.74);
 	--background-image: none;
 	--foreground: oklch(0.9446 0.012 259.82);
@@ -71,8 +73,8 @@
 	--rim-mo: rgba(255, 255, 255, 0.07);
 	--shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 	--control-off: oklch(0.519 0.006 286);
-	/* The old dark mode kept the light red; as text on the dark surface it needs to be lighter. */
-	--danger: oklch(0.739 0.191 22.216);
-	--danger-foreground: oklch(0.2103 0.0059 285.89);
+	/* The old dark mode kept the same red (#c31818) with white text. */
+	--danger: oklch(0.522 0.2017 27.99);
+	--danger-foreground: oklch(1 0 0);
 	--status-info: oklch(0.712 0.165 254.624);
 }
