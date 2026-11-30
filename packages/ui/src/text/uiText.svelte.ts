@@ -105,7 +105,6 @@ export interface FieldText {
 	increase: string;
 	decrease: string;
 	showPassword: string;
-	hidePassword: string;
 	pickColour: string;
 	previousMonth: string;
 	nextMonth: string;
@@ -216,7 +215,6 @@ class UiTextStore {
 		increase: 'Increase',
 		decrease: 'Decrease',
 		showPassword: 'Show password',
-		hidePassword: 'Hide password',
 		pickColour: 'Pick a colour',
 		previousMonth: 'Previous month',
 		nextMonth: 'Next month',

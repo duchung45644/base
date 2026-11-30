@@ -43,5 +43,33 @@ export const FIELDS: readonly CatalogEntry[] = [
 		'Number field',
 		'A number with − / + and arrow keys, kept inside min and max: estimates, limits, counts.',
 		"import { NumberField } from '@eiol/ui/number-field';"
+	),
+	entry(
+		'fields',
+		'input-otp',
+		'Input OTP',
+		'One digit per slot with bits-ui keyboard handling; groups and a separator split long codes.',
+		"import { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator } from '@eiol/ui/input-otp';"
+	),
+	entry(
+		'fields',
+		'input-group',
+		'Input group',
+		'Leading and trailing addons around an input, plus ready search and password fields.',
+		"import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, SearchField, PasswordInput } from '@eiol/ui/input-group';"
+	),
+	entry(
+		'fields',
+		'slider',
+		'Slider',
+		'One thumb or a range on the same track, with a visible focus ring on each thumb.',
+		"import { Slider } from '@eiol/ui/slider';"
+	),
+	entry(
+		'fields',
+		'color-swatch',
+		'Colour swatch',
+		'Round radios that show a colour from your data; arrow keys move between choices.',
+		"import { ColorSwatchPicker } from '@eiol/ui/color-swatch';"
 	)
 ];
