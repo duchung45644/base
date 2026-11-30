@@ -41,6 +41,16 @@
 						"description": "Only conversations whose name contains this text, ignoring case and accents. A search result is ordered by newest activity only: pinning does not lift a match."
 					},
 					{
+						"name": "filter",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"enum": ["all", "unread", "starred", "people", "ai"],
+							"default": "all"
+						},
+						"description": "Narrows the list. unread: with unread messages. starred: pinned by the caller. people: direct and group conversations that are not AI. ai: AI conversations. Combines with q."
+					},
+					{
 						"name": "cursor",
 						"in": "query",
 						"schema": {

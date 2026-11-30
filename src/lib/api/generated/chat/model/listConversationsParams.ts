@@ -5,6 +5,7 @@
  * Conversations of one workspace. Slice by slice: the list first; messages, search, filters, pins come with their own slices.
  * OpenAPI spec version: 0.1.0
  */
+import type { ListConversationsFilter } from './listConversationsFilter.ts';
 
 export type ListConversationsParams = {
   /**
@@ -12,6 +13,8 @@ export type ListConversationsParams = {
    * @maxLength 100
    */
   q?: string;
+  /** Narrows the list. unread: with unread messages. starred: pinned by the caller. people: direct and group conversations that are not AI. ai: AI conversations. Combines with q. */
+  filter?: ListConversationsFilter;
   /** Opaque; from the previous page's nextCursor. */
   cursor?: string;
   /**

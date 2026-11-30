@@ -1,4 +1,5 @@
 // HTTP side of the fake Chat API. The guard answers 401/404 like the real workspace check.
+import type { Conversation } from '../../lib/api/generated/chat/model/index.ts';
 import { foldText } from '@eiol/ui/text';
 import { http, HttpResponse } from 'msw';
 import { buildConversations } from './chatSeed.ts';
@@ -28,6 +29,22 @@ const unavailable = () =>
 /** Folds case and accents so typing "binh" finds "Bình", as in the real search. */
 export function matchesSearch(name: string, term: string): boolean {
 	return foldText(name).includes(foldText(term));
+}
+
+/** An unknown filter keeps every row, so a stale client never sees an empty list. */
+export function matchesFilter(conversation: Conversation, filter: string | null): boolean {
+	switch (filter) {
+		case 'unread':
+			return conversation.unreadCount > 0;
+		case 'starred':
+			return conversation.isPinned;
+		case 'people':
+			return !conversation.isAi;
+		case 'ai':
+			return conversation.isAi;
+		default:
+			return true;
+	}
 }
 
 export function buildChatHandlers(guard: Guard) {
@@ -64,12 +81,14 @@ export function buildChatHandlers(guard: Guard) {
 					: all
 							.filter((conversation) => matchesSearch(conversation.name, term))
 							.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+			const filter = url.searchParams.get('filter');
+			const filtered = matches.filter((conversation) => matchesFilter(conversation, filter));
 			const limit = Number(url.searchParams.get('limit') ?? DEFAULT_LIMIT);
-			const items = matches.slice(offset, offset + limit);
+			const items = filtered.slice(offset, offset + limit);
 			const next = offset + limit;
 			return HttpResponse.json({
 				items,
-				nextCursor: next < matches.length ? encodeCursor(next) : undefined
+				nextCursor: next < filtered.length ? encodeCursor(next) : undefined
 			});
 		})
 	];

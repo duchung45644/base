@@ -14,5 +14,12 @@
 	"chat_list_retry": "Thử lại",
 	"chat_search_label": "Tìm hội thoại",
 	"chat_search_placeholder": "Tìm kiếm người, nhóm…",
-	"chat_search_empty": "Không có hội thoại nào khớp “{query}”"
+	"chat_search_empty": "Không có hội thoại nào khớp “{query}”",
+	"chat_filter_label": "Lọc hội thoại",
+	"chat_filter_all": "Tất cả",
+	"chat_filter_unread": "Chưa đọc",
+	"chat_filter_starred": "Gắn sao",
+	"chat_filter_people": "Người & nhóm",
+	"chat_filter_ai": "AI",
+	"chat_filter_empty": "Không có hội thoại nào trong mục này"
 }
