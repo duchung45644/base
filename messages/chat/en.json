@@ -1,0 +1,15 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"chat_list_label": "Conversations",
+	"chat_you_prefix": "You:",
+	"chat_preview_image": "[Image]",
+	"chat_preview_file": "[File]",
+	"chat_ai_badge": "AI",
+	"chat_pinned": "Pinned",
+	"chat_unread_count": "{count} unread messages",
+	"chat_time_now": "Now",
+	"chat_time_minutes": "{count} min",
+	"chat_time_hours": "{count} h",
+	"chat_list_empty": "No conversations yet",
+	"chat_list_retry": "Retry"
+}

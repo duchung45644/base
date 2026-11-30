@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { overwriteGetLocale } from './paraglide/runtime.js';
-import { formatDate, formatFileSize, formatNumber, formatTime, getDatePattern } from './format.ts';
+import {
+	formatDate,
+	formatDayMonth,
+	formatFileSize,
+	formatNumber,
+	formatTime,
+	getDatePattern
+} from './format.ts';
 
 const DAY = new Date(2026, 10, 27, 14, 5);
 let locale: 'vi' | 'en' = 'vi';
@@ -13,6 +20,12 @@ describe('format', () => {
 		expect(formatDate(DAY)).toBe('27/11/2026');
 		locale = 'en';
 		expect(formatDate(DAY)).toBe('11/27/2026');
+	});
+
+	it('writes day and month without the year, with the same separator as formatDate', () => {
+		expect(formatDayMonth(DAY)).toBe('27/11');
+		locale = 'en';
+		expect(formatDayMonth(DAY)).toBe('11/27');
 	});
 
 	it('follows a language change for the same options (no stale formatter)', () => {

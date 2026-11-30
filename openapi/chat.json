@@ -1,0 +1,203 @@
+{
+	"openapi": "3.1.0",
+	"info": {
+		"title": "Chat API",
+		"version": "0.1.0",
+		"description": "Conversations of one workspace. Slice by slice: the list first; messages, search, filters, pins come with their own slices."
+	},
+	"servers": [
+		{
+			"url": "/",
+			"description": "Same origin as the app."
+		}
+	],
+	"security": [
+		{
+			"bearer": []
+		}
+	],
+	"paths": {
+		"/api/workspaces/{workspace}/conversations": {
+			"get": {
+				"operationId": "listConversations",
+				"summary": "One page of the caller's conversations, pinned first, then newest activity first.",
+				"parameters": [
+					{
+						"name": "workspace",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string"
+						},
+						"description": "Workspace slug (ADR 0019)."
+					},
+					{
+						"name": "cursor",
+						"in": "query",
+						"schema": {
+							"type": "string"
+						},
+						"description": "Opaque; from the previous page's nextCursor."
+					},
+					{
+						"name": "limit",
+						"in": "query",
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 100,
+							"default": 30
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "A page",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ConversationPage"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
+		}
+	},
+	"components": {
+		"schemas": {
+			"MessageSender": {
+				"type": "object",
+				"required": ["id", "displayName"],
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"displayName": {
+						"type": "string"
+					}
+				}
+			},
+			"ConversationPreview": {
+				"type": "object",
+				"description": "The last message as data. The server sends no display text: the app words 'You:', '[Image]'\u2026 itself.",
+				"required": ["kind", "sender", "sentAt"],
+				"properties": {
+					"kind": {
+						"type": "string",
+						"enum": ["text", "image", "file"]
+					},
+					"text": {
+						"type": "string",
+						"description": "Plain text; present for kind text, and a caption when there is one."
+					},
+					"sender": {
+						"$ref": "#/components/schemas/MessageSender"
+					},
+					"sentAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				}
+			},
+			"Conversation": {
+				"type": "object",
+				"required": ["id", "kind", "name", "isAi", "isPinned", "unreadCount", "updatedAt"],
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"kind": {
+						"type": "string",
+						"enum": ["direct", "group"]
+					},
+					"name": {
+						"type": "string",
+						"description": "The other person's name for a direct chat; the group name otherwise."
+					},
+					"avatarUrl": {
+						"type": "string",
+						"format": "uri"
+					},
+					"isAi": {
+						"type": "boolean",
+						"description": "A conversation with an AI employee."
+					},
+					"roleLabel": {
+						"type": "string",
+						"description": "The AI employee's role, workspace-defined, shown as is."
+					},
+					"isPinned": {
+						"type": "boolean"
+					},
+					"unreadCount": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"lastMessage": {
+						"$ref": "#/components/schemas/ConversationPreview"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				}
+			},
+			"ConversationPage": {
+				"type": "object",
+				"required": ["items"],
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Conversation"
+						}
+					},
+					"nextCursor": {
+						"type": "string"
+					}
+				}
+			},
+			"ApiError": {
+				"type": "object",
+				"required": ["error", "message"],
+				"properties": {
+					"error": {
+						"type": "string",
+						"enum": ["UNAUTHENTICATED", "WORKSPACE_NOT_FOUND", "VALIDATION_FAILED"]
+					},
+					"message": {
+						"type": "string",
+						"description": "English, for logs only."
+					}
+				}
+			}
+		},
+		"responses": {
+			"Error": {
+				"description": "Machine-coded error",
+				"content": {
+					"application/json": {
+						"schema": {
+							"$ref": "#/components/schemas/ApiError"
+						}
+					}
+				}
+			}
+		},
+		"securitySchemes": {
+			"bearer": {
+				"type": "http",
+				"scheme": "bearer",
+				"description": "Access token in memory, identity only (ADR 0004, ADR 0019)."
+			}
+		}
+	}
+}
