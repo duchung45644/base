@@ -33,6 +33,7 @@ Props: `{ conversation: Conversation; isSelected: boolean; now: Date }` (type fr
 `#lib/api/generated/chat/model/index.ts`).
 One link (`<a>`) for the whole row, `aria-current="page"` when selected, `flex gap-3 px-4 py-3`,
 selected `bg-accent/10`, otherwise `hover:bg-default`. Inside:
+
 - Avatar: `PersonAvatar` (`person={{ id: conversation.id, displayName: conversation.name, avatarUrl: conversation.avatarUrl }}`,
   size `lg`) inside a `relative` span; when `conversation.isAi`, an `absolute -top-1 -right-1`
   `Badge` (variant `secondary`, `text-[0.625rem]`) with `m.chat_ai_badge()`.
@@ -53,11 +54,12 @@ selected `bg-accent/10`, otherwise `hover:bg-default`. Inside:
        with the number and `aria-label={m.chat_unread_count({ count: unreadCount })}`; else when
        `isPinned` the `@lucide/svelte/icons/pin` icon (`size-4 text-muted`,
        `role="img" aria-label={m.chat_pinned()}`).
-Commit: `feat(chat): conversation row`
+       Commit: `feat(chat): conversation row`
 
 ## Step 2 — ConversationList
 
 File (replace the placeholder): `src/lib/features/chat/components/ConversationList.svelte`.
+
 - `const query = createConversationListQuery();` selected id =
   `page.params.conversationId` (`import { page } from '$app/state'`).
 - `now`: `$state(new Date())`, refreshed every 60 s with `setInterval` in `onMount`, cleared in the
@@ -69,4 +71,4 @@ File (replace the placeholder): `src/lib/features/chat/components/ConversationLi
   (variant `outline`) `m.chat_list_retry()` calling `query.refetch()`.
 - success with no items: `m.chat_list_empty()` (`text-muted`, centered, `p-6`).
 - success: `<ul>` of `<li>` each holding a `ConversationRow` (`isSelected={conversation.id === selectedId}`).
-Commit: `feat(chat): conversation list with loading, empty and error states`
+  Commit: `feat(chat): conversation list with loading, empty and error states`

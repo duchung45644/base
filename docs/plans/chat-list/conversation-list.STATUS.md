@@ -22,8 +22,8 @@ Execution stopped at Step 2; only Step 1 was committed.
 - `npm run check`: exited 0, 0 errors / 0 warnings.
 - `npm run lint`: exited 1 with one error:
   `src/lib/features/chat/components/ConversationList.svelte:7:46 error There is no policy allowing
-  dependencies from elements of type "feature-components" and captured values: name="chat" to
-  elements of type "feature-api" and captured values: name="chat"  boundaries/dependencies`.
+dependencies from elements of type "feature-components" and captured values: name="chat" to
+elements of type "feature-api" and captured values: name="chat"  boundaries/dependencies`.
 - `npx prettier` was not run for this step because lint had not passed.
 
 ## Blocker — Step 2 needs a file the plan does not name
