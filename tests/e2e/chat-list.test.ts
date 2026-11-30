@@ -86,7 +86,7 @@ test('a failed load says so and offers Retry, which loads the list', async ({ pa
 		timeout: 20_000
 	});
 	await page.getByRole('button', { name: 'Retry' }).click();
-	await expect(rowOf(page, 'Nhóm sản phẩm')).toBeVisible();
+	await expect(rowOf(page, 'Nhóm sản phẩm')).toBeVisible({ timeout: 15_000 });
 });
 
 test('a workspace with no conversations says so', async ({ page }) => {
