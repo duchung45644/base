@@ -16,7 +16,8 @@
 		{ value: 'unread', label: () => m.chat_filter_unread() },
 		{ value: 'starred', label: () => m.chat_filter_starred() },
 		{ value: 'people', label: () => m.chat_filter_people() },
-		{ value: 'ai', label: () => m.chat_filter_ai() }
+		{ value: 'ai', label: () => m.chat_filter_ai() },
+		{ value: 'archived', label: () => m.chat_filter_archived() }
 	] as const satisfies ReadonlyArray<{ value: ConversationFilter; label: () => string }>;
 </script>
 

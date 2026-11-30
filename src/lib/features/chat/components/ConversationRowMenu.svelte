@@ -22,6 +22,9 @@
 	const readLabel = $derived(
 		conversation.unreadCount > 0 ? m.chat_action_mark_read() : m.chat_action_mark_unread()
 	);
+	const archiveLabel = $derived(
+		conversation.isArchived ? m.chat_action_unarchive() : m.chat_action_archive()
+	);
 </script>
 
 <DropdownMenu>
@@ -38,6 +41,9 @@
 		</DropdownMenuItem>
 		<DropdownMenuItem onSelect={() => onChange({ isUnread: conversation.unreadCount === 0 })}>
 			{readLabel}
+		</DropdownMenuItem>
+		<DropdownMenuItem onSelect={() => onChange({ isArchived: !conversation.isArchived })}>
+			{archiveLabel}
 		</DropdownMenuItem>
 	</DropdownMenuContent>
 </DropdownMenu>
