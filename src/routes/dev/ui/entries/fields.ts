@@ -43,5 +43,12 @@ export const FIELDS: readonly CatalogEntry[] = [
 		'Input OTP',
 		'One digit per slot with bits-ui keyboard handling; groups and a separator split long codes.',
 		"import { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator } from '@eiol/ui/input-otp';"
+	),
+	entry(
+		'fields',
+		'input-group',
+		'Input group',
+		'Leading and trailing addons around an input, plus ready search and password fields.',
+		"import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, SearchField, PasswordInput } from '@eiol/ui/input-group';"
 	)
 ];
