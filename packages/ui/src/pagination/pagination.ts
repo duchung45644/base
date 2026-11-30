@@ -1,5 +1,6 @@
-// Paging maths for DataTable's footer: which page buttons to show, which rows a page holds,
-// and the "a–b of n" range. Pure functions; the table and the footer only read them.
+// Paging maths for any paged list (DataTable's footer, notification history, search results):
+// which page buttons to show, which rows a page holds, and the "a–b of n" range. Pure
+// functions; Pagination.svelte and DataTable only read them.
 
 export interface PaginationState {
 	/** 0-based. */

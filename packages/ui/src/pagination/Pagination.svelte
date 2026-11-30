@@ -4,9 +4,9 @@
 	import ChevronsLeft from '@lucide/svelte/icons/chevrons-left';
 	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
 	import { tick, type Component } from 'svelte';
-	import { buttonVariants } from '../../button/index.ts';
-	import * as Select from '../../select/index.ts';
-	import { uiText } from '../../text/uiText.svelte.ts';
+	import { buttonVariants } from '../button/index.ts';
+	import * as Select from '../select/index.ts';
+	import { uiText } from '../text/uiText.svelte.ts';
 	import {
 		buildPageList,
 		buildPageRange,
@@ -19,11 +19,12 @@
 		pagination: PaginationState;
 		/** Rows across all pages (top-level rows in a tree). */
 		total: number;
-		pageSizes: number[];
+		/** Choices for "rows per page"; leave out for a list whose page size is fixed. */
+		pageSizes?: number[];
 		onchange: (next: PaginationState) => void;
 	}
 
-	let { pagination, total, pageSizes, onchange }: Props = $props();
+	let { pagination, total, pageSizes = [], onchange }: Props = $props();
 
 	const pageCount = $derived(countPages(total, pagination.pageSize));
 	const current = $derived(clampPageIndex(pagination.pageIndex, total, pagination.pageSize));
@@ -73,17 +74,19 @@
 		{uiText.current.showingRange(range.from, range.to, total)}
 	</span>
 	<div class="flex flex-wrap items-center gap-1">
-		<span class="mr-1 hidden sm:inline" aria-hidden="true">{uiText.current.rowsPerPage}</span>
-		<Select.Root type="single" value={String(pagination.pageSize)} onValueChange={setSize}>
-			<Select.Trigger size="sm" aria-label={uiText.current.rowsPerPage} class="mr-2 w-20">
-				{pagination.pageSize}
-			</Select.Trigger>
-			<Select.Content>
-				{#each sizes as size (size)}
-					<Select.Item value={size} label={size} />
-				{/each}
-			</Select.Content>
-		</Select.Root>
+		{#if pageSizes.length > 0}
+			<span class="mr-1 hidden sm:inline" aria-hidden="true">{uiText.current.rowsPerPage}</span>
+			<Select.Root type="single" value={String(pagination.pageSize)} onValueChange={setSize}>
+				<Select.Trigger size="sm" aria-label={uiText.current.rowsPerPage} class="mr-2 w-20">
+					{pagination.pageSize}
+				</Select.Trigger>
+				<Select.Content>
+					{#each sizes as size (size)}
+						<Select.Item value={size} label={size} />
+					{/each}
+				</Select.Content>
+			</Select.Root>
+		{/if}
 		{@render step(uiText.current.firstPage, ChevronsLeft, 0, current === 0)}
 		{@render step(uiText.current.previousPage, ChevronLeft, current - 1, current === 0)}
 		{#each pages as entry, position (entry === 'gap' ? `gap-${position}` : entry)}

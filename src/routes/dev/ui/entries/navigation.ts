@@ -43,5 +43,12 @@ export const NAVIGATION: readonly CatalogEntry[] = [
 		'Toggle group',
 		'Pick one view (List, Board, Plan) or several options.',
 		"import * as ToggleGroup from '@eiol/ui/toggle-group';"
+	),
+	entry(
+		'navigation',
+		'pagination',
+		'Pagination',
+		'Pages of a long list: numbers with gaps, first/last, and an optional page size.',
+		"import { Pagination } from '@eiol/ui/pagination';"
 	)
 ];

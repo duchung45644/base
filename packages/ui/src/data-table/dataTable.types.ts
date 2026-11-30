@@ -2,7 +2,7 @@
 // other business object; a feature maps its data onto these.
 import type { Component, Snippet } from 'svelte';
 import type { RowGroup } from './body/flattenRows.ts';
-import type { PaginationState } from './pagination/pagination.ts';
+import type { PaginationState } from '../pagination/pagination.ts';
 
 export interface DataColumn<TRow> {
 	/** Stable id: the key of sorting, sizing and visibility state. */
