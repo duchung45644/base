@@ -17,3 +17,4 @@ export * from './errorResponse.ts';
 export * from './listConversationsFilter.ts';
 export * from './listConversationsParams.ts';
 export * from './messageSender.ts';
+export * from './updateConversationRequest.ts';

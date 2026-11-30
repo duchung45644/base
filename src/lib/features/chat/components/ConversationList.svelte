@@ -5,7 +5,11 @@
 	import { SearchField } from '@eiol/ui/input-group';
 	import { Skeleton } from '@eiol/ui/skeleton';
 	import { Spinner } from '@eiol/ui/spinner';
-	import { ConversationListState } from '../state/conversationListState.svelte.ts';
+	import { toast } from '@eiol/ui/sonner';
+	import {
+		ConversationListState,
+		type ConversationChange
+	} from '../state/conversationListState.svelte.ts';
 	import ConversationFilterTabs from './ConversationFilterTabs.svelte';
 	import ConversationRow from './ConversationRow.svelte';
 
@@ -14,6 +18,10 @@
 
 	let scroller = $state<HTMLElement | null>(null);
 	let sentinel = $state<HTMLElement | null>(null);
+
+	async function applyChange(id: string, change: ConversationChange): Promise<void> {
+		if (!(await list.change(id, change))) toast.error(m.chat_action_failed());
+	}
 
 	$effect(() => list.startClock());
 	$effect(() => list.startSearch());
@@ -86,6 +94,7 @@
 							{conversation}
 							isSelected={conversation.id === page.params.conversationId}
 							now={new Date(list.clockMs)}
+							onChange={(change) => void applyChange(conversation.id, change)}
 						/>
 					</li>
 				{/each}

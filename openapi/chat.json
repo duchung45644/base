@@ -88,6 +88,59 @@
 					}
 				}
 			}
+		},
+		"/api/workspaces/{workspace}/conversations/{conversationId}": {
+			"patch": {
+				"operationId": "updateConversation",
+				"summary": "Pins or unpins a conversation for the caller, or marks it read or unread. Only the fields sent change.",
+				"parameters": [
+					{
+						"name": "workspace",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string"
+						},
+						"description": "Workspace slug (ADR 0019)."
+					},
+					{
+						"name": "conversationId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateConversationRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "The conversation as it is now",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Conversation"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
+			}
 		}
 	},
 	"components": {
@@ -195,6 +248,20 @@
 					"message": {
 						"type": "string",
 						"description": "English, for logs only."
+					}
+				}
+			},
+			"UpdateConversationRequest": {
+				"type": "object",
+				"description": "Per-caller state of a conversation. Pin and read marks belong to the caller, not to the conversation.",
+				"properties": {
+					"isPinned": {
+						"type": "boolean",
+						"description": "Pinned conversations lead the list."
+					},
+					"isUnread": {
+						"type": "boolean",
+						"description": "true marks it unread (the server shows at least one unread message); false marks it read (unreadCount becomes 0)."
 					}
 				}
 			}
