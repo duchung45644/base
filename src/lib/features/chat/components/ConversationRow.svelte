@@ -2,7 +2,7 @@
 	import Pin from '@lucide/svelte/icons/pin';
 	import { resolve } from '$app/paths';
 	import type { Conversation } from '#lib/api/generated/chat/model/index.ts';
-	import { formatDate } from '#lib/core/i18n/format.ts';
+	import { formatDayMonth } from '#lib/core/i18n/format.ts';
 	import { m } from '#lib/core/i18n/locale.ts';
 	import { getWorkspace, session } from '#lib/core/session/session.svelte.ts';
 	import { PersonAvatar } from '#lib/entities/person/index.ts';
@@ -46,7 +46,7 @@
 			case 'hours':
 				return m.chat_time_hours({ count: activity.count });
 			case 'date':
-				return formatDate(activity.date, { day: '2-digit', month: '2-digit' });
+				return formatDayMonth(activity.date);
 		}
 	});
 	const href = $derived(
