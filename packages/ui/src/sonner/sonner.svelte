@@ -12,6 +12,7 @@
 	// The raw tokens (--overlay, --status-success…), not Tailwind's --color-*: `@theme inline` never
 	// emits those as CSS variables, so var(--color-overlay) resolved to nothing and every toast
 	// was transparent.
+	// The neutral toast is HeroUI's surface chip and the tones keep their tint.
 	// Each kind of toast takes its colour from the status tokens (the same ones as group pills
 	// and badges): the token as text and border on a light tint of it over the popover colour.
 	const tint = (token: string, percent: number) =>
@@ -19,7 +20,7 @@
 	const tone = (kind: string, token: string) =>
 		`--${kind}-bg: ${tint(token, 10)}; --${kind}-border: ${tint(token, 35)}; --${kind}-text: var(--${token});`;
 	const TONE_STYLE = [
-		'--normal-bg: var(--overlay); --normal-text: var(--overlay-foreground); --normal-border: var(--border);',
+		'--normal-bg: var(--surface); --normal-text: var(--surface-foreground); --normal-border: transparent; --border-radius: var(--toast-radius);',
 		tone('success', 'status-success'),
 		tone('info', 'status-info'),
 		tone('warning', 'status-warning'),
@@ -34,7 +35,7 @@
 	style={TONE_STYLE}
 	toastOptions={{
 		classes: {
-			toast: 'cn-toast'
+			toast: 'cn-toast shadow-overlay'
 		}
 	}}
 	{...restProps}
