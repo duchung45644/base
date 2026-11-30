@@ -30,5 +30,16 @@
 	"chat_action_mark_unread": "Mark as unread",
 	"chat_action_failed": "Couldn't do that. Try again.",
 	"chat_action_archive": "Archive",
-	"chat_action_unarchive": "Unarchive"
+	"chat_action_unarchive": "Unarchive",
+	"chat_members_count": "{count} members",
+	"chat_day_today": "Today",
+	"chat_day_yesterday": "Yesterday",
+	"chat_messages_label": "Messages",
+	"chat_messages_empty_title": "No messages yet",
+	"chat_messages_empty_hint": "Say hello to {name} first.",
+	"chat_not_found_title": "Conversation not found",
+	"chat_not_found_hint": "This conversation doesn't exist, or you are not in it.",
+	"chat_back_to_list": "Back to conversations",
+	"chat_messages_failed_title": "Couldn't load the messages",
+	"chat_messages_failed_hint": "Check your connection and try again."
 }
