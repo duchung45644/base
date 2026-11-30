@@ -14,12 +14,14 @@
 	// was transparent.
 	// Each kind of toast takes its colour from the status tokens (the same ones as group pills
 	// and badges): the token as text and border on a light tint of it over the popover colour.
+	// The neutral toast is the surface colour with no border, as HeroUI's toast; its corner is
+	// --toast-radius, so a theme sets it.
 	const tint = (token: string, percent: number) =>
 		`color-mix(in oklab, var(--${token}) ${percent}%, var(--overlay))`;
 	const tone = (kind: string, token: string) =>
 		`--${kind}-bg: ${tint(token, 10)}; --${kind}-border: ${tint(token, 35)}; --${kind}-text: var(--${token});`;
 	const TONE_STYLE = [
-		'--normal-bg: var(--overlay); --normal-text: var(--overlay-foreground); --normal-border: var(--border);',
+		'--normal-bg: var(--surface); --normal-text: var(--surface-foreground); --normal-border: transparent; --border-radius: var(--toast-radius);',
 		tone('success', 'status-success'),
 		tone('info', 'status-info'),
 		tone('warning', 'status-warning'),
@@ -34,7 +36,7 @@
 	style={TONE_STYLE}
 	toastOptions={{
 		classes: {
-			toast: 'cn-toast'
+			toast: 'cn-toast shadow-overlay'
 		}
 	}}
 	{...restProps}
