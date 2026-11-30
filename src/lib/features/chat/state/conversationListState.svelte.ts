@@ -1,3 +1,4 @@
+import type { ListConversationsFilter } from '../../../api/generated/chat/model/index.ts';
 import { formatErrorMessage } from '../../../core/errors/errorMessage.ts';
 import { createConversationListQuery } from '../api/queries.ts';
 
@@ -14,7 +15,12 @@ export class ConversationListState {
 	query = $state('');
 	/** The text the list is actually filtered by: `query`, trimmed, once typing has paused. */
 	private term = $state('');
-	readonly conversations = createConversationListQuery(() => this.term);
+	/** The tab chosen above the list; applies at once, unlike the search text. */
+	filter = $state<ListConversationsFilter>('all');
+	readonly conversations = createConversationListQuery(
+		() => this.term,
+		() => this.filter
+	);
 	private tickMs = $state(Date.now());
 	/**
 	 * "4 min ago" must keep moving, so rows read this, not their own clock. It never runs behind
@@ -33,6 +39,7 @@ export class ConversationListState {
 	loadMoreFailed = $derived(this.conversations.isFetchNextPageError);
 
 	isSearching = $derived(this.term !== '');
+	isFiltered = $derived(this.filter !== 'all');
 	/** The rows on screen belong to the previous term while the new one loads. */
 	isRefreshing = $derived(this.conversations.isPlaceholderData);
 

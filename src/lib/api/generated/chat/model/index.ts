@@ -14,5 +14,6 @@ export * from './conversationPage.ts';
 export * from './conversationPreview.ts';
 export * from './conversationPreviewKind.ts';
 export * from './errorResponse.ts';
+export * from './listConversationsFilter.ts';
 export * from './listConversationsParams.ts';
 export * from './messageSender.ts';
