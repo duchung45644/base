@@ -14,5 +14,12 @@
 	"chat_list_retry": "Retry",
 	"chat_search_label": "Search conversations",
 	"chat_search_placeholder": "Search people, groups…",
-	"chat_search_empty": "No conversations match “{query}”"
+	"chat_search_empty": "No conversations match “{query}”",
+	"chat_filter_label": "Filter conversations",
+	"chat_filter_all": "All",
+	"chat_filter_unread": "Unread",
+	"chat_filter_starred": "Starred",
+	"chat_filter_people": "People & groups",
+	"chat_filter_ai": "AI",
+	"chat_filter_empty": "Nothing in this tab"
 }
