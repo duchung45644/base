@@ -6,6 +6,7 @@
 	import { Skeleton } from '@eiol/ui/skeleton';
 	import { Spinner } from '@eiol/ui/spinner';
 	import { ConversationListState } from '../state/conversationListState.svelte.ts';
+	import ConversationFilterTabs from './ConversationFilterTabs.svelte';
 	import ConversationRow from './ConversationRow.svelte';
 
 	const list = new ConversationListState();
@@ -44,6 +45,9 @@
 			type="search"
 		/>
 	</div>
+	<div class="px-4 pb-2">
+		<ConversationFilterTabs value={list.filter} onChange={(value) => (list.filter = value)} />
+	</div>
 	<div
 		bind:this={scroller}
 		class="flex-1 overflow-y-auto"
@@ -68,6 +72,8 @@
 			<p class="p-6 text-center text-muted">
 				{#if list.isSearching}
 					{m.chat_search_empty({ query: list.query.trim() })}
+				{:else if list.isFiltered}
+					{m.chat_filter_empty()}
 				{:else}
 					{m.chat_list_empty()}
 				{/if}
