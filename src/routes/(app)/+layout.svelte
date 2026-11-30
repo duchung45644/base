@@ -16,9 +16,10 @@
 
 	let status = $state<'booting' | 'ready'>('booting');
 
-	// No session: the sign-in page, never a dead end on this screen.
+	// No session: the sign-in page, coming back here after it (user-flows flow 1).
 	function goToLogin(): void {
-		void goto(resolve('/(auth)/login'), { replaceState: true });
+		const next = new URLSearchParams({ next: `${location.pathname}${location.search}` });
+		void goto(resolve(`/(auth)/login?${next}`), { replaceState: true });
 	}
 
 	onMount(() => {

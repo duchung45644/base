@@ -12,7 +12,9 @@ export interface HttpConfig {
 export class ApiError extends Error {
 	constructor(
 		readonly status: number,
-		readonly code: string
+		readonly code: string,
+		/** From the Retry-After header (RATE_LIMITED); null when the server sent none. */
+		readonly retryAfterSeconds: number | null = null
 	) {
 		super(`${status} ${code}`);
 		this.name = 'ApiError';
@@ -37,7 +39,9 @@ async function parseError(response: Response): Promise<ApiError> {
 		typeof body === 'object' && body !== null && 'error' in body && typeof body.error === 'string'
 			? body.error
 			: 'UNKNOWN';
-	return new ApiError(response.status, code);
+	// Retry-After is delta-seconds here; the HTTP-date form is not used by our backend.
+	const retryAfter = Number.parseInt(response.headers.get('Retry-After') ?? '', 10);
+	return new ApiError(response.status, code, Number.isNaN(retryAfter) ? null : retryAfter);
 }
 
 /** Orval mutator: generated functions call this with the spec's url and request init. */
@@ -60,11 +64,11 @@ export async function httpRequest<T>(url: string, init: RequestInit = {}): Promi
 }
 
 /**
- * For the auth endpoints themselves (refresh, workspace switch): no bearer token, no refresh
+ * For the auth endpoints themselves (sign-in, refresh, password reset…): no bearer token, no refresh
  * retry — the refresh token travels in its httpOnly cookie.
  */
 export async function httpRequestWithCookie<T>(url: string, init: RequestInit = {}): Promise<T> {
 	const response = await send(url, init, null);
 	if (!response.ok) throw await parseError(response);
-	return (await response.json()) as T;
+	return (response.status === 204 ? undefined : await response.json()) as T;
 }

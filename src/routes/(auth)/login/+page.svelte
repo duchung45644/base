@@ -3,12 +3,9 @@
 	import * as Card from '@eiol/ui/card';
 </script>
 
-<!-- Placeholder until the new backend's auth endpoints exist (contract item 6). -->
-<main class="grid min-h-dvh place-items-center p-4">
-	<Card.Root class="w-full max-w-sm">
-		<Card.Header>
-			<Card.Title>{m.auth_login_title()}</Card.Title>
-			<Card.Description>{m.auth_login_pending()}</Card.Description>
-		</Card.Header>
-	</Card.Root>
-</main>
+<!-- Placeholder: the screen is built in feature/auth-screens-login. -->
+<Card.Root class="w-full max-w-sm">
+	<Card.Header>
+		<Card.Title>{m.auth_login_title()}</Card.Title>
+	</Card.Header>
+</Card.Root>
