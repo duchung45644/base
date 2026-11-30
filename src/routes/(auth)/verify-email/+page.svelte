@@ -28,7 +28,6 @@
 	let isSending = $state(false);
 	let isSent = $state(false);
 	let errorAlert = $state<HTMLDivElement | null>(null);
-	let hasStarted = false;
 
 	const token = $derived(page.url.searchParams.get('token'));
 
@@ -62,23 +61,23 @@
 			verificationState = 'invalid';
 			return;
 		}
-		// A second mount in development must not spend the one-time verification token twice.
-		if (hasStarted) return;
-		hasStarted = true;
 		const tokenToConfirm = token;
 		void (async () => {
 			try {
 				await confirmEmailVerification(tokenToConfirm);
-				const landingPath = buildLandingPath(
-					parseNextPath(page.url.searchParams.get('next')),
-					await listMyWorkspaces()
-				);
-				// landingPath is same-origin: parseNextPath / buildLandingPath only return paths.
-				await goto(resolve(landingPath));
 			} catch (error) {
 				verificationState =
 					error instanceof ApiError && error.code === 'TOKEN_EXPIRED' ? 'expired' : 'invalid';
+				return;
 			}
+			// Verified and signed in: a failure from here on is not a bad link, so the (app)
+			// screens take over and show it.
+			const next = parseNextPath(page.url.searchParams.get('next'));
+			const landingPath = await listMyWorkspaces()
+				.then((workspaces) => buildLandingPath(next, workspaces))
+				.catch(() => next);
+			// landingPath is same-origin: parseNextPath / buildLandingPath only return paths.
+			await goto(resolve(landingPath));
 		})();
 	});
 </script>
@@ -110,7 +109,7 @@
 			</Alert.Root>
 			<form onsubmit={handleResend}>
 				{#if errorMessage}
-					<Alert.Root variant="destructive" bind:ref={errorAlert} tabindex="-1">
+					<Alert.Root variant="destructive" bind:ref={errorAlert} tabindex={-1}>
 						<Alert.Description>{errorMessage}</Alert.Description>
 					</Alert.Root>
 				{/if}

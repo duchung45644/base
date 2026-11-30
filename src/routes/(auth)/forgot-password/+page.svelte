@@ -57,7 +57,7 @@
 		<form onsubmit={handleSubmit}>
 			<Card.Content>
 				{#if errorMessage}
-					<Alert.Root variant="destructive" bind:ref={errorAlert} tabindex="-1">
+					<Alert.Root variant="destructive" bind:ref={errorAlert} tabindex={-1}>
 						<Alert.Description>{errorMessage}</Alert.Description>
 					</Alert.Root>
 				{/if}

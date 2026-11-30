@@ -66,7 +66,7 @@
 				{#each workspaces as workspace (workspace.slug)}
 					<Button
 						variant="link"
-						href={resolve('/(app)/[workspaceSlug]', { workspaceSlug: workspace.slug })}
+						href={resolve('/(app)/[workspace]', { workspace: workspace.slug })}
 						class="flex-col items-start"
 					>
 						<span>{workspace.name}</span>

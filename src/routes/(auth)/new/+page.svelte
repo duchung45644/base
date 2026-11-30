@@ -12,7 +12,7 @@
 	import * as Card from '@eiol/ui/card';
 	import { FormField } from '@eiol/ui/form-field';
 	import { Input } from '@eiol/ui/input';
-	import { InputGroup } from '@eiol/ui/input-group';
+	import * as InputGroup from '@eiol/ui/input-group';
 	import { Spinner } from '@eiol/ui/spinner';
 
 	const SLUG_CHECK_IDLE_MS = 300;
@@ -26,7 +26,7 @@
 		isSubmitting: boolean;
 	}
 
-	const state = $state<NewWorkspaceState>({
+	const form = $state<NewWorkspaceState>({
 		name: '',
 		slug: '',
 		isSlugEdited: false,
@@ -35,28 +35,26 @@
 		isSubmitting: false
 	});
 
-	let alertRef: HTMLDivElement | null = null;
+	let alertRef = $state<HTMLDivElement | null>(null);
+	let slugInput = $state<HTMLInputElement | null>(null);
 	let availabilityTimer: number | undefined;
 	let availabilityRequest = 0;
 
-	const slugErrorText = $derived(state.hasTakenSlug ? m.auth_new_slug_taken() : undefined);
-	const formErrorText = $derived(
-		state.hasTakenSlug
-			? m.auth_new_slug_taken()
-			: state.error
-				? formatErrorMessage(state.error)
-				: undefined
-	);
+	const slugErrorText = $derived(form.hasTakenSlug ? m.auth_new_slug_taken() : undefined);
+	// A taken address is the field's error, not the form's: shown once, under the field.
+	const formErrorText = $derived(form.error ? formatErrorMessage(form.error) : undefined);
 
 	function updateName(event: Event): void {
 		const value = (event.currentTarget as HTMLInputElement).value;
-		state.name = value;
-		if (!state.isSlugEdited) state.slug = buildSlug(value);
+		form.name = value;
+		if (!form.isSlugEdited) form.slug = buildSlug(value);
 	}
 
 	function updateSlug(event: Event): void {
-		state.isSlugEdited = true;
-		state.slug = buildSlug((event.currentTarget as HTMLInputElement).value);
+		form.isSlugEdited = true;
+		const value = (event.currentTarget as HTMLInputElement).value;
+		// Keep a separator typed at the end, or "my-" could never become "my-co".
+		form.slug = buildSlug(value) + (/[-\s]$/.test(value) && buildSlug(value) ? '-' : '');
 	}
 
 	async function focusErrorAlert(): Promise<void> {
@@ -66,49 +64,50 @@
 
 	async function submit(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
-		if (state.isSubmitting) return;
+		if (form.isSubmitting) return;
 
-		state.hasTakenSlug = false;
-		state.error = null;
-		const slug = state.slug;
+		form.hasTakenSlug = false;
+		form.error = null;
+		const slug = buildSlug(form.slug);
+		form.slug = slug;
 		if (isReservedSlug(slug)) {
-			state.hasTakenSlug = true;
-			await focusErrorAlert();
+			form.hasTakenSlug = true;
+			slugInput?.focus();
 			return;
 		}
 
-		state.isSubmitting = true;
+		form.isSubmitting = true;
 		try {
-			await createWorkspace(state.name, slug);
-			await goto(resolve('/(app)/[workspaceSlug]', { workspaceSlug: slug }));
+			await createWorkspace(form.name, slug);
+			await goto(resolve('/(app)/[workspace]', { workspace: slug }));
 		} catch (error) {
 			if (
 				error instanceof ApiError &&
 				(error.code === 'SLUG_TAKEN' || error.code === 'SLUG_RESERVED')
 			) {
-				state.hasTakenSlug = true;
+				form.hasTakenSlug = true;
+				slugInput?.focus();
 			} else {
-				state.error = error;
+				form.error = error;
+				await focusErrorAlert();
 			}
-			await focusErrorAlert();
 		} finally {
-			state.isSubmitting = false;
+			form.isSubmitting = false;
 		}
 	}
 
 	// The address is checked only after the user stops typing; a later keystroke invalidates the
 	// answer already in flight so an older slug cannot mark the current one as taken.
 	$effect(() => {
-		const slug = state.slug;
-		const isEdited = state.isSlugEdited;
+		const slug = form.slug;
 		const request = ++availabilityRequest;
 		window.clearTimeout(availabilityTimer);
-		state.hasTakenSlug = false;
-		state.error = null;
+		form.hasTakenSlug = false;
+		form.error = null;
 
-		if (!isEdited || slug.length === 0) return;
+		if (slug.length === 0) return;
 		if (isReservedSlug(slug)) {
-			state.hasTakenSlug = true;
+			form.hasTakenSlug = true;
 			return;
 		}
 
@@ -116,11 +115,11 @@
 			void (async () => {
 				try {
 					const isAvailable = await isSlugAvailable(slug);
-					if (request !== availabilityRequest || state.slug !== slug) return;
-					if (!isAvailable) state.hasTakenSlug = true;
+					if (request !== availabilityRequest || form.slug !== slug) return;
+					if (!isAvailable) form.hasTakenSlug = true;
 				} catch (error) {
-					if (request !== availabilityRequest || state.slug !== slug) return;
-					state.error = error;
+					if (request !== availabilityRequest || form.slug !== slug) return;
+					form.error = error;
 				}
 			})();
 		}, SLUG_CHECK_IDLE_MS);
@@ -136,34 +135,34 @@
 	<Card.Content>
 		<form class="flex flex-col gap-4" onsubmit={submit}>
 			{#if formErrorText}
-				<Alert.Root variant="destructive" tabindex="-1" bind:ref={alertRef}>
+				<Alert.Root variant="destructive" tabindex={-1} bind:ref={alertRef}>
 					<Alert.Title>{formErrorText}</Alert.Title>
 				</Alert.Root>
 			{/if}
 
 			<FormField label={m.auth_new_name()} required>
 				{#snippet children(control)}
-					<Input
-						{...control}
-						value={state.name}
-						autocomplete="name"
-						required
-						oninput={updateName}
-					/>
+					<Input {...control} value={form.name} autocomplete="name" required oninput={updateName} />
 				{/snippet}
 			</FormField>
 
 			<FormField label={m.auth_new_slug()} error={slugErrorText} required>
 				{#snippet children(control)}
 					<InputGroup.Root>
-						<InputGroup.Text>eiol.ai/</InputGroup.Text>
-						<InputGroup.Input {...control} value={state.slug} required oninput={updateSlug} />
+						<InputGroup.Addon><InputGroup.Text>eiol.ai/</InputGroup.Text></InputGroup.Addon>
+						<InputGroup.Input
+							bind:ref={slugInput}
+							{...control}
+							value={form.slug}
+							required
+							oninput={updateSlug}
+						/>
 					</InputGroup.Root>
 				{/snippet}
 			</FormField>
 
-			<Button type="submit" class="w-full" disabled={state.isSubmitting}>
-				{#if state.isSubmitting}
+			<Button type="submit" class="w-full" disabled={form.isSubmitting}>
+				{#if form.isSubmitting}
 					<Spinner />
 				{/if}
 				{m.auth_new_submit()}

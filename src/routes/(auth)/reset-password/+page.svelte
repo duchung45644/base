@@ -24,9 +24,10 @@
 
 	const token = $derived(page.url.searchParams.get('token'));
 
-	async function focusAlert(alert: HTMLDivElement | null): Promise<void> {
+	// Takes a getter: the alert renders only after the state change, so its ref is read after tick.
+	async function focusAlert(getAlert: () => HTMLDivElement | null): Promise<void> {
 		await tick();
-		alert?.focus();
+		getAlert()?.focus();
 	}
 
 	async function handleSubmit(event: SubmitEvent): Promise<void> {
@@ -41,12 +42,12 @@
 		} catch (error) {
 			if (error instanceof ApiError && error.code === 'TOKEN_INVALID') {
 				isLinkInvalid = true;
-				await focusAlert(invalidAlert);
+				await focusAlert(() => invalidAlert);
 			} else if (error instanceof ApiError && error.code === 'WEAK_PASSWORD') {
 				passwordError = m.auth_password_rule();
 			} else {
 				errorMessage = formatErrorMessage(error);
-				await focusAlert(formErrorAlert);
+				await focusAlert(() => formErrorAlert);
 			}
 		} finally {
 			isPending = false;
@@ -60,7 +61,7 @@
 	</Card.Header>
 	{#if !token || isLinkInvalid}
 		<Card.Content>
-			<Alert.Root variant="destructive" bind:ref={invalidAlert} tabindex="-1">
+			<Alert.Root variant="destructive" bind:ref={invalidAlert} tabindex={-1}>
 				<Alert.Description>{m.auth_link_invalid()}</Alert.Description>
 			</Alert.Root>
 			<Button variant="link" href={resolve('/(auth)/forgot-password')}>
@@ -78,7 +79,7 @@
 		<form onsubmit={handleSubmit}>
 			<Card.Content>
 				{#if errorMessage}
-					<Alert.Root variant="destructive" bind:ref={formErrorAlert} tabindex="-1">
+					<Alert.Root variant="destructive" bind:ref={formErrorAlert} tabindex={-1}>
 						<Alert.Description>{errorMessage}</Alert.Description>
 					</Alert.Root>
 				{/if}
