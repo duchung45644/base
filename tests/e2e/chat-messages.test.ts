@@ -51,7 +51,7 @@ test('a failed load says so and Retry loads the messages', async ({ page }) => {
 	test.setTimeout(60_000);
 	await page.goto('/acme/chat/c-hr');
 	// The mock fails the first four calls (the request and the client's three retries).
-	await expect(page.getByText('Couldn’t load the messages')).toBeVisible({ timeout: 40_000 });
+	await expect(page.getByText("Couldn't load the messages")).toBeVisible({ timeout: 40_000 });
 	await page.getByRole('button', { name: 'Retry' }).click();
 	await expect(log(page).getByRole('listitem').first()).toBeVisible({ timeout: 15_000 });
 });
