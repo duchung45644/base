@@ -6,6 +6,7 @@ import {
 	getListCalendarEventsMockHandler,
 	getListMembersMockHandler
 } from '../lib/api/generated/spike/client.msw.ts';
+import { buildAuthHandlers } from './auth.ts';
 import { FAILING_MEMBER_QUERY, listMatchingMembers, MEMBERS_BY_WORKSPACE } from './members.ts';
 import { buildTaskHandlers } from './tasks/taskHandlers.ts';
 import { buildSeed } from './tasks/taskSeed.ts';
@@ -95,6 +96,7 @@ function pushTaskUpdated(workspaceId: string, id: string): void {
 
 export const handlers = [
 	http.post('*/api/auth/refresh', () => HttpResponse.json({ accessToken: tokenFor() })),
+	...buildAuthHandlers(tokenFor),
 
 	...buildTaskHandlers(
 		taskStoreOf,
