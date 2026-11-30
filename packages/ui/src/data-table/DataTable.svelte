@@ -23,8 +23,8 @@
 	import { InlineAdd } from './inline-add/inlineAdd.svelte.ts';
 	import { InlineCreate } from './inline-add/inlineCreate.svelte.ts';
 	import { withCreateItems } from './inline-add/inlineItems.ts';
-	import { PAGE_SIZE_OPTIONS, buildPageWindow, slicePage } from './pagination/pagination.ts';
-	import DataTablePagination from './pagination/DataTablePagination.svelte';
+	import { PAGE_SIZE_OPTIONS, buildPageWindow, slicePage } from '../pagination/pagination.ts';
+	import { Pagination } from '../pagination/index.ts';
 	import DataTableSkeleton from './body/DataTableSkeleton.svelte';
 	import { RowDrag } from './drag/rowDrag.svelte.ts';
 	import { RowExpansion } from './tree/rowExpansion.svelte.ts';
@@ -383,7 +383,7 @@
 	</div>
 
 	{#if pagination}
-		<DataTablePagination
+		<Pagination
 			{pagination}
 			total={pageWindow.total}
 			{pageSizes}
