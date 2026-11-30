@@ -136,7 +136,7 @@
 								{/if}
 							</span>
 						</div>
-					{:else}
+					{:else if entry.kind === 'message'}
 						<MessageBubble message={entry.message} isMine={entry.isMine} />
 					{/if}
 				</li>

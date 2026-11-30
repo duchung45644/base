@@ -12,6 +12,7 @@ import {
 import type {
   Conversation,
   ConversationPage,
+  Message,
   MessagePage
 } from './model';
 
@@ -23,4 +24,6 @@ export const getUpdateConversationResponseMock = (overrideResponse: Partial<Extr
 export const getGetConversationResponseMock = (overrideResponse: Partial<Extract<Conversation, object>> = {}): Conversation => ({id: faker.string.alpha({length: {min: 10, max: 20}}), kind: faker.helpers.arrayElement(['direct','group'] as const), name: faker.string.alpha({length: {min: 10, max: 20}}), avatarUrl: faker.helpers.arrayElement([faker.internet.url(), undefined]), isAi: faker.datatype.boolean(), roleLabel: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), isPinned: faker.datatype.boolean(), unreadCount: faker.number.int({min: 0}), lastMessage: faker.helpers.arrayElement([{kind: faker.helpers.arrayElement(['text','image','file'] as const), text: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), sender: {id: faker.string.alpha({length: {min: 10, max: 20}}), displayName: faker.string.alpha({length: {min: 10, max: 20}})}, sentAt: faker.date.past().toISOString().slice(0, 19) + 'Z'}, undefined]), updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', isArchived: faker.datatype.boolean(), memberCount: faker.helpers.arrayElement([faker.number.int({min: 1}), undefined]), ...overrideResponse})
 
 export const getListMessagesResponseMock = (overrideResponse: Partial<Extract<MessagePage, object>> = {}): MessagePage => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), kind: faker.helpers.arrayElement(['text','image','file'] as const), text: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), sender: {id: faker.string.alpha({length: {min: 10, max: 20}}), displayName: faker.string.alpha({length: {min: 10, max: 20}})}, sentAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), nextCursor: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), ...overrideResponse})
+
+export const getCreateMessageResponseMock = (overrideResponse: Partial<Extract<Message, object>> = {}): Message => ({id: faker.string.alpha({length: {min: 10, max: 20}}), kind: faker.helpers.arrayElement(['text','image','file'] as const), text: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), undefined]), sender: {id: faker.string.alpha({length: {min: 10, max: 20}}), displayName: faker.string.alpha({length: {min: 10, max: 20}})}, sentAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 

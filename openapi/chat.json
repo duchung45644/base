@@ -242,6 +242,57 @@
 						"$ref": "#/components/responses/Error"
 					}
 				}
+			},
+			"post": {
+				"operationId": "createMessage",
+				"summary": "Sends a text message as the caller. The server stamps id, sender and time.",
+				"parameters": [
+					{
+						"name": "workspace",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string"
+						},
+						"description": "Workspace slug (ADR 0019)."
+					},
+					{
+						"name": "conversationId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateMessageRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "The message as stored",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Message"
+								}
+							}
+						}
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
 			}
 		}
 	},
@@ -427,6 +478,18 @@
 					"nextCursor": {
 						"type": "string",
 						"description": "Absent on the last (oldest) page."
+					}
+				}
+			},
+			"CreateMessageRequest": {
+				"type": "object",
+				"required": ["text"],
+				"properties": {
+					"text": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 4000,
+						"description": "Plain text, already trimmed by the client."
 					}
 				}
 			}

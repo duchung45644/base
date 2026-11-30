@@ -1,5 +1,5 @@
 import { createMutation } from '@tanstack/svelte-query';
-import { updateConversation } from '../../../api/generated/chat/client.ts';
+import { createMessage, updateConversation } from '../../../api/generated/chat/client.ts';
 import type { UpdateConversationRequest } from '../../../api/generated/chat/model/index.ts';
 import { queryClient } from '../../../core/query/queryClient.ts';
 import { getWorkspace } from '../../../core/session/session.svelte.ts';
@@ -17,5 +17,14 @@ export function createUpdateConversationMutation() {
 		mutationFn: (vars: { id: string; change: ConversationChange }) =>
 			updateConversation(getWorkspace(), vars.id, vars.change),
 		onSettled: () => queryClient.invalidateQueries({ queryKey: chatKeys.conversations() })
+	}));
+}
+
+/** Sends a text message to one conversation. The caller (the state) decides what happens on failure. */
+export function createSendMessageMutation(getId: () => string) {
+	return createMutation(() => ({
+		mutationFn: (text: string) => createMessage(getWorkspace(), getId(), { text }),
+		// The conversation's row shows the last message and moves up the list.
+		onSuccess: () => queryClient.invalidateQueries({ queryKey: chatKeys.conversations() })
 	}));
 }
