@@ -41,5 +41,10 @@
 	"chat_not_found_hint": "Cuộc trò chuyện này không tồn tại hoặc bạn không có trong đó.",
 	"chat_back_to_list": "Về danh sách trò chuyện",
 	"chat_messages_failed_title": "Không tải được tin nhắn",
-	"chat_messages_failed_hint": "Kiểm tra kết nối rồi thử lại."
+	"chat_messages_failed_hint": "Kiểm tra kết nối rồi thử lại.",
+	"chat_composer_label": "Soạn tin nhắn",
+	"chat_composer_placeholder": "Nhập tin nhắn",
+	"chat_send": "Gửi",
+	"chat_outgoing_sending": "Đang gửi…",
+	"chat_outgoing_failed": "Chưa gửi được"
 }

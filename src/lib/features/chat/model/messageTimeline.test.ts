@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Message } from '../../../api/generated/chat/model/index.ts';
-import { buildTimeline, describeDay } from './messageTimeline.ts';
+import { appendOutgoing, buildTimeline, describeDay } from './messageTimeline.ts';
 
 const message = (id: string, sentAt: string, senderId = 'u-2'): Message => ({
 	id,
@@ -64,5 +64,22 @@ describe('buildTimeline', () => {
 
 	it('returns nothing for no messages', () => {
 		expect(buildTimeline([], NOW.getTime(), 'me')).toEqual([]);
+	});
+});
+
+describe('appendOutgoing', () => {
+	it('puts unconfirmed messages after the confirmed ones, in typing order', () => {
+		const confirmed = buildTimeline([message('a', NOW.toISOString())], NOW.getTime(), null);
+		const entries = appendOutgoing(confirmed, [
+			{ localId: 'x', text: 'first', status: 'sending' },
+			{ localId: 'y', text: 'second', status: 'failed' }
+		]);
+		expect(entries.map((e) => e.key)).toEqual([confirmed[0].key, 'a', 'x', 'y']);
+		expect(entries.at(-1)).toMatchObject({ kind: 'outgoing', outgoing: { status: 'failed' } });
+	});
+
+	it('leaves the confirmed entries alone when nothing is waiting', () => {
+		const confirmed = buildTimeline([message('a', NOW.toISOString())], NOW.getTime(), null);
+		expect(appendOutgoing(confirmed, [])).toEqual(confirmed);
 	});
 });

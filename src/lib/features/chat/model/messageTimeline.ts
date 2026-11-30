@@ -5,9 +5,17 @@ import type { Message } from '../../../api/generated/chat/model/index.ts';
 
 export type DayLabel = { kind: 'today' } | { kind: 'yesterday' } | { kind: 'date'; date: Date };
 
+/** A message the caller has typed that the server has not confirmed yet (or refused). */
+export interface OutgoingMessage {
+	localId: string;
+	text: string;
+	status: 'sending' | 'failed';
+}
+
 export type TimelineEntry =
 	| { kind: 'day'; key: string; day: DayLabel }
-	| { kind: 'message'; key: string; message: Message; isMine: boolean };
+	| { kind: 'message'; key: string; message: Message; isMine: boolean }
+	| { kind: 'outgoing'; key: string; outgoing: OutgoingMessage };
 
 const startOfDay = (date: Date): number =>
 	new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
@@ -47,4 +55,19 @@ export function buildTimeline(
 		});
 	}
 	return entries;
+}
+
+/** Unconfirmed messages go last, in the order they were typed: they are the newest by definition. */
+export function appendOutgoing(
+	entries: readonly TimelineEntry[],
+	outbox: readonly OutgoingMessage[]
+): TimelineEntry[] {
+	return [
+		...entries,
+		...outbox.map((outgoing): TimelineEntry => ({
+			kind: 'outgoing',
+			key: outgoing.localId,
+			outgoing
+		}))
+	];
 }

@@ -8,8 +8,10 @@
 import type {
   Conversation,
   ConversationPage,
+  CreateMessageRequest,
   ListConversationsParams,
   ListMessagesParams,
+  Message,
   MessagePage,
   UpdateConversationRequest
 } from './model';
@@ -152,6 +154,33 @@ export const listMessages = async (workspace: string,
     method: 'GET'
 
 
+  }
+);}
+
+
+
+export const getCreateMessageUrl = (workspace: string,
+    conversationId: string,) => {
+
+
+
+
+  return `/api/workspaces/${workspace}/conversations/${conversationId}/messages`
+}
+
+/**
+ * @summary Sends a text message as the caller. The server stamps id, sender and time.
+ */
+export const createMessage = async (workspace: string,
+    conversationId: string,
+    createMessageRequest: CreateMessageRequest, options?: Parameters<typeof httpRequest>[1]): Promise<Message> => {
+
+  return httpRequest<Message>(getCreateMessageUrl(workspace,conversationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(createMessageRequest)
   }
 );}
 

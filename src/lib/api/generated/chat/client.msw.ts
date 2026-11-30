@@ -15,6 +15,7 @@ import type {
 } from 'msw';
 
 import {
+  getCreateMessageResponseMock,
   getGetConversationResponseMock,
   getListConversationsResponseMock,
   getListMessagesResponseMock,
@@ -24,11 +25,13 @@ import {
 import type {
   Conversation,
   ConversationPage,
+  CreateMessageRequest,
+  Message,
   MessagePage,
   UpdateConversationRequest
 } from './model';
 
-export { getListConversationsResponseMock, getUpdateConversationResponseMock, getGetConversationResponseMock, getListMessagesResponseMock } from './client.faker.ts';
+export { getListConversationsResponseMock, getUpdateConversationResponseMock, getGetConversationResponseMock, getListMessagesResponseMock, getCreateMessageResponseMock } from './client.faker.ts';
 
 
 export const getListConversationsMockHandler = (overrideResponse?: ConversationPage | ((info: Parameters<HttpResponseResolver<{ workspace: string }>>[0]) => Promise<ConversationPage> | ConversationPage), options?: RequestHandlerOptions) => {
@@ -78,8 +81,21 @@ export const getListMessagesMockHandler = (overrideResponse?: MessagePage | ((in
       })
   }, options)
 }
+
+export const getCreateMessageMockHandler = (overrideResponse?: Message | ((info: Parameters<HttpResponseResolver<{ workspace: string; conversationId: string }, CreateMessageRequest>>[0]) => Promise<Message> | Message), options?: RequestHandlerOptions) => {
+  return http.post<{ workspace: string; conversationId: string }, CreateMessageRequest>('*/api/workspaces/:workspace/conversations/:conversationId/messages', async (info: Parameters<HttpResponseResolver<{ workspace: string; conversationId: string }, CreateMessageRequest>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getCreateMessageResponseMock(),
+      { status: 201
+      })
+  }, options)
+}
 export const getChatAPIMock = () => [
   getListConversationsMockHandler(),
   getUpdateConversationMockHandler(),
   getGetConversationMockHandler(),
-  getListMessagesMockHandler()]
+  getListMessagesMockHandler(),
+  getCreateMessageMockHandler()]

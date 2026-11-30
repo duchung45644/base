@@ -10,13 +10,15 @@
 	import { Spinner } from '@eiol/ui/spinner';
 	import type { MessageListState } from '../state/messageListState.svelte.ts';
 	import MessageBubble from './MessageBubble.svelte';
+	import OutgoingBubble from './OutgoingBubble.svelte';
 
 	interface Props {
 		list: MessageListState;
 		conversationName: string;
+		onRetry: (localId: string) => void;
 	}
 
-	let { list, conversationName }: Props = $props();
+	let { list, conversationName, onRetry }: Props = $props();
 
 	const SKELETON_ROWS = [0, 1, 2, 3, 4, 5];
 
@@ -26,8 +28,20 @@
 	let heightBefore = 0; // scrollHeight when an older page was asked for, 0 when none is pending
 
 	const listHref = $derived(resolve('/(app)/[workspace]/chat', { workspace: getWorkspace() }));
+	const waiting = $derived(list.timeline.filter((entry) => entry.kind === 'outgoing').length);
+	let lastWaiting = 0;
 
 	$effect(() => list.startClock());
+
+	// A typed message appears at the bottom: follow it so the caller sees what they just sent.
+	$effect(() => {
+		const count = waiting;
+		if (count > lastWaiting && scroller) {
+			const box = scroller;
+			void tick().then(() => (box.scrollTop = box.scrollHeight));
+		}
+		lastWaiting = count;
+	});
 
 	// First page: show the newest message.
 	$effect(() => {
@@ -136,8 +150,13 @@
 								{/if}
 							</span>
 						</div>
-					{:else}
+					{:else if entry.kind === 'message'}
 						<MessageBubble message={entry.message} isMine={entry.isMine} />
+					{:else}
+						<OutgoingBubble
+							outgoing={entry.outgoing}
+							onRetry={() => onRetry(entry.outgoing.localId)}
+						/>
 					{/if}
 				</li>
 			{/each}

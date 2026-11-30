@@ -1,5 +1,5 @@
 // HTTP side of the fake Chat API. The guard answers 401/404 like the real workspace check.
-import type { Conversation } from '../../lib/api/generated/chat/model/index.ts';
+import type { Conversation, Message } from '../../lib/api/generated/chat/model/index.ts';
 import { foldText } from '@eiol/ui/text';
 import { http, HttpResponse } from 'msw';
 import { buildConversations } from './chatSeed.ts';
@@ -23,6 +23,11 @@ let offlineCalls = 0;
 let halfwayCalls = 0;
 // One conversation's messages fail exactly long enough for the client's retries, then recover.
 let failedMessageCalls = 0;
+// Sent texts must survive a message refetch: the real server would return them on the next page.
+const sent = new Map<string, Message[]>();
+// A #fail text is refused only once, so the caller's retry can prove recovery works.
+const refusedTexts = new Set<string>();
+let sentCounter = 0;
 
 // The cursor is opaque to the app; here it is the offset of the next item.
 const encodeCursor = (offset: number) => btoa(String(offset));
@@ -164,13 +169,45 @@ export function buildChatHandlers(guard: Guard) {
 				const url = new URL(request.url);
 				const offset = decodeCursor(url.searchParams.get('cursor'));
 				const limit = Number(url.searchParams.get('limit') ?? DEFAULT_LIMIT);
-				const messages = buildMessages(conversationId, Date.now());
+				const key = `${String(params.workspace)}:${conversationId}`;
+				const messages = [...(sent.get(key) ?? []), ...buildMessages(conversationId, Date.now())];
 				const items = messages.slice(offset, offset + limit);
 				const next = offset + limit;
 				return HttpResponse.json({
 					items,
 					nextCursor: next < messages.length ? encodeCursor(next) : undefined
 				});
+			}
+		),
+		http.post(
+			'*/api/workspaces/:workspace/conversations/:conversationId/messages',
+			async ({ request, params }) => {
+				const denied = guard(request, String(params.workspace));
+				if (denied) return denied;
+				const workspace = String(params.workspace);
+				const conversationId = String(params.conversationId);
+				const exists = listConversationsFor(workspace).some((item) => item.id === conversationId);
+				if (!exists) {
+					return HttpResponse.json(
+						{ error: 'NOT_FOUND', message: 'No such conversation' },
+						{ status: 404 }
+					);
+				}
+				const { text } = (await request.json()) as { text: string };
+				if (text.includes('#fail') && !refusedTexts.has(text)) {
+					refusedTexts.add(text);
+					return unavailable();
+				}
+				const message: Message = {
+					id: `m-sent-${++sentCounter}`,
+					kind: 'text',
+					text,
+					sender: { id: 'user-1', displayName: 'Bạn' },
+					sentAt: new Date().toISOString()
+				};
+				const key = `${workspace}:${conversationId}`;
+				sent.set(key, [message, ...(sent.get(key) ?? [])]);
+				return HttpResponse.json(message, { status: 201 });
 			}
 		),
 		http.patch(
