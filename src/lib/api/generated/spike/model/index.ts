@@ -12,5 +12,3 @@ export * from './calendarEvent.ts';
 export * from './errorResponse.ts';
 export * from './listMembersParams.ts';
 export * from './member.ts';
-export * from './task.ts';
-export * from './updateTaskRequest.ts';

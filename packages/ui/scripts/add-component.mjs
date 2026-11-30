@@ -14,15 +14,13 @@ if (names.length === 0) {
 	process.exit(1);
 }
 
-// -o: a component's dependencies (button, …) may already exist; they come back unchanged and
-// are normalised below like everything else.
+// No -o: with it the CLI rewrote parts we had already adapted (button, input, sheet, skeleton
+// went back to shadcn's defaults on 30/11/2026). Existing parts are skipped instead.
 execFileSync(
 	'npx',
-	['-y', 'shadcn-svelte@1.8.2', 'add', ...names, '-y', '-o', '--no-deps-install'],
-	{
-		cwd: ROOT,
-		stdio: 'inherit'
-	}
+	['-y', 'shadcn-svelte@1.8.2', 'add', ...names, '-y', '--no-deps-install'],
+	// shell on Windows: npx is npx.cmd there, which execFile cannot start without one.
+	{ cwd: ROOT, stdio: 'inherit', shell: process.platform === 'win32' }
 );
 
 function* files(dir) {
@@ -50,6 +48,7 @@ for (const file of files(SRC)) {
 }
 execFileSync('npx', ['prettier', '--log-level', 'warn', '--write', SRC], {
 	cwd: join(ROOT, '..', '..'),
-	stdio: 'inherit'
+	stdio: 'inherit',
+	shell: process.platform === 'win32'
 });
 console.log(`imports normalised in ${rewritten} file(s)`);

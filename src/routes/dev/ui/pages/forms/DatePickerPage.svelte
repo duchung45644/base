@@ -42,7 +42,7 @@
 					/>
 				{/snippet}
 			</FormField>
-			<output class="text-xs text-muted-foreground" aria-label="Playground value">
+			<output class="text-xs text-muted" aria-label="Playground value">
 				{value ?? 'null'}
 			</output>
 		</div>

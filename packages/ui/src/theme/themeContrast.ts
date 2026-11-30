@@ -1,8 +1,6 @@
 import { getContrastRatio, type Rgb } from './contrast.ts';
 
-// The WCAG AA rules every theme must meet, in one place: tokens.contrast.test.ts enforces them
-// and scripts/theme-add.mjs reports (and with --fix repairs) a theme pulled from tweakcn.
-// Plain TypeScript with no runtime imports beyond contrast.ts, so Node runs it as is.
+// The WCAG AA rules the tokens must meet, in one place; tokens.contrast.test.ts enforces them.
 
 /** Linear-light sRGB, 0–1 per channel. */
 export type Linear = [number, number, number];
@@ -27,7 +25,7 @@ export interface ContrastFailure {
 
 const TEXT = 4.5;
 const EDGE = 3;
-const TONES = ['destructive', 'success', 'warning', 'info'];
+const TONES = ['danger', 'status-success', 'status-warning', 'status-info'];
 /** The strongest tint any part paints under tone text (destructive button hover, badges). */
 export const STRONGEST_TINT = 0.2;
 
@@ -67,7 +65,8 @@ export function readDefaultCases(tokensCss: string): [ThemeCase, ThemeCase] {
 /** A theme file's two modes, each over the default it overrides. */
 export function readThemeCases(tokensCss: string, themeCss: string, name: string): ThemeCase[] {
 	const [light, dark] = readDefaultCases(tokensCss);
-	const lightSelector = `:root[data-theme='${name}']`;
+	// The dark block is `.dark [data-ui-theme='x'],\n[data-ui-theme='x'].dark {`: found by its last line.
+	const lightSelector = `[data-ui-theme='${name}']`;
 	const lightBorder = readFieldBorder(themeCss, lightSelector) ?? light.fieldBorder;
 	return [
 		{
@@ -125,28 +124,32 @@ function listPairs(fieldBorder: string): Pair[] {
 		need: TEXT,
 		adjust
 	});
-	for (const surface of ['background', 'card', 'popover', 'muted']) {
-		if (surface !== 'muted') pairs.push(text('foreground', surface));
-		pairs.push(text('muted-foreground', surface));
+	for (const surface of ['background', 'surface', 'overlay', 'default']) {
+		if (surface !== 'default') pairs.push(text('foreground', surface));
+		pairs.push(text('muted', surface));
 	}
-	pairs.push(text('primary-foreground', 'primary', 'primary'));
-	pairs.push(text('secondary-foreground', 'secondary'));
-	for (const surface of ['background', 'card']) {
-		for (const edge of ['input', 'ring']) {
+	pairs.push(text('accent-foreground', 'accent'));
+	// Brand-coloured text (link button, filters, active states) is --link, not --accent: in dark
+	// mode no single blue carries white button text and also reads as text on the dark page.
+	pairs.push(text('link', 'background'), text('link', 'surface'));
+	pairs.push(text('default-foreground', 'default'));
+	pairs.push(text('danger-foreground', 'danger', 'danger-foreground'));
+	// Borderless fields (field-border-width 0, HeroUI's look) are an exception to WCAG 1.4.11
+	// the owner accepted on 28/11/2026: such a field needs neither a 3:1 edge nor a 3:1 fill; it
+	// is found by its label, placeholder and shadow. Fields with an edge still need 3:1.
+	// Toggle controls are not fields: the off state (switch track, checkbox and radio edge) keeps
+	// 3:1 with no exception (owner, 28/11/2026).
+	const edges =
+		parseFloat(fieldBorder) === 0
+			? ['focus', 'control-off']
+			: ['field-border', 'focus', 'control-off'];
+	for (const surface of ['background', 'surface']) {
+		for (const edge of edges) {
 			pairs.push({ rule: 'edge', fore: edge, back: surface, need: EDGE, adjust: edge });
 		}
 		for (const tone of TONES) {
 			pairs.push({ rule: 'tint', fore: tone, back: surface, need: TEXT, adjust: tone, tint: true });
 		}
-	}
-	if (parseFloat(fieldBorder) === 0) {
-		pairs.push({
-			rule: 'field fill',
-			fore: 'field',
-			back: 'background',
-			need: EDGE,
-			adjust: 'field'
-		});
 	}
 	return pairs;
 }
@@ -176,28 +179,38 @@ export function listContrastFailures(theme: ThemeCase): ContrastFailure[] {
 		}));
 }
 
+/** Lighter (+1) or darker (-1): toward the end, black or white, that contrasts more with `other`. */
+function findDirection(token: Oklch, other: Oklch): 1 | -1 {
+	const otherRgb = toRgb(oklchToLinear(other));
+	const towards = (lightness: number): number =>
+		getContrastRatio(toRgb(oklchToLinear([lightness, token[1], token[2]])), otherRgb);
+	return towards(1) >= towards(0) ? 1 : -1;
+}
+
 /**
  * Moves the lightness of failing tokens (hue and chroma kept) in small steps until every rule
- * passes; returns the tokens it changed. A token is moved away from the colour it is read
- * against: darker on a light page, lighter on a dark one.
+ * passes; returns the tokens it changed. A token moves toward black or white, whichever
+ * contrasts more with the colour it is read against: white text on a mid blue stays white.
  */
 export function fixContrast(theme: ThemeCase): Map<string, Oklch> {
 	const changed = new Map<string, Oklch>();
-	for (let round = 0; round < 400; round++) {
+	// A token may need to cross most of the lightness range at 0.005 a step.
+	for (let round = 0; round < 2000; round++) {
 		const failure = listContrastFailures(theme)[0];
 		if (!failure) return changed;
-		const token = theme.tokens.get(failure.adjust);
-		const other = theme.tokens.get(failure.adjust === failure.fore ? failure.back : failure.fore);
-		if (!token || !other) throw new Error(`Cannot fix --${failure.adjust}`);
-		const step = token[0] >= other[0] ? 0.005 : -0.005;
+		const adjust = failure.adjust;
+		const token = theme.tokens.get(adjust);
+		const other = theme.tokens.get(adjust === failure.fore ? failure.back : failure.fore);
+		if (!token || !other) throw new Error(`Cannot fix --${adjust}`);
+		const step = findDirection(token, other) * 0.005;
 		const next: Oklch = [
 			Math.min(1, Math.max(0, +(token[0] + step).toFixed(4))),
 			token[1],
 			token[2]
 		];
-		if (next[0] === token[0]) throw new Error(`--${failure.adjust} cannot reach ${failure.need}:1`);
-		theme.tokens.set(failure.adjust, next);
-		changed.set(failure.adjust, next);
+		if (next[0] === token[0]) throw new Error(`--${adjust} cannot reach ${failure.need}:1`);
+		theme.tokens.set(adjust, next);
+		changed.set(adjust, next);
 	}
 	throw new Error('Contrast fix did not converge');
 }

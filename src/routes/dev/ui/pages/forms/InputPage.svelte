@@ -28,7 +28,7 @@
 				aria-describedby={invalid ? 'catalog-input-error' : undefined}
 			/>
 			{#if invalid}
-				<p id="catalog-input-error" class="text-sm text-destructive">This field is required.</p>
+				<p id="catalog-input-error" class="text-sm text-danger">This field is required.</p>
 			{/if}
 		</div>
 	{/snippet}

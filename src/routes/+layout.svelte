@@ -80,6 +80,9 @@
 			breadcrumb: m.common_breadcrumb(),
 			showHiddenPath: m.common_show_hidden_path(),
 			morePeople: (count) => m.common_more_people({ count }),
+			moveCard: (card, column) => m.common_move_card({ card, column }),
+			columnCount: (column, count) => m.common_column_count({ column, count }),
+			mentionSuggestions: m.common_mention_suggestions(),
 			resizeHandle: m.common_resize_handle(),
 			locale: getLocale(),
 			datePattern: getDatePattern(),
@@ -100,7 +103,13 @@
 			fileTypeNotAllowed: (name) => m.common_file_type_not_allowed({ name }),
 			fileTooLarge: (name, max) => m.common_file_too_large({ name, max }),
 			tooManyFiles: (max) => m.common_too_many_files({ max }),
-			formatFileSize
+			formatFileSize,
+			edit: m.common_edit(),
+			changeStatus: m.common_change_status(),
+			addTag: m.common_add_tag(),
+			removeTag: (tag) => m.common_remove_tag({ tag }),
+			unread: m.common_unread(),
+			markAsRead: m.common_mark_as_read()
 		})
 	);
 </script>

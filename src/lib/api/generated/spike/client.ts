@@ -8,44 +8,22 @@
 import type {
   CalendarEvent,
   ListMembersParams,
-  Member,
-  Task,
-  UpdateTaskRequest
+  Member
 } from './model';
 
 import { httpRequest } from '../../transport/http.ts';
 
-const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
-  const seen = new Set<string>();
-  const layers: [string, string | readonly string[]][][] = [];
-  for (const source of sources.reverse()) {
-    if (!source) continue;
-    const entries = source instanceof Headers
-      ? source.entries()
-      : Symbol.iterator in source
-        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
-        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
-    const layer: [string, string | readonly string[]][] = [];
-    for (const [name, value] of entries) {
-      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
-    }
-    for (const [name] of layer) seen.add(name.toLowerCase());
-    layers.push(layer);
-  }
-  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
-};
-
-export const getListTasksUrl = () => {
+export const getListCalendarEventsUrl = (workspace: string,) => {
 
 
 
 
-  return `/api/tasks`
+  return `/api/workspaces/${workspace}/calendar/events`
 }
 
-export const listTasks = async ( options?: Parameters<typeof httpRequest>[1]): Promise<Task[]> => {
+export const listCalendarEvents = async (workspace: string, options?: Parameters<typeof httpRequest>[1]): Promise<CalendarEvent[]> => {
 
-  return httpRequest<Task[]>(getListTasksUrl(),
+  return httpRequest<CalendarEvent[]>(getListCalendarEventsUrl(workspace),
   {
     ...options,
     method: 'GET'
@@ -56,50 +34,8 @@ export const listTasks = async ( options?: Parameters<typeof httpRequest>[1]): P
 
 
 
-export const getUpdateTaskUrl = (taskId: string,) => {
-
-
-
-
-  return `/api/tasks/${taskId}`
-}
-
-export const updateTask = async (taskId: string,
-    updateTaskRequest: UpdateTaskRequest, options?: Parameters<typeof httpRequest>[1]): Promise<Task> => {
-
-  return httpRequest<Task>(getUpdateTaskUrl(taskId),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateTaskRequest)
-  }
-);}
-
-
-
-export const getListCalendarEventsUrl = () => {
-
-
-
-
-  return `/api/calendar/events`
-}
-
-export const listCalendarEvents = async ( options?: Parameters<typeof httpRequest>[1]): Promise<CalendarEvent[]> => {
-
-  return httpRequest<CalendarEvent[]>(getListCalendarEventsUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-export const getListMembersUrl = (params?: ListMembersParams,) => {
+export const getListMembersUrl = (workspace: string,
+    params?: ListMembersParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -111,15 +47,16 @@ export const getListMembersUrl = (params?: ListMembersParams,) => {
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/members?${stringifiedParams}` : `/api/members`
+  return stringifiedParams.length > 0 ? `/api/workspaces/${workspace}/members?${stringifiedParams}` : `/api/workspaces/${workspace}/members`
 }
 
 /**
- * Members of the workspace in the access token whose name or email contains q (case and accents ignored), the caller first when they match.
+ * Members of the workspace in the path whose name or email contains q (case and accents ignored), the caller first when they match.
  */
-export const listMembers = async (params?: ListMembersParams, options?: Parameters<typeof httpRequest>[1]): Promise<Member[]> => {
+export const listMembers = async (workspace: string,
+    params?: ListMembersParams, options?: Parameters<typeof httpRequest>[1]): Promise<Member[]> => {
 
-  return httpRequest<Member[]>(getListMembersUrl(params),
+  return httpRequest<Member[]>(getListMembersUrl(workspace,params),
   {
     ...options,
     method: 'GET'

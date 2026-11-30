@@ -78,6 +78,12 @@ export interface UiText {
 	showHiddenPath: string;
 	/** "3 more people" — the "+3" at the end of an avatar group. */
 	morePeople: (count: number) => string;
+	/** Read out after a card moves between columns. */
+	moveCard: (card: string, column: string) => string;
+	/** Screen reader name of a kanban column with its card count. */
+	columnCount: (column: string, count: number) => string;
+	/** Label of the mention suggestion list. */
+	mentionSuggestions: string;
 	resizeHandle: string;
 	/** BCP 47 tag of the user's language: month and weekday names in calendars. */
 	locale: string;
@@ -103,6 +109,12 @@ export interface UiText {
 	tooManyFiles: (max: number) => string;
 	/** 1.5 MB / 1,5 MB: numbers are the app's to format. */
 	formatFileSize: (bytes: number) => string;
+	edit: string;
+	changeStatus: string;
+	addTag: string;
+	removeTag: (tag: string) => string;
+	unread: string;
+	markAsRead: string;
 }
 
 class UiTextStore {
@@ -173,6 +185,9 @@ class UiTextStore {
 		breadcrumb: 'Breadcrumb',
 		showHiddenPath: 'Show hidden levels',
 		morePeople: (count) => `${count} more people`,
+		moveCard: (card, column) => `${card} moved to ${column}`,
+		columnCount: (column, count) => `${column}, ${count} cards`,
+		mentionSuggestions: 'People to mention',
 		resizeHandle: 'Drag to resize',
 		locale: 'en',
 		datePattern: 'mm/dd/yyyy',
@@ -193,7 +208,13 @@ class UiTextStore {
 		fileTypeNotAllowed: (name) => `${name}: this type of file is not accepted`,
 		fileTooLarge: (name, max) => `${name}: larger than ${max}`,
 		tooManyFiles: (max) => `At most ${max} files`,
-		formatFileSize: (bytes) => `${bytes} B`
+		formatFileSize: (bytes) => `${bytes} B`,
+		edit: 'Edit',
+		changeStatus: 'Change status',
+		addTag: 'Add a tag',
+		removeTag: (tag) => `Remove ${tag}`,
+		unread: 'Unread',
+		markAsRead: 'Mark as read'
 	});
 }
 

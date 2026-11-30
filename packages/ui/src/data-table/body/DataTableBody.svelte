@@ -266,7 +266,7 @@
 		<div
 			aria-hidden="true"
 			data-drop-line="true"
-			class="pointer-events-none absolute z-10 h-0.5 -translate-y-1/2 bg-primary"
+			class="pointer-events-none absolute z-10 h-0.5 -translate-y-1/2 bg-accent"
 			style:top="{drop.lineIndex * ROW_HEIGHT_PX}px"
 			style:left="{left}px"
 			style:width="calc(var(--dt-width) - {left}px)"
@@ -276,7 +276,7 @@
 		<div
 			aria-hidden="true"
 			data-marquee-box="true"
-			class="pointer-events-none absolute z-20 rounded-sm border border-primary bg-primary/10"
+			class="pointer-events-none absolute z-20 rounded-sm border border-accent bg-accent/10"
 			style:left="{marquee.box.left}px"
 			style:top="{marquee.box.top}px"
 			style:width="{marquee.box.width}px"

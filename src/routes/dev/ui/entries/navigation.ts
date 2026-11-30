@@ -15,5 +15,33 @@ export const NAVIGATION: readonly CatalogEntry[] = [
 		'Breadcrumb',
 		'Where you are. A long trail folds its middle levels into a "…" menu.',
 		"import { BreadcrumbTrail } from '@eiol/ui/breadcrumb';"
+	),
+	entry(
+		'navigation',
+		'sidebar',
+		'Sidebar',
+		"The app's main navigation: workspace sections, collapsible to icons.",
+		"import * as Sidebar from '@eiol/ui/sidebar';"
+	),
+	entry(
+		'navigation',
+		'collapsible',
+		'Collapsible',
+		'Shows or hides a section in place.',
+		"import * as Collapsible from '@eiol/ui/collapsible';"
+	),
+	entry(
+		'navigation',
+		'toggle',
+		'Toggle',
+		'One on/off button, such as Hide done.',
+		"import { Toggle } from '@eiol/ui/toggle';"
+	),
+	entry(
+		'navigation',
+		'toggle-group',
+		'Toggle group',
+		'Pick one view (List, Board, Plan) or several options.',
+		"import * as ToggleGroup from '@eiol/ui/toggle-group';"
 	)
 ];

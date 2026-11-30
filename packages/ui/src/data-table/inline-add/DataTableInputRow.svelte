@@ -43,7 +43,7 @@
 	aria-level={level}
 	aria-rowindex={rowIndex}
 	data-input-row="true"
-	class="absolute left-0 flex items-center gap-2 border-b border-border bg-background pr-3 text-sm"
+	class="absolute left-0 flex items-center gap-2 border-b border-separator/50 bg-surface pr-3 text-sm"
 	style:width="var(--dt-width)"
 	style:height="{ROW_HEIGHT_PX}px"
 	style:transform="translateY({top}px)"
@@ -66,7 +66,7 @@
 			}}
 		/>
 		{#if create.failed}
-			<span role="alert" class="truncate text-xs text-destructive">
+			<span role="alert" class="truncate text-xs text-danger">
 				{uiText.current.createFailed}
 			</span>
 		{/if}

@@ -12,7 +12,6 @@ import { session } from '../session/session.svelte.ts';
 // Backend contract endpoints. Auth belongs to core, not to a feature, so it uses the
 // transport directly rather than a generated client.
 const REFRESH_URL = '/api/auth/refresh';
-const SWITCH_WORKSPACE_URL = '/api/auth/switch-workspace';
 const REALTIME_PATH = '/api/realtime';
 
 interface TokenResponse {
@@ -33,15 +32,6 @@ export function refreshAccessToken(): Promise<string | null> {
 			refreshing = null;
 		});
 	return refreshing;
-}
-
-export async function switchWorkspace(workspaceId: string): Promise<void> {
-	const { accessToken } = await httpRequestWithCookie<TokenResponse>(SWITCH_WORKSPACE_URL, {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ workspaceId })
-	});
-	setAccessToken(accessToken);
 }
 
 function realtimeUrl(token: string): string {
@@ -69,7 +59,7 @@ export async function bootAuth(onAuthFail: () => void): Promise<boolean> {
 
 	onRealtimeEvent((event) => {
 		// A late event from the previous workspace is dropped, not applied to the new one.
-		if (event.workspaceId !== session.claims?.workspaceId) return;
+		if (event.workspaceId !== session.workspace) return;
 		emitUntypedDomainEvent(event.type, event);
 	});
 

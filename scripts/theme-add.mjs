@@ -15,15 +15,12 @@ import {
 	listContrastFailures,
 	readThemeCases
 } from '../packages/ui/src/theme/themeContrast.ts';
+import { mapTweakcnTokens } from '../packages/ui/src/theme/tweakcnTokens.ts';
 
 const ROOT = new URL('../', import.meta.url);
 const TOKENS = new URL('packages/ui/src/tokens.css', ROOT);
 const THEMES = new URL('packages/ui/src/themes/', ROOT);
 const REGISTRY = 'https://tweakcn.com/r/themes/';
-// tweakcn derives these from the ones we keep (shadow parts, tracking steps) or the app does
-// not use them (spacing is Tailwind's, destructive-foreground has no part).
-const SKIPPED =
-	/^(shadow-(color|opacity|blur|spread|offset-x|offset-y)|letter-spacing|spacing|destructive-foreground|tracking-(tighter|tight|wide|wider|widest))$/;
 
 function parseArgs(argv) {
 	const args = { source: undefined, name: undefined, fix: false, force: false };
@@ -53,27 +50,30 @@ async function loadTheme(source) {
 }
 
 function buildBlock(selector, vars) {
-	const lines = Object.entries(vars)
-		.filter(([key]) => !SKIPPED.test(key))
-		.map(([key, value]) => `\t--${key}: ${value};`);
+	const lines = Object.entries(vars).map(([key, value]) => `\t--${key}: ${value};`);
 	return `${selector} {\n${lines.join('\n')}\n}\n`;
 }
 
 function buildCss(name, item, source, changes) {
-	const selector = `:root[data-theme='${name}']`;
+	const selector = `[data-ui-theme='${name}']`;
 	const theme = item.cssVars?.theme ?? {};
-	const light = { ...theme, ...item.cssVars.light, ...changes.light };
-	const dark = { ...item.cssVars.dark, ...changes.dark };
+	// tweakcn themes draw field edges; the default (HeroUI) has none.
+	const light = {
+		'field-border-width': '1px',
+		...mapTweakcnTokens({ ...theme, ...item.cssVars.light }),
+		...changes.light
+	};
+	const dark = { ...mapTweakcnTokens(item.cssVars.dark), ...changes.dark };
 	const fixed = [...Object.keys(changes.light), ...Object.keys(changes.dark)];
 	const note = fixed.length
 		? `\n * Adjusted for WCAG AA by --fix (lightness only): ${[...new Set(fixed)].join(', ')}.`
 		: '';
 	return `/*
  * Theme "${name}": tweakcn's ${item.name ?? source}, added by scripts/theme-add.mjs.${note}
- * Format: a tweakcn export; paste a new export here and rename the two selectors.
+ * Token names: ours (HeroUI's); scripts/theme-add.mjs renames a tweakcn export.
  */
 ${buildBlock(selector, light)}
-${buildBlock(`${selector}.dark`, dark)}`;
+${buildBlock(`.dark ${selector},\n${selector}.dark`, dark)}`;
 }
 
 const formatOklch = ([l, c, h]) => `oklch(${l} ${c} ${h})`;

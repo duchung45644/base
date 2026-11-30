@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { RadioGroup as RadioGroupPrimitive } from 'bits-ui';
-	import CircleIcon from '@lucide/svelte/icons/circle';
-	import { cn, type WithoutChildrenOrChild } from '../cn/index.ts';
+	import { cn, mapDisabledState, type WithoutChildrenOrChild } from '../cn/index.ts';
 
 	let {
 		ref = $bindable(null),
@@ -10,22 +9,24 @@
 	}: WithoutChildrenOrChild<RadioGroupPrimitive.ItemProps> = $props();
 </script>
 
-<RadioGroupPrimitive.Item
-	bind:ref
-	data-slot="radio-group-item"
-	class={cn(
-		'group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full border border-input outline-none group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input group-aria-invalid/radio-group:border-destructive after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive dark:aria-invalid:ring-destructive data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary',
-		className
-	)}
-	{...restProps}
->
-	{#snippet children({ checked })}
-		<div data-slot="radio-group-indicator" class="flex size-4 items-center justify-center">
-			{#if checked}
-				<CircleIcon
-					class="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground"
-				/>
-			{/if}
-		</div>
+<!-- HeroUI's radio (components/radio.css) on bits-ui. The item <button role="radio"> is HeroUI's
+     `.radio`. Bridged: bits-ui's data-state="checked" → data-selected (HeroUI tests presence),
+     data-disabled="" → "true", and the group's aria-invalid → HeroUI's status-invalid-field on
+     the control. Unselected, the circle keeps a --control-off edge (3:1, WCAG 1.4.11). -->
+<RadioGroupPrimitive.Item bind:ref data-slot="radio-group-item" {...restProps}>
+	{#snippet child({ props, checked })}
+		<button
+			{...props}
+			{...mapDisabledState(props)}
+			data-selected={checked ? 'true' : undefined}
+			class={cn('group/radio radio touch-target relative', className)}
+		>
+			<span
+				data-slot="radio-control"
+				class="radio__control [border-width:1px] border-control-off group-aria-invalid/radio-group:status-invalid-field group-data-selected/radio:border-transparent"
+			>
+				<span class="radio__indicator"></span>
+			</span>
+		</button>
 	{/snippet}
 </RadioGroupPrimitive.Item>

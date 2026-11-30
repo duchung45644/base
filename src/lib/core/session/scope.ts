@@ -11,12 +11,21 @@ export function onScopeChange(listener: ScopeListener): () => void {
 	return () => scopeListeners.delete(listener);
 }
 
-/** Stores a new access token; notifies listeners only when user or workspace changed. */
+function notifyScopeChange(claims: SessionClaims | null): void {
+	scopeListeners.forEach((listener) => listener(claims));
+}
+
+/** Stores a new access token; notifies listeners only when the signed-in user changed. */
 export function setAccessToken(token: string | null): void {
 	const before = session.claims;
 	session.accessToken = token;
 	const after = token ? parseClaims(token) : null;
-	if (before?.userId !== after?.userId || before?.workspaceId !== after?.workspaceId) {
-		scopeListeners.forEach((listener) => listener(after));
-	}
+	if (before?.userId !== after?.userId) notifyScopeChange(after);
+}
+
+/** Stores the workspace from the route; notifies listeners only when it changed. */
+export function setWorkspace(workspace: string | null): void {
+	if (session.workspace === workspace) return;
+	session.workspace = workspace;
+	notifyScopeChange(session.claims);
 }

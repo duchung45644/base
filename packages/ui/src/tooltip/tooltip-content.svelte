@@ -27,7 +27,10 @@
 		{sideOffset}
 		{side}
 		class={cn(
-			'z-50 inline-flex w-fit max-w-xs origin-(--bits-tooltip-content-transform-origin) items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs text-background has-data-[slot=kbd]:pr-1.5 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+			'tooltip z-50 inline-flex w-fit origin-(--bits-tooltip-content-transform-origin) items-center gap-1.5 text-overlay-foreground has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm',
+			// HeroUI's tooltip (components/tooltip.css): bits-ui opens a tooltip as delayed-open or
+			// instant-open, not open, so the shared motion is applied to both by hand.
+			'data-[state=delayed-open]:[animation:heroui-overlay-enter-90_var(--motion-fast)_var(--ease-enter)] data-[state=instant-open]:[animation:heroui-overlay-enter-90_var(--motion-fast)_var(--ease-enter)] data-closed:pointer-events-none data-closed:[animation:heroui-overlay-exit_var(--motion-fast)_var(--ease-exit)]',
 			className
 		)}
 		{...restProps}
@@ -39,7 +42,7 @@
 				<div {...props}>
 					<div
 						class={cn(
-							'z-50 size-2.5 translate-y-[calc(-50%_-_2px)] translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground',
+							'z-50 size-2.5 translate-y-[calc(-50%_-_2px)] translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px] bg-overlay fill-overlay',
 							arrowClasses
 						)}
 						data-side={props['data-side']}

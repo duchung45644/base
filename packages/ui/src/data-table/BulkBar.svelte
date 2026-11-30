@@ -17,7 +17,7 @@
 	<div
 		role="toolbar"
 		aria-label={uiText.current.selectedCount(selectedIds.length)}
-		class="pointer-events-auto flex items-center gap-2 rounded-lg border border-border bg-popover px-3 py-2 text-sm shadow-lg"
+		class="pointer-events-auto flex items-center gap-2 rounded-3xl bg-overlay px-3 py-2 text-sm shadow-overlay"
 	>
 		<span class="font-medium">{uiText.current.selectedCount(selectedIds.length)}</span>
 		<div class="mx-1 h-5 w-px bg-border"></div>

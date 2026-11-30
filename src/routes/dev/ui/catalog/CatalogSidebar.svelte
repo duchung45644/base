@@ -17,7 +17,7 @@
 	<a href={resolve('/dev/ui')} class="text-sm font-semibold">@eiol/ui</a>
 	{#each groups as { group, items } (group)}
 		<div class="grid gap-1">
-			<h2 class="px-2 text-xs font-medium text-muted-foreground">{GROUP_TITLES[group]}</h2>
+			<h2 class="px-2 text-xs font-medium text-muted">{GROUP_TITLES[group]}</h2>
 			<ul class="grid gap-0.5">
 				{#each items as item (item.id)}
 					{@const href = resolve('/dev/ui/[group]/[name]', { group, name: item.id })}
@@ -25,7 +25,7 @@
 						<a
 							{href}
 							aria-current={page.url.pathname === href ? 'page' : undefined}
-							class="block rounded-md px-2 py-1 text-sm hover:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-medium"
+							class="block rounded-md px-2 py-1 text-sm hover:bg-default aria-[current=page]:bg-default aria-[current=page]:font-medium"
 						>
 							{item.title}
 						</a>
@@ -34,6 +34,6 @@
 			</ul>
 		</div>
 	{:else}
-		<p class="px-2 text-sm text-muted-foreground">No component matches.</p>
+		<p class="px-2 text-sm text-muted">No component matches.</p>
 	{/each}
 </nav>

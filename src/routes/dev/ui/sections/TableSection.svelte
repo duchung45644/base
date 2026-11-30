@@ -90,7 +90,7 @@
 	// The workbench has no session: a fixed dev scope stands in for user + workspace.
 	const layout = new PersistedLayout({
 		store: createUserPreference('table-layout:dev-work-items', {
-			scope: () => ({ userId: 'dev', workspaceId: 'dev' })
+			scope: () => ({ userId: 'dev', workspace: 'dev' })
 		}),
 		columns: () => columns
 	});
@@ -125,7 +125,7 @@
 
 <section class="grid gap-4" aria-labelledby="table-title">
 	<h2 id="table-title" class="text-lg font-semibold">Data table</h2>
-	<p class="text-sm text-muted-foreground">
+	<p class="text-sm text-muted">
 		{items.length} rows · opened: <b data-testid="table-opened">{opened}</b> · sorted by:
 		<b data-testid="table-sorting">
 			{sorting.map((s) => `${s.columnId}${s.descending ? '↓' : '↑'}`).join(', ') || '—'}
@@ -135,7 +135,7 @@
 		<b data-testid="table-filters">{JSON.stringify(columnFilters)}</b> · last edit:
 		<b data-testid="table-last-edit">{lastEdit}</b>
 	</p>
-	<p class="text-sm text-muted-foreground">
+	<p class="text-sm text-muted">
 		Double-click, Enter or F2 edits title, status, due and hours; saving the title "{FAILING_TITLE}"
 		fails; rows whose id ends in 0 are read-only.
 	</p>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Select as SelectPrimitive } from 'bits-ui';
-	import { cn, type WithoutChild } from '../cn/index.ts';
+	import { cn, OVERLAY_MOTION, type WithoutChild } from '../cn/index.ts';
 	import type { WithoutChildrenOrChild } from '../cn/index.ts';
 	import SelectPortal from './select-portal.svelte';
 	import SelectScrollDownButton from './select-scroll-down-button.svelte';
@@ -20,6 +20,9 @@
 	} = $props();
 </script>
 
+<!-- HeroUI's select popover and list box (components/select.css, list-box.css). HeroUI sizes
+     from React Aria's --trigger-width / --trigger-anchor-point; bits-ui gives
+     --bits-select-anchor-width / --bits-select-content-transform-origin. Motion: OVERLAY_MOTION. -->
 <SelectPortal {...portalProps}>
 	<SelectPrimitive.Content
 		bind:ref
@@ -27,17 +30,14 @@
 		{preventScroll}
 		data-slot="select-content"
 		class={cn(
-			'relative z-50 max-h-(--bits-select-content-available-height) min-w-36 origin-(--bits-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md bg-popover text-popover-foreground shadow-overlay ring-(length:--surface-ring-width) ring-foreground/10 duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+			'select__popover relative z-50 max-h-(--bits-select-content-available-height) min-w-(--bits-select-anchor-width) origin-(--bits-select-content-transform-origin) text-overlay-foreground',
+			OVERLAY_MOTION,
 			className
 		)}
 		{...restProps}
 	>
 		<SelectScrollUpButton />
-		<SelectPrimitive.Viewport
-			class={cn(
-				'h-(--bits-select-anchor-height) w-full min-w-(--bits-select-anchor-width) scroll-my-1'
-			)}
-		>
+		<SelectPrimitive.Viewport data-slot="list-box" class="list-box w-full scroll-my-1">
 			{@render children?.()}
 		</SelectPrimitive.Viewport>
 		<SelectScrollDownButton />

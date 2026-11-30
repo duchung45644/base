@@ -82,11 +82,11 @@
 				>
 					<span class="flex min-w-0 items-center gap-2">
 						{#if selected}{@render leading?.(selected)}{/if}
-						<span class={cn('truncate', !selected && !value && 'text-muted-foreground')}>
+						<span class={cn('truncate', !selected && !value && 'text-muted')}>
 							{selected?.label ?? value ?? placeholder ?? uiText.current.choose}
 						</span>
 					</span>
-					<ChevronsUpDownIcon class="size-4 shrink-0 text-muted-foreground" />
+					<ChevronsUpDownIcon data-slot="select-default-indicator" class="select__indicator" />
 				</button>
 			{/snippet}
 		</Popover.Trigger>

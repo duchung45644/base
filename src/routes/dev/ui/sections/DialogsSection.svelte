@@ -41,13 +41,13 @@
 	<h2 id="dialogs-title" class="text-lg font-semibold">Confirm and form dialog</h2>
 	<div class="flex flex-wrap items-center gap-3">
 		<Button variant="destructive" onclick={askDelete}>Delete…</Button>
-		<span class="text-sm text-muted-foreground">
+		<span class="text-sm text-muted">
 			Answer: <b data-testid="confirm-answer">{lastAnswer}</b>
 		</span>
 	</div>
 	<div class="flex flex-wrap items-center gap-3">
 		<Button variant="outline" onclick={openForm}>Rename…</Button>
-		<span class="text-sm text-muted-foreground">
+		<span class="text-sm text-muted">
 			Saved: <b data-testid="form-saved">{saved}</b>
 		</span>
 	</div>

@@ -17,8 +17,8 @@
 		<Avatar.Root size="lg"><Avatar.Fallback>NA</Avatar.Fallback></Avatar.Root>
 		<div class="grid gap-1">
 			<p class="font-medium">Nguyễn An</p>
-			<p class="text-muted-foreground">Product designer · Hà Nội</p>
-			<p class="text-xs text-muted-foreground">12 open tasks</p>
+			<p class="text-muted">Product designer · Hà Nội</p>
+			<p class="text-xs text-muted">12 open tasks</p>
 		</div>
 	</div>
 {/snippet}
@@ -26,7 +26,7 @@
 <Controls>
 	{#snippet preview()}
 		<HoverCard.Root openDelay={Number(openDelay)}>
-			<HoverCard.Trigger href="#people/an" class="text-primary underline-offset-4 hover:underline">
+			<HoverCard.Trigger href="#people/an" class="text-link underline-offset-4 hover:underline">
 				@Nguyễn An
 			</HoverCard.Trigger>
 			<HoverCard.Content side={side as 'bottom'} class="w-72">
@@ -44,7 +44,7 @@
 		<HoverCard.Root openDelay={300}>
 			<HoverCard.Trigger
 				href="#people/an"
-				class="text-primary underline-offset-4 hover:underline"
+				class="text-link underline-offset-4 hover:underline"
 				data-testid="mention"
 			>
 				@Nguyễn An

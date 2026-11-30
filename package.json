@@ -16,7 +16,6 @@
 		"test": "npm run i18n && vitest run",
 		"test:e2e": "playwright test",
 		"gen:api": "svelte-kit sync && orval",
-		"theme:add": "node scripts/theme-add.mjs",
 		"lint": "eslint .",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
@@ -25,9 +24,10 @@
 		"check:folders": "node scripts/check-folder-size.mjs --self-test",
 		"check:budget": "node scripts/check-bundle-budget.mjs",
 		"verify": "npm run check && npm run lint && npm run lint:rules && npm run format:check && npm run check:folders && npm run check:messages && npm test && npm run check:generated && npm run build:like-prod && npm run check:budget",
+		"theme:add": "node scripts/theme-add.mjs",
 		"i18n": "node scripts/compile-i18n.mjs",
 		"check:messages": "node scripts/check-messages.mjs",
-		"build:like-prod": "VITE_SENTRY_DSN=http://budget@example.invalid/1 VITE_APP_ENV=budget vite build",
+		"build:like-prod": "vite build --mode budget",
 		"ui:add": "node packages/ui/scripts/add-component.mjs"
 	},
 	"devDependencies": {

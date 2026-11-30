@@ -72,7 +72,7 @@
 	aria-keyshortcuts={onadd ? 'Shift+Enter' : undefined}
 	data-group-row="true"
 	data-active={active}
-	class="absolute left-0 flex cursor-pointer items-center border-b border-border bg-muted/50 text-sm hover:bg-muted data-[active=true]:bg-accent"
+	class="absolute left-0 flex cursor-pointer items-center border-b border-separator/50 bg-default/50 text-sm hover:bg-default data-[active=true]:bg-default"
 	style:width="var(--dt-width)"
 	style:height="{ROW_HEIGHT_PX}px"
 	style:transform="translateY({top}px)"
@@ -99,9 +99,7 @@
 		class="sticky flex min-w-0 {selectable ? 'left-10' : 'left-0'} items-center gap-2 px-3"
 	>
 		<ChevronRight
-			class="size-4 shrink-0 text-muted-foreground transition-transform {collapsed
-				? ''
-				: 'rotate-90'}"
+			class="size-4 shrink-0 text-muted transition-transform {collapsed ? '' : 'rotate-90'}"
 			aria-hidden="true"
 		/>
 		<Badge class="max-w-64 {GROUP_TONE_CLASSES[tone]}" data-testid="group-label">
@@ -113,7 +111,7 @@
 				tabindex={-1}
 				aria-label={uiText.current.addRow}
 				data-testid="group-add"
-				class="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-background hover:text-foreground"
+				class="flex size-6 shrink-0 items-center justify-center rounded-md text-muted hover:bg-background hover:text-foreground"
 				onclick={(event) => {
 					event.stopPropagation();
 					onadd();
@@ -122,7 +120,7 @@
 				<Plus class="size-4" aria-hidden="true" />
 			</button>
 		{/if}
-		<span class="text-xs text-muted-foreground" data-testid="group-count">
+		<span class="text-xs text-muted" data-testid="group-count">
 			{total !== undefined && total !== count ? `${count}/${total}` : count}
 		</span>
 	</div>

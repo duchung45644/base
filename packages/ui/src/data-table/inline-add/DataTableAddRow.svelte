@@ -24,7 +24,7 @@
 	aria-level={level}
 	aria-rowindex={rowIndex}
 	data-active={active}
-	class="absolute left-0 flex items-center border-b border-border text-sm data-[active=true]:bg-accent"
+	class="absolute left-0 flex items-center border-b border-separator/50 bg-surface text-sm data-[active=true]:bg-default"
 	style:width="var(--dt-width)"
 	style:height="{ROW_HEIGHT_PX}px"
 	style:transform="translateY({top}px)"
@@ -33,7 +33,7 @@
 		<button
 			type="button"
 			tabindex={-1}
-			class="flex items-center gap-1 rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+			class="flex items-center gap-1 rounded-md px-2 py-1 text-muted hover:bg-default hover:text-foreground"
 			onclick={onadd}
 		>
 			<Plus class="size-4" />

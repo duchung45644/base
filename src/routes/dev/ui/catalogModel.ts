@@ -4,7 +4,9 @@ export const CATALOG_GROUPS = [
 	'overlays',
 	'navigation',
 	'forms',
+	'fields',
 	'display',
+	'feedback',
 	'data',
 	'entities',
 	'foundations'
@@ -15,7 +17,9 @@ export const GROUP_TITLES: Record<CatalogGroup, string> = {
 	overlays: 'Overlays',
 	navigation: 'Navigation',
 	forms: 'Forms',
+	fields: 'Fields',
 	display: 'Display',
+	feedback: 'Feedback',
 	data: 'Data',
 	entities: 'Entities',
 	foundations: 'Foundations'

@@ -2,7 +2,7 @@
 	import { Checkbox as CheckboxPrimitive } from 'bits-ui';
 	import CheckIcon from '@lucide/svelte/icons/check';
 	import MinusIcon from '@lucide/svelte/icons/minus';
-	import { cn, type WithoutChildrenOrChild } from '../cn/index.ts';
+	import { cn, mapDisabledState, type WithoutChildrenOrChild } from '../cn/index.ts';
 
 	let {
 		ref = $bindable(null),
@@ -13,27 +13,36 @@
 	}: WithoutChildrenOrChild<CheckboxPrimitive.RootProps> = $props();
 </script>
 
+<!-- HeroUI's checkbox (components/checkbox.css) on bits-ui. The root <button> is HeroUI's
+     `.checkbox`; its native aria-checked, aria-invalid, :hover and :focus-visible are what HeroUI
+     reads. Bridged: data-disabled="" → "true", and bits-ui's data-state="indeterminate" →
+     data-indeterminate="true". Unchecked, the box keeps a --control-off edge: a control must
+     stand 3:1 against the page (WCAG 1.4.11; the borderless exception is for fields only). -->
 <CheckboxPrimitive.Root
 	bind:ref
-	data-slot="checkbox"
-	class={cn(
-		'peer relative flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input shadow-xs transition-shadow outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive dark:aria-invalid:ring-destructive data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary',
-		className
-	)}
 	bind:checked
 	bind:indeterminate
+	data-slot="checkbox"
 	{...restProps}
 >
-	{#snippet children({ checked, indeterminate })}
-		<div
-			data-slot="checkbox-indicator"
-			class="grid place-content-center text-current transition-none [&>svg]:size-3.5"
+	{#snippet child({ props, checked: isChecked, indeterminate: isIndeterminate })}
+		<button
+			{...props}
+			{...mapDisabledState(props)}
+			data-indeterminate={isIndeterminate ? 'true' : undefined}
+			class={cn('group/checkbox checkbox touch-target relative', className)}
 		>
-			{#if checked}
-				<CheckIcon />
-			{:else if indeterminate}
-				<MinusIcon />
-			{/if}
-		</div>
+			<span
+				data-slot="checkbox-control"
+				class="checkbox__control [border-width:1px] border-control-off group-aria-[checked=true]/checkbox:border-transparent group-data-[indeterminate=true]/checkbox:border-transparent"
+			>
+				<span class="checkbox__indicator">
+					{#if isChecked}
+						<CheckIcon data-slot="checkbox-default-indicator--checkmark" />
+					{/if}
+					<MinusIcon data-slot="checkbox-default-indicator--indeterminate" />
+				</span>
+			</span>
+		</button>
 	{/snippet}
 </CheckboxPrimitive.Root>

@@ -67,7 +67,7 @@
 <nav
 	bind:this={nav}
 	aria-label={uiText.current.pagination}
-	class="flex flex-wrap items-center justify-between gap-2 px-1 pt-2 text-sm text-muted-foreground"
+	class="flex flex-wrap items-center justify-between gap-2 px-1 pt-2 text-sm text-muted"
 >
 	<span data-testid="dt-page-range" aria-live="polite">
 		{uiText.current.showingRange(range.from, range.to, total)}

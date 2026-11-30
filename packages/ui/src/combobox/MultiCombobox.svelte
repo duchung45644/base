@@ -85,7 +85,7 @@
 					})}
 				>
 					{#if chips.length === 0}
-						<span class="truncate text-muted-foreground">
+						<span class="truncate text-muted">
 							{placeholder ?? uiText.current.choose}
 						</span>
 					{:else}
@@ -93,7 +93,7 @@
 							{#each chips as chip (chip.value)}
 								<span
 									data-slot="combobox-chip"
-									class="flex max-w-40 items-center gap-1 rounded-sm bg-secondary px-1.5 py-0.5 text-xs text-secondary-foreground"
+									class="flex max-w-40 items-center gap-1 rounded-sm bg-default px-1.5 py-0.5 text-xs text-default-foreground"
 								>
 									{@render leading?.(chip)}
 									<span class="truncate">{chip.label}</span>
@@ -101,7 +101,7 @@
 							{/each}
 						</span>
 					{/if}
-					<ChevronsUpDownIcon class="size-4 shrink-0 text-muted-foreground" />
+					<ChevronsUpDownIcon data-slot="select-default-indicator" class="select__indicator" />
 				</button>
 			{/snippet}
 		</Popover.Trigger>

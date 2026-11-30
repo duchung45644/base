@@ -138,3 +138,9 @@ A module moves to this app only when its backend meets all of these:
 7. Every endpoint requires authentication unless documented as public.
 8. Routing between old and new backend versions is the backend's job; the client never tries
    one endpoint and falls back to another.
+9. State-changing requests check `Origin` against the app's origin (or carry a CSRF token);
+   every permission is decided by the server, and the SPA hiding a button is not a guard (ADR 0022).
+10. Error responses carry the code and an English message only: no stack trace, no SQL, no
+    other user's data.
+
+What the app already calls, endpoint by endpoint: `docs/backend-api-needs.md`.
