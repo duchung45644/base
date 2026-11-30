@@ -15,4 +15,5 @@ export const ListConversationsFilter = {
   starred: 'starred',
   people: 'people',
   ai: 'ai',
+  archived: 'archived',
 } as const;

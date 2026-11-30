@@ -35,6 +35,7 @@ interface Seed {
 	last: (now: number) => Last;
 	isAi?: boolean;
 	isPinned?: boolean;
+	isArchived?: boolean;
 	unreadCount?: number;
 }
 
@@ -139,6 +140,14 @@ const SEEDS: Seed[] = [
 		kind: 'group',
 		agoMs: 14 * HOUR,
 		last: (n) => text(sender('u-nien', 'Niên'), 'Mai em xin nghỉ nửa buổi', 14 * HOUR, n)
+	},
+	{
+		id: 'c-archived',
+		name: 'Dự án đã xong',
+		kind: 'group',
+		isArchived: true,
+		agoMs: 20 * DAY,
+		last: (n) => text(sender('u-older', 'Hà'), 'Đã bàn giao, cảm ơn cả nhóm', 20 * DAY, n)
 	}
 ];
 
@@ -164,6 +173,7 @@ export function buildConversations(now: number): Conversation[] {
 		isAi: seed.isAi ?? false,
 		roleLabel: seed.isAi ? 'Chuyên viên' : undefined,
 		isPinned: seed.isPinned ?? false,
+		isArchived: seed.isArchived ?? false,
 		unreadCount: seed.unreadCount ?? 0,
 		lastMessage: seed.last(now),
 		updatedAt: new Date(now - seed.agoMs).toISOString()

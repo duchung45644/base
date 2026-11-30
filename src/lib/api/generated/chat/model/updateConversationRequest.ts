@@ -14,4 +14,6 @@ export interface UpdateConversationRequest {
   isPinned?: boolean;
   /** true marks it unread (the server shows at least one unread message); false marks it read (unreadCount becomes 0). */
   isUnread?: boolean;
+  /** true archives the conversation for the caller, false brings it back. Archiving does not delete anything and does not change the pin or read marks. */
+  isArchived?: boolean;
 }

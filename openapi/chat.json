@@ -45,10 +45,10 @@
 						"in": "query",
 						"schema": {
 							"type": "string",
-							"enum": ["all", "unread", "starred", "people", "ai"],
+							"enum": ["all", "unread", "starred", "people", "ai", "archived"],
 							"default": "all"
 						},
-						"description": "Narrows the list. unread: with unread messages. starred: pinned by the caller. people: direct and group conversations that are not AI. ai: AI conversations. Combines with q."
+						"description": "Narrows the list. unread: with unread messages. starred: pinned by the caller. people: direct and group conversations that are not AI. ai: AI conversations. Combines with q. archived: only archived conversations; every other filter leaves them out."
 					},
 					{
 						"name": "cursor",
@@ -181,7 +181,16 @@
 			},
 			"Conversation": {
 				"type": "object",
-				"required": ["id", "kind", "name", "isAi", "isPinned", "unreadCount", "updatedAt"],
+				"required": [
+					"id",
+					"kind",
+					"name",
+					"isAi",
+					"isPinned",
+					"unreadCount",
+					"updatedAt",
+					"isArchived"
+				],
 				"properties": {
 					"id": {
 						"type": "string"
@@ -219,6 +228,10 @@
 					"updatedAt": {
 						"type": "string",
 						"format": "date-time"
+					},
+					"isArchived": {
+						"type": "boolean",
+						"description": "Archived by the caller: out of the default list, shown under the archived filter."
 					}
 				}
 			},
@@ -262,6 +275,10 @@
 					"isUnread": {
 						"type": "boolean",
 						"description": "true marks it unread (the server shows at least one unread message); false marks it read (unreadCount becomes 0)."
+					},
+					"isArchived": {
+						"type": "boolean",
+						"description": "true archives the conversation for the caller, false brings it back. Archiving does not delete anything and does not change the pin or read marks."
 					}
 				}
 			}
