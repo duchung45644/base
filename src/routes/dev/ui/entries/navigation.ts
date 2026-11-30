@@ -32,6 +32,13 @@ export const NAVIGATION: readonly CatalogEntry[] = [
 	),
 	entry(
 		'navigation',
+		'accordion',
+		'Accordion',
+		'Questions that open one at a time, or several when you need them.',
+		"import * as Accordion from '@eiol/ui/accordion';"
+	),
+	entry(
+		'navigation',
 		'toggle',
 		'Toggle',
 		'One on/off button, such as Hide done.',
