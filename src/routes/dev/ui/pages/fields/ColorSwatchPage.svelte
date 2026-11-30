@@ -2,15 +2,17 @@
 	import { ColorSwatchPicker } from '@eiol/ui/color-swatch';
 	import Example from '../../catalog/Example.svelte';
 
+	// In the app these colours come from the data (a label's colour); the catalog has no data, so
+	// it borrows theme tokens (raw values are a lint error outside data).
 	const LABEL_COLOURS = [
-		{ value: 'red', label: 'Red', colour: '#ef4444' },
-		{ value: 'orange', label: 'Orange', colour: '#f97316' },
-		{ value: 'yellow', label: 'Yellow', colour: '#eab308' },
-		{ value: 'green', label: 'Green', colour: '#22c55e' },
-		{ value: 'teal', label: 'Teal', colour: '#14b8a6' },
-		{ value: 'blue', label: 'Blue', colour: '#3b82f6' },
-		{ value: 'violet', label: 'Violet', colour: '#8b5cf6' },
-		{ value: 'slate', label: 'Slate', colour: '#64748b' }
+		{ value: 'red', label: 'Red', colour: 'var(--danger)' },
+		{ value: 'amber', label: 'Amber', colour: 'var(--status-warning)' },
+		{ value: 'green', label: 'Green', colour: 'var(--status-success)' },
+		{ value: 'blue', label: 'Blue', colour: 'var(--accent)' },
+		{ value: 'chart-1', label: 'Chart 1', colour: 'var(--chart-1)' },
+		{ value: 'chart-2', label: 'Chart 2', colour: 'var(--chart-2)' },
+		{ value: 'chart-3', label: 'Chart 3', colour: 'var(--chart-3)' },
+		{ value: 'slate', label: 'Slate', colour: 'var(--muted)' }
 	];
 
 	let selected = $state('blue');

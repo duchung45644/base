@@ -97,7 +97,6 @@ function buildFieldText(): FieldText {
 		increase: m.common_increase(),
 		decrease: m.common_decrease(),
 		showPassword: m.common_show_password(),
-		hidePassword: m.common_hide_password(),
 		pickColour: m.common_pick_colour(),
 		previousMonth: m.common_previous_month(),
 		nextMonth: m.common_next_month(),

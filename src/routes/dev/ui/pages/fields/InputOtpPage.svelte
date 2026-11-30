@@ -5,56 +5,50 @@
 
 	let code = $state('');
 	let grouped = $state('');
-	let fixed = $state('123456');
 </script>
 
 <Example title="Verification code">
 	<div class="grid w-full max-w-sm gap-2">
 		<Label for="catalog-otp-code">Verification code</Label>
 		<InputOTP id="catalog-otp-code" bind:value={code} maxlength={6}>
-			<InputOTPGroup>
-				<InputOTPSlot index={0} />
-				<InputOTPSlot index={1} />
-				<InputOTPSlot index={2} />
-				<InputOTPSlot index={3} />
-				<InputOTPSlot index={4} />
-				<InputOTPSlot index={5} />
-			</InputOTPGroup>
+			{#snippet children({ cells })}
+				<InputOTPGroup>
+					{#each cells as cell, index (index)}
+						<InputOTPSlot {cell} />
+					{/each}
+				</InputOTPGroup>
+			{/snippet}
 		</InputOTP>
+		<span class="text-sm text-muted" aria-live="polite">Code: {code || 'empty'}</span>
 	</div>
 </Example>
 
-<Example title="Grouped">
-	<div class="grid w-full max-w-sm gap-2">
-		<InputOTP bind:value={grouped} maxlength={8}>
+<Example title="Grouped 4 + 4">
+	<InputOTP bind:value={grouped} maxlength={8} aria-label="Recovery code">
+		{#snippet children({ cells })}
 			<InputOTPGroup>
-				<InputOTPSlot index={0} />
-				<InputOTPSlot index={1} />
-				<InputOTPSlot index={2} />
-				<InputOTPSlot index={3} />
+				{#each cells.slice(0, 4) as cell, index (index)}
+					<InputOTPSlot {cell} />
+				{/each}
 			</InputOTPGroup>
 			<InputOTPSeparator />
 			<InputOTPGroup>
-				<InputOTPSlot index={4} />
-				<InputOTPSlot index={5} />
-				<InputOTPSlot index={6} />
-				<InputOTPSlot index={7} />
+				{#each cells.slice(4) as cell, index (index)}
+					<InputOTPSlot {cell} />
+				{/each}
 			</InputOTPGroup>
-		</InputOTP>
-	</div>
+		{/snippet}
+	</InputOTP>
 </Example>
 
 <Example title="Disabled">
-	<div class="grid w-full max-w-sm gap-2">
-		<InputOTP bind:value={fixed} maxlength={6} disabled>
+	<InputOTP value="123456" maxlength={6} disabled aria-label="Locked code">
+		{#snippet children({ cells })}
 			<InputOTPGroup>
-				<InputOTPSlot index={0} />
-				<InputOTPSlot index={1} />
-				<InputOTPSlot index={2} />
-				<InputOTPSlot index={3} />
-				<InputOTPSlot index={4} />
-				<InputOTPSlot index={5} />
+				{#each cells as cell, index (index)}
+					<InputOTPSlot {cell} />
+				{/each}
 			</InputOTPGroup>
-		</InputOTP>
-	</div>
+		{/snippet}
+	</InputOTP>
 </Example>

@@ -34,7 +34,7 @@
 <!-- HeroUI's colour swatch picker (components/color-swatch-picker.css) supplies the round item,
      selected shrink and focus ring. RadioGroup from bits-ui keeps arrows and single-choice
      behaviour; the item needs its own child snippet because RadioGroupItem renders a radio dot. -->
-<RadioGroup.Root
+<RadioGroup
 	bind:ref
 	bind:value
 	aria-label={label}
@@ -60,4 +60,4 @@
 			{/snippet}
 		</RadioGroupPrimitive.Item>
 	{/each}
-</RadioGroup.Root>
+</RadioGroup>

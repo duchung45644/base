@@ -25,7 +25,8 @@
 	}
 </script>
 
-<!-- The toggle is a real button so its name and pressed state reach screen readers; HeroUI's
+<!-- A toggle button: a fixed name ("Show password") and aria-pressed for the state, as WAI-ARIA
+     toggle buttons do — a name that also flips would announce the state twice. HeroUI's
      input-group CSS handles the fill and focus ring through :focus-within. -->
 <Root class={cn('input-group--full-width', className)}>
 	<input
@@ -39,7 +40,7 @@
 	<div class="input-group__suffix" data-slot="input-group-suffix">
 		<InputGroupButton
 			size="icon-sm"
-			aria-label={isShown ? uiText.current.hidePassword : uiText.current.showPassword}
+			aria-label={uiText.current.showPassword}
 			aria-pressed={isShown}
 			onclick={toggleShown}
 		>

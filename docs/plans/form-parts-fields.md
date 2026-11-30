@@ -27,6 +27,7 @@ the page is `src/routes/dev/ui/pages/<group>/<PascalId>Page.svelte` built from
 `npx vitest run src/routes/dev/ui/catalog.test.ts`.
 
 ## Step 1 — input OTP
+
 Files: `packages/ui/src/input-otp/*`, `src/routes/dev/ui/entries/fields.ts`,
 `src/routes/dev/ui/pages/fields/InputOtpPage.svelte`. HeroUI CSS: `input-otp.css`.
 Restyle the slots with HeroUI's input-otp classes (slot, active slot, caret); keep bits-ui PinInput.
@@ -35,10 +36,12 @@ separator, and a disabled one. Check: catalog test.
 Commit: `feat(ui): input OTP on HeroUI's look`
 
 ## Step 2 — input group, search field, password field
+
 Files: `packages/ui/src/input-group/*` (add `SearchField.svelte`, `PasswordInput.svelte`, export
 both from its `index.ts`), `src/routes/dev/ui/entries/fields.ts`,
 `src/routes/dev/ui/pages/fields/InputGroupPage.svelte`. HeroUI CSS: `input-group.css`,
 `search-field.css`.
+
 - Restyle input-group with HeroUI's input-group classes.
 - `SearchField`: props `value = $bindable('')`, `placeholder = uiText.current.searchPlaceholder`,
   plus input attributes. A search icon (`@lucide/svelte/icons/search`) at the start; when value is
@@ -47,10 +50,11 @@ both from its `index.ts`), `src/routes/dev/ui/entries/fields.ts`,
 - `PasswordInput`: props `value = $bindable('')` plus input attributes. A button at the end toggles
   `type` between password and text; icon `eye` / `eye-off`; `aria-label` is
   `uiText.current.showPassword` / `hidePassword`; `aria-pressed` reflects shown.
-Page: icon + text addons, a SearchField bound to a shown value, a PasswordInput.
-Check: catalog test. Commit: `feat(ui): input group, search field and password field`
+  Page: icon + text addons, a SearchField bound to a shown value, a PasswordInput.
+  Check: catalog test. Commit: `feat(ui): input group, search field and password field`
 
 ## Step 3 — slider
+
 Files: `packages/ui/src/slider/*`, `src/routes/dev/ui/entries/fields.ts`,
 `src/routes/dev/ui/pages/fields/SliderPage.svelte`. HeroUI CSS: `slider.css`.
 Restyle track, range and thumb with HeroUI's slider classes; the thumb keeps a visible focus ring.
@@ -58,6 +62,7 @@ Page: one value 0–100 with the value shown, a range (two thumbs), a disabled o
 Check: catalog test. Commit: `feat(ui): slider on HeroUI's look`
 
 ## Step 4 — colour swatches
+
 Files: new folder `packages/ui/src/color-swatch/` (`ColorSwatchPicker.svelte`, `index.ts`),
 `src/routes/dev/ui/entries/fields.ts`, `src/routes/dev/ui/pages/fields/ColorSwatchPage.svelte`.
 Read: `packages/ui/src/radio-group/*`. HeroUI CSS: `color-swatch.css`, `color-swatch-picker.css`.
