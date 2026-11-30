@@ -1,6 +1,6 @@
 <script lang="ts">
 	import * as Select from '@eiol/ui/select';
-	import { DEFAULT_THEME, formatThemeLabel, THEMES } from './themeList.ts';
+	import { DEFAULT_THEME, formatThemeLabel, HEROUI_THEME, THEMES } from './themeList.ts';
 
 	// A theme is the data-ui-theme attribute on <html> (tokens.css). Not remembered across reloads:
 	// this is for comparing themes, and the app's theme is chosen in code (a standards change).
@@ -8,7 +8,7 @@
 
 	function selectTheme(value: string): void {
 		current = value;
-		if (value === DEFAULT_THEME) delete document.documentElement.dataset.uiTheme;
+		if (value === HEROUI_THEME) delete document.documentElement.dataset.uiTheme;
 		else document.documentElement.dataset.uiTheme = value;
 	}
 </script>

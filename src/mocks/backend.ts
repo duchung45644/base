@@ -8,12 +8,15 @@ import {
 } from '../lib/api/generated/spike/client.msw.ts';
 import { buildAuthHandlers } from './auth.ts';
 import { FAILING_MEMBER_QUERY, listMatchingMembers, MEMBERS_BY_WORKSPACE } from './members.ts';
+import { buildChatHandlers } from './chat/chatHandlers.ts';
 import { buildTaskHandlers } from './tasks/taskHandlers.ts';
 import { buildSeed } from './tasks/taskSeed.ts';
 import { createTaskStore, type TaskStore } from './tasks/taskStore.ts';
 
 const USER_ID = 'user-1';
-export const WORKSPACES = ['acme', 'globex'] as const;
+// 'offline' and 'halfway' only exist so e2e can reach a chat list that fails, or fails on its
+// second page (chatHandlers.ts).
+export const WORKSPACES = ['acme', 'globex', 'offline', 'halfway'] as const;
 const MEMBER_WORKSPACES = new Set<string>(WORKSPACES);
 /** Sentry envelopes the app sent, in order — read by e2e through /__mock/sentry-events. */
 const sentryEnvelopes: string[] = [];
@@ -97,6 +100,8 @@ function pushTaskUpdated(workspaceId: string, id: string): void {
 export const handlers = [
 	http.post('*/api/auth/refresh', () => HttpResponse.json({ accessToken: tokenFor() })),
 	...buildAuthHandlers(tokenFor),
+
+	...buildChatHandlers((request, workspace) => guardWorkspace(request, { workspace })),
 
 	...buildTaskHandlers(
 		taskStoreOf,

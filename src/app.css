@@ -2,6 +2,10 @@
 @import '@eiol/ui/styles.css';
 /* The design system lives in packages/ui; Tailwind must read its classes too. */
 @source '../packages/ui/src';
+/* The app's default theme is the old EIOL look (docs/theme-eiol.md); <html data-ui-theme> selects it. */
+@import '../packages/ui/src/themes/eiol.css';
+/* The font the old app used (--font-sans in eiol.css). */
+@import '@fontsource-variable/inter';
 
 @layer base {
 	* {
@@ -9,6 +13,9 @@
 	}
 	body {
 		@apply bg-background text-foreground antialiased;
+		/* A theme may paint the page with an image or gradient (eiol); others leave it unset. */
+		background-image: var(--background-image, none);
+		background-attachment: fixed;
 	}
 }
 

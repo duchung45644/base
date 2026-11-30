@@ -2,10 +2,11 @@
 // item 2); every sentence the user reads comes from messages/{vi,en}.json.
 import { ApiError } from '../../api/transport/http.ts';
 import type { ApiErrorError as SpikeErrorCode } from '../../api/generated/spike/model/index.ts';
+import type { ApiErrorError as ChatErrorCode } from '../../api/generated/chat/model/index.ts';
 import type { ApiErrorError as TaskErrorCode } from '../../api/generated/task/model/index.ts';
 import { m } from '../i18n/paraglide/messages.js';
 
-type ErrorCode = SpikeErrorCode | TaskErrorCode;
+type ErrorCode = SpikeErrorCode | TaskErrorCode | ChatErrorCode;
 
 // Typed by the spec's error enum: a new code in openapi/ without a message here fails tsc.
 const MESSAGES: Record<ErrorCode, () => string> = {

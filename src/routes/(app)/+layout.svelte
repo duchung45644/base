@@ -41,10 +41,8 @@
 		<p class="p-4 text-muted">{m.app_starting()}</p>
 	{:else}
 		<AppHeader />
-		<main class="mx-auto grid max-w-3xl gap-4 p-4 md:grid-cols-2">
-			{#key session.workspace}
-				{@render children()}
-			{/key}
-		</main>
+		{#key session.workspace}
+			{@render children()}
+		{/key}
 	{/if}
 </QueryClientProvider>

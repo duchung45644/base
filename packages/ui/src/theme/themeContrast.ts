@@ -165,8 +165,23 @@ function measure(tokens: Map<string, Oklch>, pair: Pair): number {
 	return getContrastRatio(toRgb(fore), back);
 }
 
+/**
+ * Pairs a theme is allowed to miss, as `rule:token`, by theme name (the file name; a case is named
+ * `<theme> light|dark`). Each is an owner decision recorded in that theme's file header.
+ * eiol: the old app's exact red, #c31818 (owner, 30/11/2026).
+ */
+export const THEME_EXCEPTIONS: Record<string, readonly string[]> = {
+	eiol: ['tint:danger']
+};
+
+function isException(theme: ThemeCase, rule: string, token: string): boolean {
+	const list = THEME_EXCEPTIONS[theme.name.split(' ')[0]] ?? [];
+	return list.includes(`${rule}:${token}`);
+}
+
 export function listContrastFailures(theme: ThemeCase): ContrastFailure[] {
 	return listPairs(theme.fieldBorder)
+		.filter((pair) => !isException(theme, pair.rule, pair.fore))
 		.map((pair) => ({ ...pair, ratio: measure(theme.tokens, pair) }))
 		.filter((result) => result.ratio < result.need)
 		.map(({ rule, fore, back, ratio, need, adjust }) => ({

@@ -7,6 +7,16 @@ description: Hand a planned coding task to the local opencode CLI to save Claude
 
 opencode (`opencode run`) is installed globally. It does the typing; Claude plans and reviews.
 
+## 0. Who does what — the token budget (owner, 30/11/2026)
+
+- **Default is opencode.** Claude writes only: the plan, shared base files other tasks depend
+  on (core API, messages, routes layout), the hard logic, e2e tests, and the review.
+- **Review fixes go to opencode** as a short fix plan (file, line, what is wrong, what to do),
+  run with `-c` in the same worktree. Claude fixes by hand only a one-line change, or what
+  opencode got wrong twice.
+- **Claude's review reads diffs, not whole trees:** `git diff <base>..HEAD -- <file>`, the
+  STATUS.md, and `npm run check` output. Screenshots only when a layout question needs one.
+
 ## 1. Plan (Claude)
 
 - Read the code the task touches first. Write `docs/plans/<topic>.md`: goal, files, numbered
@@ -45,6 +55,11 @@ So write plans that:
 - Tell it to **stop and commit after each step** with the exact message; check `git log`
   for progress instead of reading its log.
 - Budget: if a run passes ~30 min with no commit, stop it and take over.
+- **Stalled run** (log empty or unchanged for ~10 min, no new commit): kill it and continue on
+  the next model in memory `opencode-model` — do not wait it out. Wrap runs in `timeout 1800`.
+- **Check the repo's lint config before prescribing a pattern.** This repo sets
+  `noInlineConfig`, so an `eslint-disable` comment in a plan stops the run; give the allowed
+  form instead (e.g. `goto(resolve(path))`).
 
 to those files
 
@@ -66,9 +81,9 @@ permission:
     '*': deny
     'docs/plans/<topic>.STATUS.md': allow
     "<every path from the plan's Files lists>": allow
-  glob: deny
-  grep: deny
-  list: deny
+  glob: allow # read-only; models that cannot search give up (big-pickle aborted)
+  grep: allow
+  list: allow
   webfetch: deny
   websearch: deny
   external_directory: deny
@@ -88,6 +103,11 @@ permission:
 Execute docs/plans/<topic>.md. Touch only the files it names. If a step needs another file,
 stop and write the path and reason into docs/plans/<topic>.STATUS.md — do not work around it.
 ```
+
+Write the agent file with `set -f` (or a heredoc) so the shell does not expand `**` in the
+allowlist into real paths. The worktree needs its own `npm ci`: a symlinked `node_modules`
+breaks SvelteKit's `$types`, and `npm run check` is how opencode sees its own type errors —
+always allow it and say "run `npm run check` before each commit" in the plan.
 
 Generated code (`npm run gen:api`) writes through the CLI, not the edit tool, so it is not
 blocked. Folder globs (`src/lib/features/task/**`) are fine when a step creates files.
@@ -132,5 +152,6 @@ Progress check (only when the user asks): `tail` the log, `git log --oneline`, `
 4. Claude runs `npm run verify` and the area's e2e (opencode never does); read the exit code
    directly. On Windows, `check:folders` and `build:like-prod` fail for reasons of their own
    (path separators, `VAR=x` under cmd): run the other steps and the build through bash.
-5. Fix small issues directly; send larger ones back: `opencode run -c "<fix list>"`.
+5. Send the findings back as a fix list: `opencode run -c --dir <worktree> "<fix list>"`.
+   Fix by hand only a one-line change or what opencode got wrong twice (section 0).
 6. Report to the user with evidence (commands + exit codes).

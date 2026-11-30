@@ -243,6 +243,10 @@
 	--color-status-warning: var(--status-warning);
 	--color-status-info: var(--status-info);
 	--color-control-off: var(--control-off);
+	/* Themes that need them: dimmer text than muted, and the glass edge on image backgrounds. */
+	--color-subtle: var(--subtle, var(--muted));
+	--color-rim: var(--rim, var(--border));
+	--color-rim-mo: var(--rim-mo, var(--border));
 	--color-chart-1: var(--chart-1);
 	--color-chart-2: var(--chart-2);
 	--color-chart-3: var(--chart-3);

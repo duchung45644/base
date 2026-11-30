@@ -31,6 +31,25 @@ export function formatDate(value: Date | number, options: Intl.DateTimeFormatOpt
 	return formatWith(value, options);
 }
 
+/**
+ * The date without its year, written like formatDate: 27/11 in Vietnamese, 11/27 in English
+ * (Intl's own day-month form in Vietnamese uses a hyphen, which the old app never did).
+ */
+export function formatDayMonth(value: Date | number): string {
+	const parts = cached(
+		'date',
+		DATE,
+		(locale) => new Intl.DateTimeFormat(locale, DATE)
+	).formatToParts(value);
+	const yearAt = parts.findIndex((part) => part.type === 'year');
+	// Drop the year and the separator that leads to it (or follows it, when the year comes first).
+	const dropped = new Set([yearAt, yearAt > 0 ? yearAt - 1 : yearAt + 1]);
+	return parts
+		.filter((_, index) => !dropped.has(index))
+		.map((part) => part.value)
+		.join('');
+}
+
 const PATTERN_TOKENS: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = {
 	day: 'dd',
 	month: 'mm',

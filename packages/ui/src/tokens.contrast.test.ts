@@ -84,4 +84,17 @@ describe('the contrast rules', () => {
 		expect(fixed?.slice(1)).toEqual([0.2, 27]);
 		expect(listContrastFailures(theme)).toEqual([]);
 	});
+
+	it('skip only the pairs a theme is excepted from, and only for that theme', () => {
+		const redTokens = new Map([
+			...light.tokens,
+			['danger', [0.65, 0.2, 27] as [number, number, number]]
+		]);
+		const failsFor = (name: string) =>
+			listContrastFailures({ name, tokens: redTokens, fieldBorder: light.fieldBorder }).filter(
+				(f) => f.rule === 'tint' && f.fore === 'danger'
+			).length;
+		expect(failsFor('probe light')).toBeGreaterThan(0);
+		expect(failsFor('eiol light')).toBe(0);
+	});
 });
