@@ -1,15 +1,18 @@
-import { createQuery } from '@tanstack/svelte-query';
+import { createInfiniteQuery } from '@tanstack/svelte-query';
 import { listConversations } from '../../../api/generated/chat/client.ts';
 import { getWorkspace } from '../../../core/session/session.svelte.ts';
 import { chatKeys } from './keys.ts';
 
-/** The first page of the caller's conversations; cursor paging comes with its own slice. */
+/** The caller's conversations, one page per request, the next page named by the server's cursor. */
 export function createConversationListQuery() {
-	return createQuery(() => {
+	return createInfiniteQuery(() => {
 		const workspace = getWorkspace();
 		return {
 			queryKey: chatKeys.conversations(),
-			queryFn: ({ signal }) => listConversations(workspace, {}, { signal })
+			initialPageParam: undefined as string | undefined,
+			queryFn: ({ pageParam, signal }) =>
+				listConversations(workspace, { cursor: pageParam }, { signal }),
+			getNextPageParam: (lastPage) => lastPage.nextCursor
 		};
 	});
 }

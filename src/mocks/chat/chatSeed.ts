@@ -142,8 +142,22 @@ const SEEDS: Seed[] = [
 	}
 ];
 
+/** Older group conversations so the list has more than one page (the page size is 30). */
+const OLDER_GROUPS = 34;
+const OLDER_SEEDS: Seed[] = Array.from({ length: OLDER_GROUPS }, (_, index): Seed => {
+	const number = index + 1;
+	const agoMs = (6 + number) * DAY;
+	return {
+		id: `c-older-${number}`,
+		name: `Nhóm dự án ${String(number).padStart(2, '0')}`,
+		kind: 'group',
+		agoMs,
+		last: (n) => text(sender('u-older', 'Hà'), `Cập nhật số ${number}`, agoMs, n)
+	};
+});
+
 export function buildConversations(now: number): Conversation[] {
-	return SEEDS.map((seed) => ({
+	return [...SEEDS, ...OLDER_SEEDS].map((seed) => ({
 		id: seed.id,
 		kind: seed.kind,
 		name: seed.name,
