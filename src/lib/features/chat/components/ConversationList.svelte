@@ -37,7 +37,7 @@
 					<ConversationRow
 						{conversation}
 						isSelected={conversation.id === page.params.conversationId}
-						now={new Date(state.nowMs)}
+						now={new Date(state.clockMs)}
 					/>
 				</li>
 			{/each}

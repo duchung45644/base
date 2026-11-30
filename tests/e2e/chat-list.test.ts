@@ -8,7 +8,9 @@ const rowOf = (page: import('@playwright/test').Page, name: string) =>
 test.describe('a workspace with conversations', () => {
 	test.beforeEach(async ({ page }) => {
 		await page.goto('/acme/chat');
-		await expect(page.getByRole('list')).toBeVisible();
+		// The first visit compiles the chat routes and re-optimises dependencies (up to ~20 s on a
+		// cold server), which is longer than the default 5 s expectation.
+		await expect(page.getByRole('list')).toBeVisible({ timeout: 30_000 });
 	});
 
 	test('pinned conversations come first, then the newest activity', async ({ page }) => {
