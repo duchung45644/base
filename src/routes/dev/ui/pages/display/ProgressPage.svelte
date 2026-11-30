@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Progress, type ProgressTone } from '@eiol/ui/progress';
+	import { Meter, Progress, ProgressCircle, type ProgressTone } from '@eiol/ui/progress';
 	import Controls from '../../catalog/Controls.svelte';
 	import Example from '../../catalog/Example.svelte';
 	import KnobSelect from '../../catalog/KnobSelect.svelte';
@@ -41,4 +41,19 @@
 
 <Example title="Indeterminate: the end is not known yet">
 	<Progress value={null} class="max-w-sm" aria-label="Importing" />
+</Example>
+
+<Example title="A circle for one number">
+	<div class="flex items-center gap-6">
+		<ProgressCircle value={35} aria-label="Upload 35 percent" />
+		<ProgressCircle value={70} size="lg" aria-label="Upload 70 percent" />
+	</div>
+</Example>
+
+<Example title="A meter warns before it is full">
+	<div class="grid w-full max-w-sm gap-4">
+		<Meter value={60} aria-label="Storage used, 60 percent" />
+		<Meter value={85} aria-label="Storage used, 85 percent" />
+		<Meter value={97} aria-label="Storage used, 97 percent" />
+	</div>
 </Example>
