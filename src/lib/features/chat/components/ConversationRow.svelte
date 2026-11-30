@@ -8,14 +8,17 @@
 	import { PersonAvatar } from '#lib/entities/person/index.ts';
 	import { Badge } from '@eiol/ui/badge';
 	import { describeActivityTime, describePreviewPrefix } from '../model/conversationList.ts';
+	import type { ConversationChange } from '../state/conversationListState.svelte.ts';
+	import ConversationRowMenu from './ConversationRowMenu.svelte';
 
 	interface Props {
 		conversation: Conversation;
 		isSelected: boolean;
 		now: Date;
+		onChange: (change: ConversationChange) => void;
 	}
 
-	let { conversation, isSelected, now }: Props = $props();
+	let { conversation, isSelected, now, onChange }: Props = $props();
 
 	const isUnread = $derived(conversation.unreadCount > 0);
 	const activity = $derived(
@@ -55,56 +58,64 @@
 			conversationId: conversation.id
 		})
 	);
-	const rowClass = $derived(
-		`flex gap-3 px-4 py-3 ${isSelected ? 'bg-accent/10' : 'hover:bg-default'}`
-	);
+	// The background sits on the wrapper so it covers the area under the menu as well.
+	const rowClass = $derived(isSelected ? 'bg-accent/10' : 'hover:bg-default');
 </script>
 
-<a {href} aria-current={isSelected ? 'page' : undefined} class={rowClass}>
-	<span class="relative">
-		<PersonAvatar
-			person={{
-				id: conversation.id,
-				displayName: conversation.name,
-				avatarUrl: conversation.avatarUrl
-			}}
-			size="lg"
-		/>
-		{#if conversation.isAi}
-			<Badge variant="secondary" class="absolute -top-1 -right-1 text-[0.625rem]">
-				{m.chat_ai_badge()}
-			</Badge>
-		{/if}
-	</span>
-	<span class="min-w-0 flex-1">
-		<span class="flex items-baseline gap-2">
-			<span class="truncate {isUnread ? 'font-semibold' : 'font-medium'}">{conversation.name}</span>
-			<span class="ml-auto shrink-0 text-xs text-muted">{timeLabel}</span>
+<div class="group relative {rowClass}">
+	<a {href} aria-current={isSelected ? 'page' : undefined} class="flex gap-3 px-4 py-3">
+		<span class="relative">
+			<PersonAvatar
+				person={{
+					id: conversation.id,
+					displayName: conversation.name,
+					avatarUrl: conversation.avatarUrl
+				}}
+				size="lg"
+			/>
+			{#if conversation.isAi}
+				<Badge variant="secondary" class="absolute -top-1 -right-1 text-[0.625rem]">
+					{m.chat_ai_badge()}
+				</Badge>
+			{/if}
 		</span>
-		{#if conversation.roleLabel}
-			<span class="block truncate text-xs text-muted">{conversation.roleLabel}</span>
-		{/if}
-		{#if conversation.lastMessage}
-			<span class="flex items-center gap-2">
-				<span
-					class="min-w-0 flex-1 truncate text-sm {isUnread
-						? 'font-medium text-foreground'
-						: 'text-muted'}"
-				>
-					{preview}
+		<span class="min-w-0 flex-1">
+			<span class="flex items-baseline gap-2">
+				<span class="truncate {isUnread ? 'font-semibold' : 'font-medium'}">
+					{conversation.name}
 				</span>
-				{#if isUnread}
-					<Badge
-						variant="default"
-						class="shrink-0 rounded-full"
-						aria-label={m.chat_unread_count({ count: conversation.unreadCount })}
-					>
-						{conversation.unreadCount}
-					</Badge>
-				{:else if conversation.isPinned}
-					<Pin class="size-4 shrink-0 text-muted" role="img" aria-label={m.chat_pinned()} />
-				{/if}
+				<span class="ml-auto shrink-0 text-xs text-muted">{timeLabel}</span>
 			</span>
-		{/if}
+			{#if conversation.roleLabel}
+				<span class="block truncate text-xs text-muted">{conversation.roleLabel}</span>
+			{/if}
+			{#if conversation.lastMessage}
+				<span class="flex items-center gap-2">
+					<span
+						class="min-w-0 flex-1 truncate text-sm {isUnread
+							? 'font-medium text-foreground'
+							: 'text-muted'}"
+					>
+						{preview}
+					</span>
+					{#if isUnread}
+						<Badge
+							variant="default"
+							class="shrink-0 rounded-full"
+							aria-label={m.chat_unread_count({ count: conversation.unreadCount })}
+						>
+							{conversation.unreadCount}
+						</Badge>
+					{:else if conversation.isPinned}
+						<Pin class="size-4 shrink-0 text-muted" role="img" aria-label={m.chat_pinned()} />
+					{/if}
+				</span>
+			{/if}
+		</span>
+	</a>
+	<span
+		class="absolute top-2 right-2 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
+	>
+		<ConversationRowMenu {conversation} {onChange} />
 	</span>
-</a>
+</div>
