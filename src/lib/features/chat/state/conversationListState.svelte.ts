@@ -18,10 +18,14 @@ export class ConversationListState {
 	 */
 	clockMs = $derived(Math.max(this.tickMs, this.conversations.dataUpdatedAt));
 
-	items = $derived(this.conversations.data?.items ?? []);
+	items = $derived(this.conversations.data?.pages.flatMap((page) => page.items) ?? []);
+	/** The first page failed: nothing to show. A failed later page keeps the rows and says so below. */
 	error = $derived(
-		this.conversations.isError ? formatErrorMessage(this.conversations.error) : null
+		this.conversations.isLoadingError ? formatErrorMessage(this.conversations.error) : null
 	);
+	hasMore = $derived(this.conversations.hasNextPage);
+	isLoadingMore = $derived(this.conversations.isFetchingNextPage);
+	loadMoreFailed = $derived(this.conversations.isFetchNextPageError);
 
 	/** Starts the clock; returns what stops it (use as an $effect body). */
 	startClock(): () => void {
@@ -31,5 +35,11 @@ export class ConversationListState {
 
 	retry(): void {
 		void this.conversations.refetch();
+	}
+
+	/** Asks for the next page; a no-op while one is on its way or none is left. */
+	loadMore(): void {
+		if (!this.conversations.hasNextPage || this.conversations.isFetchingNextPage) return;
+		void this.conversations.fetchNextPage();
 	}
 }

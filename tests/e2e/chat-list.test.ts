@@ -5,6 +5,13 @@ import { expect, test } from '@playwright/test';
 const rowOf = (page: import('@playwright/test').Page, name: string) =>
 	page.getByRole('link', { name: new RegExp(name) });
 
+/** The list's scroll box is the parent of the <ul>. */
+const scrollListToEnd = (page: import('@playwright/test').Page) =>
+	page
+		.getByRole('list')
+		.locator('xpath=..')
+		.evaluate((box) => box.scrollTo(0, box.scrollHeight));
+
 test.describe('a workspace with conversations', () => {
 	test.beforeEach(async ({ page }) => {
 		await page.goto('/acme/chat');
@@ -18,7 +25,8 @@ test.describe('a workspace with conversations', () => {
 			.getByRole('listitem')
 			.locator('a')
 			.evaluateAll((links) => links.map((link) => link.textContent ?? ''));
-		expect(names).toHaveLength(11);
+		// The first page is 30 conversations (the mock has 45).
+		expect(names).toHaveLength(30);
 		// The three pinned AI conversations lead, in their own newest-first order.
 		expect(names[0]).toContain('Nhân Sự');
 		expect(names[1]).toContain('Pháp Chế');
@@ -64,6 +72,19 @@ test.describe('a workspace with conversations', () => {
 		await expect(rowOf(page, 'Kế Hoạch').getByText(/^\d{2}\/\d{2}$/)).toBeVisible();
 	});
 
+	test('the next page loads when the list is scrolled to its end', async ({ page }) => {
+		const rows = page.getByRole('listitem');
+		await expect(rows).toHaveCount(30);
+		// Page one ends at group 19; group 20 is still on the server.
+		await expect(rowOf(page, 'Nhóm dự án 20')).toHaveCount(0);
+		await scrollListToEnd(page);
+		await expect(rows).toHaveCount(45);
+		await expect(rowOf(page, 'Nhóm dự án 34')).toBeVisible();
+		// Nothing is left: scrolling again asks for nothing more.
+		await scrollListToEnd(page);
+		await expect(rows).toHaveCount(45);
+	});
+
 	test('a row opens its conversation in the URL and is marked as current', async ({ page }) => {
 		await rowOf(page, 'Nhóm sản phẩm').click();
 		await expect(page).toHaveURL(/\/acme\/chat\/c-eiol$/);
@@ -92,4 +113,20 @@ test('a failed load says so and offers Retry, which loads the list', async ({ pa
 test('a workspace with no conversations says so', async ({ page }) => {
 	await page.goto('/globex/chat');
 	await expect(page.getByText('No conversations yet')).toBeVisible();
+});
+
+test('a failed next page keeps the rows and offers Retry, which loads it', async ({ page }) => {
+	// 'halfway' serves page one, then fails page two and the client's three retries (about 7 s).
+	test.setTimeout(60_000);
+	await page.goto('/halfway/chat');
+	const rows = page.getByRole('listitem');
+	await expect(rows).toHaveCount(30, { timeout: 30_000 });
+	await scrollListToEnd(page);
+	await expect(page.getByText('Could not load. Open again to retry.')).toBeVisible({
+		timeout: 25_000
+	});
+	// The 30 rows already loaded stay on screen.
+	await expect(rows).toHaveCount(30);
+	await page.getByRole('button', { name: 'Retry' }).click();
+	await expect(rows).toHaveCount(45, { timeout: 15_000 });
 });
