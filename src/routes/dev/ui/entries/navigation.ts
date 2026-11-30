@@ -39,6 +39,13 @@ export const NAVIGATION: readonly CatalogEntry[] = [
 	),
 	entry(
 		'navigation',
+		'button-group',
+		'Button group',
+		'Buttons that read as one choice, or a toolbar of related actions.',
+		"import * as ButtonGroup from '@eiol/ui/button-group';"
+	),
+	entry(
+		'navigation',
 		'toggle',
 		'Toggle',
 		'One on/off button, such as Hide done.',
