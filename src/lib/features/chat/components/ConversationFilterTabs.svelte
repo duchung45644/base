@@ -22,7 +22,8 @@
 </script>
 
 <Tabs.Root {value} onValueChange={(next) => onChange(next as ConversationFilter)}>
-	<Tabs.List aria-label={m.chat_filter_label()} class="w-full overflow-x-auto">
+	<!-- justify-start: a centred row that overflows loses its left end, which cannot be scrolled to. -->
+	<Tabs.List aria-label={m.chat_filter_label()} class="w-full justify-start overflow-x-auto">
 		{#each FILTERS as filter (filter.value)}
 			<Tabs.Trigger value={filter.value}>{filter.label()}</Tabs.Trigger>
 		{/each}

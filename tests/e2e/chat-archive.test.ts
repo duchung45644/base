@@ -39,6 +39,8 @@ test('unarchiving brings it back to the default list', async ({ page }) => {
 	await page.getByRole('tab', { name: 'Archived', exact: true }).click();
 	await choose(page, 'Dự án đã xong', 'Unarchive');
 	await expect(page.getByText('Nothing in this tab')).toBeVisible({ timeout: 15_000 });
+	// It is 20 days old, so on the second page of the default list: find it by search.
 	await page.getByRole('tab', { name: 'All', exact: true }).click();
+	await page.getByRole('searchbox', { name: 'Search conversations' }).fill('da xong');
 	await expect(page.getByRole('link', { name: /Dự án đã xong/ })).toBeVisible({ timeout: 15_000 });
 });
