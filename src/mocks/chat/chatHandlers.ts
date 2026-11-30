@@ -7,6 +7,8 @@ import { buildConversations } from './chatSeed.ts';
 type Guard = (request: Request, workspace: string) => Response | null;
 
 const DEFAULT_LIMIT = 30;
+// Per-caller marks survive refetches, as they would on the server.
+const overrides = new Map<string, { isPinned?: boolean; isUnread?: boolean }>();
 
 /** Mock-only workspace whose list fails: the first request and the client's 3 retries. */
 export const OFFLINE_CHAT_WORKSPACE = 'offline';
@@ -47,6 +49,35 @@ export function matchesFilter(conversation: Conversation, filter: string | null)
 	}
 }
 
+/** The list and the PATCH answer go through this, so the two can never disagree on a row. */
+function withOverrides(workspace: string, conversation: Conversation): Conversation {
+	const change = overrides.get(`${workspace}:${conversation.id}`);
+	if (!change) return conversation;
+	const unreadCount =
+		change.isUnread === undefined
+			? conversation.unreadCount
+			: change.isUnread
+				? Math.max(conversation.unreadCount, 1)
+				: 0;
+	return {
+		...conversation,
+		isPinned: change.isPinned ?? conversation.isPinned,
+		unreadCount
+	};
+}
+
+/**
+ * Caller marks go on before the sort, so a row pinned here leads the list immediately instead of
+ * waiting for another rebuild.
+ */
+function listConversationsFor(workspace: string): Conversation[] {
+	return buildConversations(Date.now())
+		.map((conversation) => withOverrides(workspace, conversation))
+		.sort(
+			(a, b) => Number(b.isPinned) - Number(a.isPinned) || b.updatedAt.localeCompare(a.updatedAt)
+		);
+}
+
 export function buildChatHandlers(guard: Guard) {
 	return [
 		http.get('*/api/workspaces/:workspace/conversations', ({ request, params }) => {
@@ -69,10 +100,7 @@ export function buildChatHandlers(guard: Guard) {
 			// A workspace with no conversations yet (globex) shows the empty state.
 			if (workspace === 'globex') return HttpResponse.json({ items: [] });
 
-			// Pinned first, then the newest activity — the order the contract promises.
-			const all = buildConversations(Date.now()).sort(
-				(a, b) => Number(b.isPinned) - Number(a.isPinned) || b.updatedAt.localeCompare(a.updatedAt)
-			);
+			const all = listConversationsFor(workspace);
 			const term = url.searchParams.get('q')?.trim() ?? '';
 			// A search follows activity alone: pinning must not lift a match above a newer one.
 			const matches =
@@ -90,6 +118,31 @@ export function buildChatHandlers(guard: Guard) {
 				items,
 				nextCursor: next < filtered.length ? encodeCursor(next) : undefined
 			});
-		})
+		}),
+		http.patch(
+			'*/api/workspaces/:workspace/conversations/:conversationId',
+			async ({ request, params }) => {
+				const denied = guard(request, String(params.workspace));
+				if (denied) return denied;
+				const workspace = String(params.workspace);
+				const conversationId = String(params.conversationId);
+				const conversation = listConversationsFor(workspace).find(
+					(item) => item.id === conversationId
+				);
+				if (!conversation) {
+					return HttpResponse.json(
+						{ error: 'NOT_FOUND', message: 'No such conversation' },
+						{ status: 404 }
+					);
+				}
+				const change = (await request.json()) as {
+					isPinned?: boolean;
+					isUnread?: boolean;
+				};
+				const key = `${workspace}:${conversationId}`;
+				overrides.set(key, { ...overrides.get(key), ...change });
+				return HttpResponse.json(withOverrides(workspace, conversation));
+			}
+		)
 	];
 }
