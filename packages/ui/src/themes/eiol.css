@@ -104,3 +104,18 @@
 [data-ui-theme='eiol'] .input-group__input:focus {
 	box-shadow: none;
 }
+
+/* The old app's sign-in screen had its own dark palette, darker than the app's dark mode; values
+   read from a capture of it. Only the (auth) layout opts in, with data-auth-surface. */
+[data-ui-theme='eiol'] [data-auth-surface] {
+	--surface: oklch(0.164 0.0232 279.51);
+	--border: oklch(0.2693 0.0203 284.95);
+	--separator: oklch(0.2678 0.0186 280.57);
+	--default: oklch(0.3635 0.0154 285.61);
+	--field-background: oklch(0.2056 0.0218 284.32);
+	--field-placeholder: oklch(0.5536 0.0406 262.65);
+	--muted: oklch(0.71 0.0349 262.64);
+	--subtle: oklch(0.4973 0.0213 272.03);
+	--link: oklch(0.688 0.1607 261.29);
+	--auth-provider-bg: oklch(0.2544 0.0301 281.25);
+}
