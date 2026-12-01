@@ -31,6 +31,8 @@
 	--overlay: oklch(1 0 0);
 	--overlay-foreground: oklch(0.2269 0.0651 259.66);
 	--default: oklch(0.9484 0.0046 258.32); /* --bg-header */
+	/* Fields use the old app's input fill (its --default), not HeroUI's fixed white/zinc. */
+	--field-background: var(--default);
 	--accent: oklch(0.5672 0.2385 260.54); /* --color-primary */
 	--accent-hover: oklch(0.4261 0.1771 260.34); /* --color-primary-hover */
 	--accent-pressed: oklch(0.3643 0.1481 259.94); /* --color-primary-pressed #00378a */
@@ -51,7 +53,11 @@
 	--control-off: oklch(0.64 0.006 286);
 }
 
+/* The last selector must stay `[data-ui-theme='eiol'].dark`: the contrast test finds the block by it.
+   The `.dark` wrapper inside <html data-ui-theme> (the auth pages) needs its own selector, or it
+   falls back to HeroUI's zinc dark values. */
 .dark [data-ui-theme='eiol'],
+[data-ui-theme='eiol'] .dark,
 [data-ui-theme='eiol'].dark {
 	--background: oklch(0.1824 0.0152 266.74);
 	--background-image: none;
@@ -63,6 +69,7 @@
 	--overlay: oklch(0.2363 0.033 275.89);
 	--overlay-foreground: oklch(0.9446 0.012 259.82);
 	--default: oklch(0.253 0.0217 269.22);
+	--field-background: var(--default);
 	--accent-soft: rgba(0, 104, 255, 0.18);
 	--link: oklch(0.7231 0.1447 258.09);
 	--muted: oklch(0.688 0.0417 257.93);
@@ -77,4 +84,23 @@
 	--danger: oklch(0.522 0.2017 27.99);
 	--danger-foreground: oklch(1 0 0);
 	--status-info: oklch(0.712 0.165 254.624);
+}
+
+/* Focus: a 1px accent edge replaces HeroUI's thick ring, and the icon follows. Same in both modes. */
+[data-ui-theme='eiol'] .input-group:has([data-slot='input-group-input']:focus) {
+	box-shadow: none;
+	outline: 1px solid var(--accent);
+	outline-offset: -1px;
+	background-color: color-mix(in oklab, var(--default), var(--foreground) 6%);
+}
+
+[data-ui-theme='eiol']
+	.input-group:has([data-slot='input-group-input']:focus)
+	[data-slot='input-group-prefix'] {
+	color: var(--accent);
+}
+
+/* The input inside a group draws its own 2px ring on :focus; the group's edge replaces it. */
+[data-ui-theme='eiol'] .input-group__input:focus {
+	box-shadow: none;
 }
