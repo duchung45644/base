@@ -88,7 +88,7 @@
 			<Sidebar.MenuItem>
 				<Sidebar.MenuButton
 					tooltipContent={collapseLabel}
-					class="transition-none group-data-[collapsible=icon]:ms-[3.5px] group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+					class="h-10 transition-none group-data-[collapsible=icon]:ms-[3.5px] group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
 					onclick={() => sidebarMode.toggle()}
 				>
 					{#if sidebarMode.isExpanded}

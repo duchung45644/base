@@ -45,7 +45,7 @@
 						size="lg"
 						aria-label={m.shell_account_menu({ name: ACCOUNT.name })}
 						tooltipContent={ACCOUNT.name}
-						class="gap-3 rounded-[14px] px-1.5 transition-none group-data-[collapsible=icon]:ms-[3.5px] group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+						class="gap-3 rounded-[14px] px-1.5 transition-none group-data-[collapsible=icon]:ms-[3.5px] group-data-[collapsible=icon]:h-12! group-data-[collapsible=icon]:w-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
 					>
 						<Avatar.Root class="size-9 min-w-9 shrink-0">
 							<Avatar.Fallback class="text-[13px] font-semibold">{initials}</Avatar.Fallback>
