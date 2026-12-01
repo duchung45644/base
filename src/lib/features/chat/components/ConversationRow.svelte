@@ -6,7 +6,6 @@
 	import { m } from '#lib/core/i18n/locale.ts';
 	import { getWorkspace, session } from '#lib/core/session/session.svelte.ts';
 	import { PersonAvatar } from '#lib/entities/person/index.ts';
-	import { Badge } from '@eiol/ui/badge';
 	import { describeActivityTime, describePreviewPrefix } from '../model/conversationList.ts';
 	import type { ConversationChange } from '../state/conversationListState.svelte.ts';
 	import ConversationRowMenu from './ConversationRowMenu.svelte';
@@ -19,6 +18,9 @@
 	}
 
 	let { conversation, isSelected, now, onChange }: Props = $props();
+
+	// Above this many unread messages the badge reads "5+", as in the old app.
+	const UNREAD_CAP = 5;
 
 	const isUnread = $derived(conversation.unreadCount > 0);
 	const activity = $derived(
@@ -59,38 +61,45 @@
 		})
 	);
 	// The background sits on the wrapper so it covers the area under the menu as well.
-	const rowClass = $derived(isSelected ? 'bg-accent/10' : 'hover:bg-default/60');
+	const rowClass = $derived(isSelected ? 'bg-accent-soft' : 'hover:bg-default/60');
 </script>
 
-<div class="group relative mx-2 rounded-2xl {rowClass}">
-	<a {href} aria-current={isSelected ? 'page' : undefined} class="flex gap-3 px-2 py-3">
-		<span class="relative">
+<div class="group relative mx-2 min-h-[70px] rounded-md transition-colors duration-150 {rowClass}">
+	<a {href} aria-current={isSelected ? 'page' : undefined} class="flex min-h-[70px] gap-3 p-3">
+		<span class="relative shrink-0 self-center">
 			<PersonAvatar
 				person={{
 					id: conversation.id,
 					displayName: conversation.name,
 					avatarUrl: conversation.avatarUrl
 				}}
-				size="lg"
+				class="size-[38px]"
 			/>
+			<!-- The kind tag sits on the avatar's corner, so the title row keeps its width. -->
 			{#if conversation.isAi}
-				<Badge variant="secondary" class="absolute -top-1 -right-1 text-[0.625rem]">
+				<span
+					class="pointer-events-none absolute -top-1 -right-1.5 rounded-md bg-accent-soft px-1.5 py-px text-[10.5px] leading-tight font-bold text-accent ring-2 ring-surface"
+				>
 					{m.chat_ai_badge()}
-				</Badge>
+				</span>
 			{/if}
 		</span>
 		<span class="min-w-0 flex-1">
-			<span class="flex items-baseline gap-2">
-				<span class="truncate {isUnread ? 'font-semibold' : 'font-medium'}">
+			<span class="flex h-5 items-center gap-2">
+				<span class="truncate text-base leading-5 {isUnread ? 'font-semibold' : 'font-normal'}">
 					{conversation.name}
 				</span>
-				<span class="ml-auto shrink-0 text-xs text-muted">{timeLabel}</span>
+				<span
+					class="ml-auto shrink-0 text-[11px] whitespace-nowrap text-subtle transition-opacity duration-150 group-focus-within:opacity-0 group-hover:opacity-0"
+				>
+					{timeLabel}
+				</span>
 			</span>
 			{#if conversation.roleLabel}
-				<span class="block truncate text-xs text-muted">{conversation.roleLabel}</span>
+				<span class="block truncate text-[11px] text-subtle">{conversation.roleLabel}</span>
 			{/if}
 			{#if conversation.lastMessage}
-				<span class="flex items-center gap-2">
+				<span class="mt-0.5 flex items-center gap-1.5">
 					<span
 						class="min-w-0 flex-1 truncate text-sm {isUnread
 							? 'font-medium text-foreground'
@@ -98,23 +107,24 @@
 					>
 						{preview}
 					</span>
+					{#if conversation.isPinned}
+						<Pin class="size-3.5 shrink-0 text-accent" role="img" aria-label={m.chat_pinned()} />
+					{/if}
 					{#if isUnread}
-						<Badge
-							variant="default"
-							class="shrink-0 rounded-full"
+						<span
+							class="grid h-4 min-w-4 shrink-0 place-items-center rounded-full bg-subtle px-1 text-center text-sm leading-none font-bold text-accent-foreground"
 							aria-label={m.chat_unread_count({ count: conversation.unreadCount })}
 						>
-							{conversation.unreadCount}
-						</Badge>
-					{:else if conversation.isPinned}
-						<Pin class="size-4 shrink-0 text-muted" role="img" aria-label={m.chat_pinned()} />
+							{conversation.unreadCount > UNREAD_CAP ? `${UNREAD_CAP}+` : conversation.unreadCount}
+						</span>
 					{/if}
 				</span>
 			{/if}
 		</span>
 	</a>
+	<!-- Over the time label: on hover the time fades and the "..." button takes its place. -->
 	<span
-		class="absolute top-2 right-2 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
+		class="absolute top-3 right-3 h-5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
 	>
 		<ConversationRowMenu {conversation} {onChange} />
 	</span>
