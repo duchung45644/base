@@ -89,7 +89,7 @@
 						</span>
 					</div>
 					<DropdownMenu.Separator />
-					<DropdownMenu.Item disabled title={m.shell_nav_soon()}>
+					<DropdownMenu.Item onSelect={() => goto(resolve('/(app)/account'))}>
 						{m.shell_profile()}
 					</DropdownMenu.Item>
 					<DropdownMenu.Separator />
