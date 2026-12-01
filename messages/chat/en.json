@@ -52,5 +52,21 @@
 	"chat_tab_contacts": "Contacts",
 	"chat_add_contact": "Add contact",
 	"chat_new_group": "New group",
-	"chat_trash": "Trash"
+	"chat_trash": "Trash",
+	"chat_add_contact_description": "Find a person by name or email.",
+	"chat_add_contact_placeholder": "Name or email",
+	"chat_add_contact_hint": "Type a name or email to find someone",
+	"chat_add_contact_empty": "No one matches",
+	"chat_contact_add": "Add",
+	"chat_contact_added_label": "Added",
+	"chat_contact_added": "{name} was added to your contacts",
+	"chat_new_group_description": "Name the group and choose who joins.",
+	"chat_new_group_create": "Create group",
+	"chat_group_name": "Group name",
+	"chat_group_name_placeholder": "For example, Product team",
+	"chat_group_name_required": "Enter a group name",
+	"chat_group_members": "Members",
+	"chat_group_members_required": "Choose at least {count} people",
+	"chat_group_selected": "{count} selected",
+	"chat_group_created": "Group \"{name}\" was created"
 }

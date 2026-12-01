@@ -52,5 +52,21 @@
 	"chat_tab_contacts": "Liên hệ",
 	"chat_add_contact": "Thêm liên hệ",
 	"chat_new_group": "Tạo nhóm",
-	"chat_trash": "Thùng rác"
+	"chat_trash": "Thùng rác",
+	"chat_add_contact_description": "Tìm người theo tên hoặc email.",
+	"chat_add_contact_placeholder": "Tên hoặc email",
+	"chat_add_contact_hint": "Nhập tên hoặc email để tìm người",
+	"chat_add_contact_empty": "Không tìm thấy ai khớp",
+	"chat_contact_add": "Thêm",
+	"chat_contact_added_label": "Đã thêm",
+	"chat_contact_added": "Đã thêm {name} vào liên hệ",
+	"chat_new_group_description": "Đặt tên nhóm và chọn người tham gia.",
+	"chat_new_group_create": "Tạo nhóm",
+	"chat_group_name": "Tên nhóm",
+	"chat_group_name_placeholder": "Ví dụ: Nhóm sản phẩm",
+	"chat_group_name_required": "Hãy nhập tên nhóm",
+	"chat_group_members": "Thành viên",
+	"chat_group_members_required": "Chọn ít nhất {count} người",
+	"chat_group_selected": "Đã chọn {count} người",
+	"chat_group_created": "Đã tạo nhóm \"{name}\""
 }

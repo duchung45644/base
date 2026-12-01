@@ -9,6 +9,8 @@
 	import * as DropdownMenu from '@eiol/ui/dropdown-menu';
 	import { SearchField } from '@eiol/ui/input-group';
 	import * as Tabs from '@eiol/ui/tabs';
+	import AddContactDialog from './AddContactDialog.svelte';
+	import NewGroupDialog from './NewGroupDialog.svelte';
 	import type { ConversationFilter } from '../state/conversationListState.svelte.ts';
 
 	interface Props {
@@ -18,6 +20,9 @@
 	}
 
 	let { query = $bindable(), filter, onFilterChange }: Props = $props();
+
+	let isAddingContact = $state(false);
+	let isCreatingGroup = $state(false);
 
 	// Label functions keep the text tied to the locale, which can change while the list is open.
 	// "Archived" is not here: it has its own button, as in the old app.
@@ -63,14 +68,12 @@
 			aria-label={m.chat_search_label()}
 			type="search"
 		/>
-		<!-- No contacts or group screens yet: the buttons are drawn, not wired. -->
 		<Button
 			variant="ghost"
 			size="icon-sm"
 			class={SEARCH_BUTTON_CLASS}
-			disabled
 			aria-label={m.chat_add_contact()}
-			title={m.shell_nav_soon()}
+			onclick={() => (isAddingContact = true)}
 		>
 			<UserPlusIcon aria-hidden="true" />
 		</Button>
@@ -78,9 +81,8 @@
 			variant="ghost"
 			size="icon-sm"
 			class={SEARCH_BUTTON_CLASS}
-			disabled
 			aria-label={m.chat_new_group()}
-			title={m.shell_nav_soon()}
+			onclick={() => (isCreatingGroup = true)}
 		>
 			<UsersIcon aria-hidden="true" />
 		</Button>
@@ -153,3 +155,6 @@
 		</div>
 	</div>
 </div>
+
+<AddContactDialog bind:open={isAddingContact} />
+<NewGroupDialog bind:open={isCreatingGroup} />
