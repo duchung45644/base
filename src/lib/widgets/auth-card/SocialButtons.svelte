@@ -65,13 +65,13 @@
 
 <!-- Brand names are proper nouns, not translatable copy, so they stay literal. -->
 {#if providers.length > 0}
-	<div class="mt-4 flex items-center gap-3">
+	<div class="mt-3 flex items-center gap-3">
 		<div class="h-px flex-1 bg-border"></div>
 		<span class="text-xs text-muted uppercase">{m.auth_or()}</span>
 		<div class="h-px flex-1 bg-border"></div>
 	</div>
 	<!-- One two-column grid; Google stays first so the primary provider keeps its place. -->
-	<div class="mt-3 grid grid-cols-2 gap-2">
+	<div class="mt-2.5 grid grid-cols-2 gap-2">
 		{#if isGoogleEnabled}
 			<Button
 				variant="outline"

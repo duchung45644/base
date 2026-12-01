@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import SparklesIcon from '@lucide/svelte/icons/sparkles';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { ApiError } from '#lib/api/transport/http.ts';
@@ -109,7 +110,9 @@
 	}
 </script>
 
-<Card.Root class="w-full max-w-md rounded-xl border border-border [--card-spacing:--spacing(4)]">
+<Card.Root
+	class="w-full max-w-md rounded-xl border border-border shadow-2xl shadow-black/40 [--card-spacing:--spacing(4)]"
+>
 	<Card.Header class="text-center">
 		<Card.Title class="text-2xl font-bold">{m.auth_signup_title()}</Card.Title>
 		<Card.Description>{m.auth_signup_subtitle()}</Card.Description>
@@ -124,12 +127,17 @@
 	{:else}
 		<Card.Content>
 			<AuthTabs active="signup" {next} />
-			<p class="mt-3 rounded-lg border border-accent/40 bg-accent-soft p-3 text-xs text-link">
-				{m.auth_signup_banner_before()}<strong>
-					{m.auth_signup_banner_bold()}
-				</strong>{m.auth_signup_banner_after()}
-			</p>
-			<form class="mt-3 flex flex-col gap-2.5" onsubmit={handleSubmit}>
+			<div
+				class="mt-2.5 flex items-start gap-2.5 rounded-lg border border-accent/40 bg-accent-soft p-2.5 text-xs leading-5 text-link"
+			>
+				<SparklesIcon aria-hidden="true" class="mt-0.5 size-4 shrink-0" />
+				<p class="text-pretty">
+					{m.auth_signup_banner_before()}<strong>
+						{m.auth_signup_banner_bold()}
+					</strong>{m.auth_signup_banner_after()}
+				</p>
+			</div>
+			<form class="mt-2.5 flex flex-col gap-2" onsubmit={handleSubmit}>
 				<div class="grid grid-cols-2 gap-3">
 					<FormField label={m.auth_family_name()} required>
 						{#snippet children(control)}
@@ -249,7 +257,9 @@
 						{/snippet}
 					</FormField>
 				</div>
-				<p id="password-rule" class="-mt-1 text-xs text-muted">{m.auth_password_rule_strong()}</p>
+				<p id="password-rule" class="-mt-0.5 text-xs leading-5 text-pretty text-muted">
+					{m.auth_password_rule_strong()}
+				</p>
 				<span aria-live="polite" class="text-xs text-status-warning" class:sr-only={!form.capsLock}>
 					{m.auth_caps_lock()}
 				</span>
@@ -260,7 +270,7 @@
 				{/if}
 				<Button
 					type="submit"
-					class="w-full rounded-md disabled:bg-default disabled:text-subtle disabled:opacity-100"
+					class="mt-0.5 w-full rounded-md disabled:bg-default disabled:text-subtle disabled:opacity-100"
 					disabled={form.isPending || !isComplete}
 				>
 					{#if form.isPending}
