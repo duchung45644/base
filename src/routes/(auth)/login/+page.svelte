@@ -106,7 +106,7 @@
 	}
 </script>
 
-<Card.Root class="w-full max-w-md">
+<Card.Root class="w-full max-w-md rounded-xl border border-border">
 	<Card.Header class="text-center">
 		<Card.Title class="text-2xl font-bold">{m.auth_login_title()}</Card.Title>
 		<Card.Description>{m.auth_login_subtitle()}</Card.Description>
@@ -114,7 +114,7 @@
 	<Card.Content>
 		<AuthTabs active="login" {next} />
 		<form class="mt-6 flex flex-col gap-4" onsubmit={handleSubmit}>
-			<FormField label={m.auth_login_identifier()} required>
+			<FormField label={m.auth_login_identifier()} required hideLabel>
 				{#snippet children(control)}
 					<InputGroup>
 						<InputGroupAddon>
@@ -124,18 +124,20 @@
 							{...control}
 							bind:value={form.identifier}
 							name="identifier"
+							placeholder={m.auth_login_identifier()}
 							autocomplete="username"
 							required
 						/>
 					</InputGroup>
 				{/snippet}
 			</FormField>
-			<FormField label={m.auth_password()} required>
+			<FormField label={m.auth_password()} required hideLabel>
 				{#snippet children(control)}
 					<PasswordInput
 						{...control}
 						bind:value={form.password}
 						name="password"
+						placeholder={m.auth_password()}
 						autocomplete="current-password"
 						required
 						onkeydown={(event) => (form.capsLock = isCapsLockOn(event))}
@@ -170,7 +172,11 @@
 					<Alert.Description>{m.auth_check_email()}</Alert.Description>
 				</Alert.Root>
 			{/if}
-			<Button type="submit" class="w-full" disabled={form.isPending}>
+			<Button
+				type="submit"
+				class="w-full rounded-md disabled:bg-default disabled:text-muted disabled:opacity-100"
+				disabled={form.isPending || !form.identifier || !form.password}
+			>
 				{#if form.isPending}
 					<Spinner aria-hidden="true" />
 				{/if}

@@ -16,6 +16,8 @@
 		required?: boolean;
 		/** Dims the label; disable the control itself too. */
 		disabled?: boolean;
+		/** Keeps the label for screen readers and the accessible name, drawn off-screen (the control carries a placeholder). */
+		hideLabel?: boolean;
 		/**
 		 * A control made of several elements (radio group, range) is named by aria-labelledby, since
 		 * a <label for> can only point at one element.
@@ -32,6 +34,7 @@
 		error,
 		required = false,
 		disabled = false,
+		hideLabel = false,
 		group = false,
 		id: givenId,
 		class: className,
@@ -62,7 +65,10 @@
 			{label}{#if required}<span aria-hidden="true" class="ms-0.5 text-danger">*</span>{/if}
 		</span>
 	{:else}
-		<Label for={id} class={cn('block break-words', disabled && 'opacity-50')}>
+		<Label
+			for={id}
+			class={cn('block break-words', hideLabel && 'sr-only', disabled && 'opacity-50')}
+		>
 			{label}{#if required}<span aria-hidden="true" class="ms-0.5 text-danger">*</span>{/if}
 		</Label>
 	{/if}

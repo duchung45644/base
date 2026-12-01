@@ -83,7 +83,7 @@
 	}
 </script>
 
-<Card.Root class="w-full max-w-md">
+<Card.Root class="w-full max-w-md rounded-xl border border-border">
 	<Card.Header class="text-center">
 		<Card.Title class="text-2xl font-bold">{m.auth_signup_title()}</Card.Title>
 	</Card.Header>
@@ -98,7 +98,7 @@
 		<Card.Content>
 			<AuthTabs active="signup" {next} />
 			<form class="mt-6 flex flex-col gap-4" onsubmit={handleSubmit}>
-				<FormField label={m.auth_signup_name()} required>
+				<FormField label={m.auth_signup_name()} required hideLabel>
 					{#snippet children(control)}
 						<InputGroup>
 							<InputGroupAddon>
@@ -108,13 +108,14 @@
 								{...control}
 								bind:value={form.name}
 								name="name"
+								placeholder={m.auth_signup_name()}
 								autocomplete="name"
 								required
 							/>
 						</InputGroup>
 					{/snippet}
 				</FormField>
-				<FormField label={m.auth_email()} required>
+				<FormField label={m.auth_email()} required hideLabel>
 					{#snippet children(control)}
 						<InputGroup>
 							<InputGroupAddon>
@@ -125,6 +126,7 @@
 								bind:value={form.email}
 								type="email"
 								name="email"
+								placeholder={m.auth_email()}
 								autocomplete="email"
 								required
 							/>
@@ -133,6 +135,7 @@
 				</FormField>
 				<FormField
 					label={m.auth_password()}
+					hideLabel
 					description={m.auth_password_rule()}
 					error={form.error?.code === 'WEAK_PASSWORD' ? form.error.message : undefined}
 					required
@@ -142,6 +145,7 @@
 							{...control}
 							bind:value={form.password}
 							name="password"
+							placeholder={m.auth_password()}
 							autocomplete="new-password"
 							minlength={8}
 							required
@@ -165,7 +169,11 @@
 						<Alert.Description>{form.error.message}</Alert.Description>
 					</Alert.Root>
 				{/if}
-				<Button type="submit" class="w-full" disabled={form.isPending}>
+				<Button
+					type="submit"
+					class="w-full rounded-md disabled:bg-default disabled:text-muted disabled:opacity-100"
+					disabled={form.isPending || !form.name || !form.email || !form.password}
+				>
 					{#if form.isPending}
 						<Spinner aria-hidden="true" />
 					{/if}

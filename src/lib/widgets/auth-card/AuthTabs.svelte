@@ -21,7 +21,7 @@
 		href={loginHref}
 		aria-current={active === 'login' ? 'page' : undefined}
 		class="flex-1 border-b-2 px-4 py-2 text-center text-sm {active === 'login'
-			? 'border-accent text-foreground'
+			? 'border-foreground text-foreground'
 			: 'border-border text-muted hover:text-foreground'}"
 	>
 		{m.auth_tab_login()}
@@ -30,7 +30,7 @@
 		href={signupHref}
 		aria-current={active === 'signup' ? 'page' : undefined}
 		class="flex-1 border-b-2 px-4 py-2 text-center text-sm {active === 'signup'
-			? 'border-accent text-foreground'
+			? 'border-foreground text-foreground'
 			: 'border-border text-muted hover:text-foreground'}"
 	>
 		{m.auth_tab_signup()}

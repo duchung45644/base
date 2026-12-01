@@ -70,41 +70,38 @@
 		<span class="text-xs text-muted uppercase">{m.auth_or()}</span>
 		<div class="h-px flex-1 bg-border"></div>
 	</div>
-	{#if isGoogleEnabled}
-		<div class="mt-3 flex justify-center">
+	<!-- One two-column grid; Google stays first so the primary provider keeps its place. -->
+	<div class="mt-3 grid grid-cols-2 gap-2">
+		{#if isGoogleEnabled}
 			<Button
 				variant="outline"
-				class="mx-auto"
+				class="w-full"
 				disabled={isPending}
-				aria-label={buttonStyle === 'icon_only' ? m.auth_login_google() : undefined}
+				aria-label={buttonStyle === 'icon_only' ? 'Google' : undefined}
 				onclick={() => void signInWith('google')}
 			>
 				<BrandIcon provider="google" />
 				{#if buttonStyle === 'labelled'}
-					<span>{m.auth_login_google()}</span>
+					<span>Google</span>
 				{/if}
 			</Button>
-		</div>
-	{/if}
-	{#if otherProviders.length > 0}
-		<div class="mt-3 flex flex-wrap gap-2">
-			{#each otherProviders as provider (provider)}
-				{@const name = PROVIDER_NAMES[provider]}
-				<Button
-					variant="outline"
-					class="min-w-28 flex-1"
-					disabled={isPending}
-					aria-label={buttonStyle === 'icon_only' ? name : undefined}
-					onclick={() => void signInWith(provider)}
-				>
-					<BrandIcon {provider} />
-					{#if buttonStyle === 'labelled'}
-						<span>{name}</span>
-					{/if}
-				</Button>
-			{/each}
-		</div>
-	{/if}
+		{/if}
+		{#each otherProviders as provider (provider)}
+			{@const name = PROVIDER_NAMES[provider]}
+			<Button
+				variant="outline"
+				class="w-full"
+				disabled={isPending}
+				aria-label={buttonStyle === 'icon_only' ? name : undefined}
+				onclick={() => void signInWith(provider)}
+			>
+				<BrandIcon {provider} />
+				{#if buttonStyle === 'labelled'}
+					<span>{name}</span>
+				{/if}
+			</Button>
+		{/each}
+	</div>
 	{#if errorMessage}
 		<div class="mt-2">
 			<Alert.Root variant="destructive">

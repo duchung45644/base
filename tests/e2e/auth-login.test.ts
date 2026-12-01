@@ -15,7 +15,7 @@ test('the page has the old layout: nav, tabs, Google first, footer', async ({ pa
 	await expect(page.getByRole('link', { name: 'Pricing' })).toHaveAttribute('rel', 'external');
 	await expect(page.getByRole('navigation').getByRole('link', { name: 'Login' })).toBeVisible();
 	await expect(page.getByRole('navigation').getByRole('link', { name: 'Register' })).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Google' })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Privacy' })).toBeVisible();
 	await expect(page.getByText(/EIOL Inc\. All rights reserved/)).toBeVisible();
 });
