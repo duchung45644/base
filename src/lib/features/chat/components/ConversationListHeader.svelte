@@ -35,6 +35,15 @@
 	const TOOL_BUTTON_CLASS =
 		'size-8 rounded-[9px] text-muted hover:bg-default aria-pressed:bg-accent aria-pressed:text-accent-foreground';
 
+	// A tab: 14.5 px, grey; the current one is bold, blue and underlined by a 2 px border that sits
+	// on the bar's own line (margin-bottom -1 px), not by the library's pseudo-element.
+	const TAB_CLASS =
+		'h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-0 pt-0 pb-1.5 -mb-px text-[14.5px] font-normal text-subtle after:hidden data-[state=active]:border-accent data-[state=active]:font-bold data-[state=active]:text-accent';
+
+	// A menu row: 13 px medium, 12 / 9 px padding; the chosen one is blue and semibold, with no tick.
+	const FILTER_ITEM_CLASS =
+		'rounded-none px-3 py-[9px] text-[13px] font-medium data-[state=checked]:font-semibold data-[state=checked]:text-accent [&>span:last-child]:hidden';
+
 	const isArchivedView = $derived(filter === 'archived');
 	// The old button turns blue once a filter (other than All) is chosen.
 	const isFiltered = $derived(filter !== 'all' && filter !== 'archived');
@@ -45,10 +54,10 @@
 	);
 </script>
 
-<div class="flex flex-col gap-1 px-4 pt-3">
-	<div class="flex items-center gap-1">
+<div class="flex flex-col">
+	<div class="grid grid-cols-[1fr_32px_32px] items-center gap-2 px-[18px] pt-4 pb-2.5">
 		<SearchField
-			class="min-w-0 flex-1 [&_.search-field__group]:h-8 [&_.search-field__group]:rounded-md [&_.search-field__group]:bg-default [&_.search-field__input]:text-[13px]"
+			class="min-w-0 [&_.search-field\_\_group]:h-8! [&_.search-field\_\_group]:gap-2 [&_.search-field\_\_group]:rounded-md [&_.search-field\_\_group]:bg-default [&_.search-field\_\_group]:px-0 [&_.search-field\_\_input]:ps-0! [&_.search-field\_\_input]:text-[13px] [&_.search-field\_\_search-icon]:size-3.5"
 			bind:value={query}
 			placeholder={m.chat_search_placeholder()}
 			aria-label={m.chat_search_label()}
@@ -77,27 +86,17 @@
 		</Button>
 	</div>
 
-	<div class="-mx-4 flex items-center border-b border-foreground/5 px-[22px] pt-0.5">
-		<Tabs.Root value="chat">
-			<Tabs.List variant="line" aria-label={m.chat_sections_label()} class="gap-6 p-0">
-				<Tabs.Trigger
-					value="chat"
-					class="px-0 text-[14.5px] text-subtle after:bg-accent data-[state=active]:font-bold data-[state=active]:text-accent"
-				>
-					{m.chat_tab_chat()}
-				</Tabs.Trigger>
-				<Tabs.Trigger
-					value="contacts"
-					class="px-0 text-[14.5px] text-subtle"
-					disabled
-					title={m.shell_nav_soon()}
-				>
+	<div class="flex items-center gap-6 border-b border-foreground/5 px-[22px] pt-0.5">
+		<Tabs.Root value="chat" class="self-stretch">
+			<Tabs.List variant="line" aria-label={m.chat_sections_label()} class="h-full! gap-6 p-0">
+				<Tabs.Trigger value="chat" class={TAB_CLASS}>{m.chat_tab_chat()}</Tabs.Trigger>
+				<Tabs.Trigger value="contacts" class={TAB_CLASS} disabled title={m.shell_nav_soon()}>
 					{m.chat_tab_contacts()}
 				</Tabs.Trigger>
 			</Tabs.List>
 		</Tabs.Root>
 
-		<div class="ms-auto flex shrink-0 items-center gap-0.5 pb-1">
+		<div class="ms-auto flex shrink-0 items-center gap-1.5 pb-1">
 			<Button
 				variant="ghost"
 				size="icon-sm"
@@ -125,23 +124,28 @@
 							{...props}
 							variant="ghost"
 							size="sm"
-							class="h-8 gap-1.5 rounded-[9px] px-2.5 {isFiltered
-								? 'bg-accent text-accent-foreground'
+							class="h-8 gap-1.5 rounded-[9px] px-2.5 [&_svg]:size-3.5 {isFiltered
+								? 'bg-accent text-accent-foreground hover:bg-accent'
 								: 'bg-surface-secondary text-foreground/80 hover:bg-default'}"
 							aria-label={m.chat_filter_label()}
 						>
 							<ListFilterIcon aria-hidden="true" />
-							{filterLabel}
+							<span class="max-w-[100px] truncate text-xs font-normal">{filterLabel}</span>
 						</Button>
 					{/snippet}
 				</DropdownMenu.Trigger>
-				<DropdownMenu.Content align="end" class="min-w-48">
+				<DropdownMenu.Content
+					align="end"
+					class="min-w-[180px] rounded-[10px] border border-foreground/5 p-0 shadow-[0_4px_16px_rgb(0_0_0/0.12)]"
+				>
 					<DropdownMenu.RadioGroup
 						value={isArchivedView ? '' : filter}
 						onValueChange={(next) => onFilterChange(next as ConversationFilter)}
 					>
 						{#each FILTERS as item (item.value)}
-							<DropdownMenu.RadioItem value={item.value}>{item.label()}</DropdownMenu.RadioItem>
+							<DropdownMenu.RadioItem value={item.value} class={FILTER_ITEM_CLASS}>
+								{item.label()}
+							</DropdownMenu.RadioItem>
 						{/each}
 					</DropdownMenu.RadioGroup>
 				</DropdownMenu.Content>
