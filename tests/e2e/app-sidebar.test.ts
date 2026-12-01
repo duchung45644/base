@@ -50,9 +50,10 @@ test('the account menu offers the language and asks before signing out', async (
 	await page.getByRole('button', { name: /^Account/ }).click();
 	await expect(page.getByRole('menuitemradio', { name: 'English' })).toBeVisible();
 	await page.getByRole('menuitem', { name: 'Sign out' }).click();
-	await expect(page.getByText('Sign out of this account?')).toBeVisible();
+	await expect(page.getByRole('alertdialog', { name: 'Sign out of this account?' })).toBeVisible();
 	await page.getByRole('button', { name: 'Cancel' }).click();
-	await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
+	await expect(page.getByRole('alertdialog')).toBeHidden();
+	await expect(page).toHaveURL(/\/chat/);
 });
 
 test('the workspace menu lists the workspaces and marks the current one', async ({ page }) => {
