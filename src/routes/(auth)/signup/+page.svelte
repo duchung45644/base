@@ -109,7 +109,7 @@
 	}
 </script>
 
-<Card.Root class="w-full max-w-md rounded-xl border border-border">
+<Card.Root class="w-full max-w-md rounded-xl border border-border [--card-spacing:--spacing(4)]">
 	<Card.Header class="text-center">
 		<Card.Title class="text-2xl font-bold">{m.auth_signup_title()}</Card.Title>
 		<Card.Description>{m.auth_signup_subtitle()}</Card.Description>
@@ -124,12 +124,12 @@
 	{:else}
 		<Card.Content>
 			<AuthTabs active="signup" {next} />
-			<p class="mt-4 rounded-lg border border-accent/40 bg-accent-soft p-3 text-sm text-link">
+			<p class="mt-3 rounded-lg border border-accent/40 bg-accent-soft p-3 text-xs text-link">
 				{m.auth_signup_banner_before()}<strong>
 					{m.auth_signup_banner_bold()}
 				</strong>{m.auth_signup_banner_after()}
 			</p>
-			<form class="mt-4 flex flex-col gap-4" onsubmit={handleSubmit}>
+			<form class="mt-3 flex flex-col gap-2.5" onsubmit={handleSubmit}>
 				<div class="grid grid-cols-2 gap-3">
 					<FormField label={m.auth_family_name()} required>
 						{#snippet children(control)}
@@ -209,42 +209,47 @@
 						</InputGroup>
 					{/snippet}
 				</FormField>
-				<FormField
-					label={m.auth_password()}
-					description={m.auth_password_rule_strong()}
-					error={form.error?.code === 'WEAK_PASSWORD' ? form.error.message : undefined}
-					required
-				>
-					{#snippet children(control)}
-						<PasswordInput
-							{...control}
-							bind:value={form.password}
-							name="password"
-							placeholder="••••••••"
-							autocomplete="new-password"
-							required
-							onkeydown={(event) => (form.capsLock = isCapsLockOn(event))}
-							onkeyup={(event) => (form.capsLock = isCapsLockOn(event))}
-							onblur={() => (form.capsLock = false)}
-						/>
-					{/snippet}
-				</FormField>
-				<FormField
-					label={m.auth_confirm_password()}
-					error={isMismatch ? m.auth_password_mismatch() : undefined}
-					required
-				>
-					{#snippet children(control)}
-						<PasswordInput
-							{...control}
-							bind:value={form.confirmPassword}
-							name="confirmPassword"
-							placeholder="••••••••"
-							autocomplete="new-password"
-							required
-						/>
-					{/snippet}
-				</FormField>
+				<div class="grid grid-cols-2 items-start gap-3">
+					<FormField
+						label={m.auth_password()}
+						error={form.error?.code === 'WEAK_PASSWORD' ? form.error.message : undefined}
+						required
+					>
+						{#snippet children(control)}
+							<PasswordInput
+								{...control}
+								aria-describedby={[control['aria-describedby'], 'password-rule']
+									.filter(Boolean)
+									.join(' ')}
+								bind:value={form.password}
+								name="password"
+								placeholder="••••••••"
+								autocomplete="new-password"
+								required
+								onkeydown={(event) => (form.capsLock = isCapsLockOn(event))}
+								onkeyup={(event) => (form.capsLock = isCapsLockOn(event))}
+								onblur={() => (form.capsLock = false)}
+							/>
+						{/snippet}
+					</FormField>
+					<FormField
+						label={m.auth_confirm_password()}
+						error={isMismatch ? m.auth_password_mismatch() : undefined}
+						required
+					>
+						{#snippet children(control)}
+							<PasswordInput
+								{...control}
+								bind:value={form.confirmPassword}
+								name="confirmPassword"
+								placeholder="••••••••"
+								autocomplete="new-password"
+								required
+							/>
+						{/snippet}
+					</FormField>
+				</div>
+				<p id="password-rule" class="-mt-1 text-xs text-muted">{m.auth_password_rule_strong()}</p>
 				<span aria-live="polite" class="text-xs text-status-warning" class:sr-only={!form.capsLock}>
 					{m.auth_caps_lock()}
 				</span>
@@ -268,7 +273,7 @@
 	{/if}
 	<Card.Content>
 		<SocialButtons {next} />
-		<p class="mt-6 text-center text-sm">
+		<p class="mt-3 text-center text-sm">
 			<a href={loginHref} class="text-link">{m.auth_signup_has_account()}</a>
 		</p>
 	</Card.Content>

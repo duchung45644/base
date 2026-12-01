@@ -65,7 +65,7 @@
 
 <!-- Brand names are proper nouns, not translatable copy, so they stay literal. -->
 {#if providers.length > 0}
-	<div class="mt-6 flex items-center gap-3">
+	<div class="mt-4 flex items-center gap-3">
 		<div class="h-px flex-1 bg-border"></div>
 		<span class="text-xs text-muted uppercase">{m.auth_or()}</span>
 		<div class="h-px flex-1 bg-border"></div>

@@ -45,7 +45,7 @@
 		bind:value
 		type={isShown ? 'text' : 'password'}
 		data-slot="input-group-input"
-		class="input-group__input"
+		class="input-group__input w-full min-w-0 flex-1"
 	/>
 	<div class="input-group__suffix" data-slot="input-group-suffix">
 		<InputGroupButton
