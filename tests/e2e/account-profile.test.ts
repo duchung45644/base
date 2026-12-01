@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 
 // The profile screen's theme choice sets the `.dark` class on <html> (mode-watcher). English locale.
 test.beforeEach(async ({ page }) => {
-	await page.addInitScript(() => localStorage.setItem('locale', 'en'));
 	// /account is opened from the account menu: a direct load has no workspace for the sidebar yet.
 	await page.goto('/acme/chat');
 	await page.getByRole('button', { name: /^Account / }).click();
