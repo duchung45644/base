@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
-// Archive from the row menu and the Archived tab. The mock keeps its marks in the page. English locale.
+// Archive from the row menu and the archive view. The mock keeps its marks in the page. English locale.
 const item = (page: Page, name: string) =>
 	page
 		.getByRole('main')
@@ -20,11 +20,11 @@ test.beforeEach(async ({ page }) => {
 	await expect(page.getByRole('main').getByRole('list')).toBeVisible({ timeout: 30_000 });
 });
 
-test('an archived conversation is not in the default list but is in the Archived tab', async ({
+test('an archived conversation is not in the default list but is in the archive view', async ({
 	page
 }) => {
 	await expect(page.getByRole('link', { name: /Dự án đã xong/ })).toHaveCount(0);
-	await page.getByRole('tab', { name: 'Archived', exact: true }).click();
+	await page.getByRole('button', { name: 'Archived', exact: true }).click();
 	await expect(page.getByRole('link', { name: /Dự án đã xong/ })).toBeVisible({ timeout: 15_000 });
 	await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1);
 });
@@ -34,16 +34,16 @@ test('archiving a conversation moves it out of the list', async ({ page }) => {
 	await expect(page.getByRole('link', { name: /Nhóm sản phẩm/ })).toHaveCount(0, {
 		timeout: 15_000
 	});
-	await page.getByRole('tab', { name: 'Archived', exact: true }).click();
+	await page.getByRole('button', { name: 'Archived', exact: true }).click();
 	await expect(page.getByRole('link', { name: /Nhóm sản phẩm/ })).toBeVisible({ timeout: 15_000 });
 });
 
 test('unarchiving brings it back to the default list', async ({ page }) => {
-	await page.getByRole('tab', { name: 'Archived', exact: true }).click();
+	await page.getByRole('button', { name: 'Archived', exact: true }).click();
 	await choose(page, 'Dự án đã xong', 'Unarchive');
 	await expect(page.getByText('Nothing in this tab')).toBeVisible({ timeout: 15_000 });
 	// It is 20 days old, so on the second page of the default list: find it by search.
-	await page.getByRole('tab', { name: 'All', exact: true }).click();
+	await page.getByRole('button', { name: 'Archived', exact: true }).click();
 	await page.getByRole('searchbox', { name: 'Search conversations' }).fill('da xong');
 	await expect(page.getByRole('link', { name: /Dự án đã xong/ })).toBeVisible({ timeout: 15_000 });
 });

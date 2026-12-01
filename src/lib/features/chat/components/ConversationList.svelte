@@ -2,7 +2,6 @@
 	import { page } from '$app/state';
 	import { m } from '#lib/core/i18n/locale.ts';
 	import { Button } from '@eiol/ui/button';
-	import { SearchField } from '@eiol/ui/input-group';
 	import { Skeleton } from '@eiol/ui/skeleton';
 	import { Spinner } from '@eiol/ui/spinner';
 	import { toast } from '@eiol/ui/sonner';
@@ -10,7 +9,7 @@
 		ConversationListState,
 		type ConversationChange
 	} from '../state/conversationListState.svelte.ts';
-	import ConversationFilterTabs from './ConversationFilterTabs.svelte';
+	import ConversationListHeader from './ConversationListHeader.svelte';
 	import ConversationRow from './ConversationRow.svelte';
 
 	const list = new ConversationListState();
@@ -45,20 +44,14 @@
 </script>
 
 <div class="flex h-full flex-col">
-	<div class="px-4 py-3">
-		<SearchField
-			bind:value={list.query}
-			placeholder={m.chat_search_placeholder()}
-			aria-label={m.chat_search_label()}
-			type="search"
-		/>
-	</div>
-	<div class="px-4 pb-2">
-		<ConversationFilterTabs value={list.filter} onChange={(value) => (list.filter = value)} />
-	</div>
+	<ConversationListHeader
+		bind:query={list.query}
+		filter={list.filter}
+		onFilterChange={(value) => (list.filter = value)}
+	/>
 	<div
 		bind:this={scroller}
-		class="flex-1 scrollbar-thin overflow-y-auto"
+		class="flex-1 overflow-y-auto"
 		aria-busy={list.conversations.isPending || list.isLoadingMore || list.isRefreshing}
 	>
 		{#if list.conversations.isPending}

@@ -46,5 +46,11 @@
 	"chat_composer_placeholder": "Type a message",
 	"chat_send": "Send",
 	"chat_outgoing_sending": "Sending…",
-	"chat_outgoing_failed": "Not sent"
+	"chat_outgoing_failed": "Not sent",
+	"chat_sections_label": "Chat sections",
+	"chat_tab_chat": "Chat",
+	"chat_tab_contacts": "Contacts",
+	"chat_add_contact": "Add contact",
+	"chat_new_group": "New group",
+	"chat_trash": "Trash"
 }

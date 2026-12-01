@@ -46,5 +46,11 @@
 	"chat_composer_placeholder": "Nhập tin nhắn",
 	"chat_send": "Gửi",
 	"chat_outgoing_sending": "Đang gửi…",
-	"chat_outgoing_failed": "Chưa gửi được"
+	"chat_outgoing_failed": "Chưa gửi được",
+	"chat_sections_label": "Mục trò chuyện",
+	"chat_tab_chat": "Chat",
+	"chat_tab_contacts": "Liên hệ",
+	"chat_add_contact": "Thêm liên hệ",
+	"chat_new_group": "Tạo nhóm",
+	"chat_trash": "Thùng rác"
 }
