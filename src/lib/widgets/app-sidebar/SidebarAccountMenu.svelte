@@ -10,22 +10,16 @@
 		setLocale,
 		type Locale
 	} from '#lib/core/i18n/locale.ts';
-	import * as Avatar from '@eiol/ui/avatar';
 	import { Button } from '@eiol/ui/button';
 	import * as DropdownMenu from '@eiol/ui/dropdown-menu';
 	import * as Sidebar from '@eiol/ui/sidebar';
+	import { PersonAvatar, type Person } from '#lib/entities/person/index.ts';
 	import { FOOTER_BUTTON_CLASS } from './sidebarClasses.ts';
 
 	// Placeholder until the backend has a "who am I" endpoint (name, email, picture).
-	const ACCOUNT = { name: 'Demo User', email: 'demo@eiol.dev' };
+	const ACCOUNT: Person = { id: 'me', displayName: 'Demo User', email: 'demo@eiol.dev' };
 
 	const locale = $derived(getLocale());
-	const initials = ACCOUNT.name
-		.split(' ')
-		.map((word) => word.charAt(0))
-		.join('')
-		.slice(0, 2)
-		.toUpperCase();
 
 	let isConfirmingSignOut = $state(false);
 	let isSigningOut = $state(false);
@@ -41,12 +35,6 @@
 	}
 </script>
 
-{#snippet avatar()}
-	<Avatar.Root class="size-9 min-w-9 shrink-0">
-		<Avatar.Fallback class="text-[13px] font-semibold">{initials}</Avatar.Fallback>
-	</Avatar.Root>
-{/snippet}
-
 <Sidebar.Menu>
 	<Sidebar.MenuItem>
 		<DropdownMenu.Root onOpenChange={(open) => open && (isConfirmingSignOut = false)}>
@@ -55,13 +43,13 @@
 					<Sidebar.MenuButton
 						{...props}
 						size="lg"
-						aria-label={m.shell_account_menu({ name: ACCOUNT.name })}
-						tooltipContent={ACCOUNT.name}
+						aria-label={m.shell_account_menu({ name: ACCOUNT.displayName })}
+						tooltipContent={ACCOUNT.displayName}
 						class="{FOOTER_BUTTON_CLASS} gap-3 rounded-[14px] px-1.5 group-data-[collapsible=icon]:h-12! group-data-[collapsible=icon]:w-10!"
 					>
-						{@render avatar()}
+						<PersonAvatar person={ACCOUNT} class="size-9 min-w-9" />
 						<span class="min-w-0 flex-1 text-start group-data-[collapsible=icon]:hidden">
-							<span class="block truncate text-[13px] font-semibold">{ACCOUNT.name}</span>
+							<span class="block truncate text-[13px] font-semibold">{ACCOUNT.displayName}</span>
 							<span class="block truncate text-[11px] opacity-60">{ACCOUNT.email}</span>
 						</span>
 					</Sidebar.MenuButton>
@@ -94,9 +82,9 @@
 					</div>
 				{:else}
 					<div class="flex items-center gap-3 px-2.5 pt-2 pb-2">
-						{@render avatar()}
+						<PersonAvatar person={ACCOUNT} class="size-9 min-w-9" />
 						<span class="min-w-0">
-							<span class="block truncate text-sm font-bold">{ACCOUNT.name}</span>
+							<span class="block truncate text-sm font-bold">{ACCOUNT.displayName}</span>
 							<span class="block truncate text-xs text-muted">{ACCOUNT.email}</span>
 						</span>
 					</div>
