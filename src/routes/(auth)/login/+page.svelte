@@ -106,7 +106,7 @@
 	}
 </script>
 
-<Card.Root class="w-full max-w-md rounded-xl border border-border">
+<Card.Root class="w-full max-w-lg rounded-xl border border-border shadow-2xl shadow-black/40">
 	<Card.Header class="text-center">
 		<Card.Title class="text-2xl font-bold">{m.auth_login_title()}</Card.Title>
 		<Card.Description>{m.auth_login_subtitle()}</Card.Description>

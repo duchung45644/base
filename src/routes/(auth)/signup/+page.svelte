@@ -111,7 +111,7 @@
 </script>
 
 <Card.Root
-	class="w-full max-w-md rounded-xl border border-border shadow-2xl shadow-black/40 [--card-spacing:--spacing(4)]"
+	class="w-full max-w-lg rounded-xl border border-border shadow-2xl shadow-black/40 [--card-spacing:--spacing(4)]"
 >
 	<Card.Header class="text-center">
 		<Card.Title class="text-2xl font-bold">{m.auth_signup_title()}</Card.Title>
@@ -128,7 +128,7 @@
 		<Card.Content>
 			<AuthTabs active="signup" {next} />
 			<div
-				class="mt-2.5 flex items-start gap-2.5 rounded-lg border border-accent/40 bg-accent-soft p-2.5 text-xs leading-5 text-link"
+				class="mt-3 flex items-start gap-2.5 rounded-lg border border-accent/40 bg-accent-soft p-2.5 text-xs leading-5 text-link"
 			>
 				<SparklesIcon aria-hidden="true" class="mt-0.5 size-4 shrink-0" />
 				<p class="text-pretty">
@@ -137,7 +137,7 @@
 					</strong>{m.auth_signup_banner_after()}
 				</p>
 			</div>
-			<form class="mt-2.5 flex flex-col gap-2" onsubmit={handleSubmit}>
+			<form class="mt-3 flex flex-col gap-3" onsubmit={handleSubmit}>
 				<div class="grid grid-cols-2 gap-3">
 					<FormField label={m.auth_family_name()} required>
 						{#snippet children(control)}
