@@ -14,7 +14,7 @@
 	// The old app's rows: 22 px icons, a wide pill that is a blue gradient when current (a 40 px
 	// circle in mini), and the same row height whether or not the label shows.
 	const NAV_BUTTON_CLASS =
-		'transition-[width,height,margin,border-radius,box-shadow,background-color] duration-300 ease-in-out h-11 gap-3 rounded-[18px] px-3 text-[15px] font-normal [&_svg]:size-[22px] group-data-[collapsible=icon]:ms-[3.5px] group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:rounded-full data-active:bg-linear-to-r data-active:from-accent data-active:to-[color-mix(in_oklab,var(--accent),black_35%)] data-active:text-accent-foreground data-active:shadow-lg data-active:shadow-accent/30';
+		'transition-[width,height,margin,padding,gap,border-radius,box-shadow,background-color] duration-300 ease-in-out h-11 gap-3 rounded-[18px] px-3 text-[15px] font-normal [&_svg]:size-[22px] group-data-[collapsible=icon]:ms-[3.5px] group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-[9px]! group-data-[collapsible=icon]:rounded-full data-active:bg-linear-to-r data-active:from-accent data-active:to-[color-mix(in_oklab,var(--accent),black_35%)] data-active:text-accent-foreground data-active:shadow-lg data-active:shadow-accent/30';
 
 	// The label folds away (width and opacity) instead of switching off, and stays in the page for
 	// screen readers: a link keeps its name while the sidebar is mini.
