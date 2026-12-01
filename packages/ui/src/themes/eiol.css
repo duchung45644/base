@@ -100,8 +100,9 @@
 	color: var(--accent);
 }
 
-/* The input inside a group draws its own 2px ring on :focus; the group's edge replaces it. */
-[data-ui-theme='eiol'] .input-group__input:focus {
+/* The input inside a group draws its own 2px ring on :focus; the group's edge replaces it. Not
+   while autofilled: there the same box-shadow is the cover that hides the browser's light paint. */
+[data-ui-theme='eiol'] .input-group__input:focus:not(:-webkit-autofill):not(:autofill) {
 	box-shadow: none;
 }
 
