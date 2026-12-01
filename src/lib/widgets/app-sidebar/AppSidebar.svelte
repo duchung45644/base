@@ -32,7 +32,7 @@
 	collapsible="icon"
 	class="dark text-surface-foreground **:data-[slot=sidebar-inner]:bg-(image:--sidebar-bg) **:data-[slot=sidebar-inner]:bg-cover **:data-[slot=sidebar-inner]:bg-center"
 >
-	<Sidebar.Header>
+	<Sidebar.Header class="overflow-hidden">
 		<SidebarBrand />
 	</Sidebar.Header>
 
