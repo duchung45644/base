@@ -4,10 +4,10 @@
 </script>
 
 <footer
-	class="relative flex flex-wrap items-center justify-center gap-x-8 gap-y-2 border-t border-border px-4 py-4 text-sm text-muted md:px-10"
+	class="relative flex flex-wrap items-center justify-between gap-4 border-t border-border px-4 py-4 text-sm text-muted md:px-10"
 >
 	<span>{m.auth_footer_copyright({ year: new Date().getFullYear() })}</span>
-	<nav class="flex flex-wrap justify-center gap-4">
+	<nav class="flex flex-wrap gap-4">
 		<a href={PUBLIC_SITE_PATHS.privacy} rel="external" class="hover:text-foreground">
 			{m.auth_footer_privacy()}
 		</a>
