@@ -25,26 +25,27 @@
 	--auth-backdrop: url('./lib/assets/auth/login-background.webp');
 }
 
-/* Scrollbars: only the thumb, no track and no arrow buttons at the ends, and only while the box
-   scrolls (.is-scrolling, set by core/scrollbar/scrollbarFade.ts).
-   `scrollbar-width: revert`, not `thin` or `auto`: declaring scrollbar-width (any value) makes
-   Chrome switch to its standardised scrollbar with two arrow buttons that no pseudo-element can
-   hide. `revert` keeps the engine on the legacy branch that obeys the ::-webkit-scrollbar rules
-   below. Not !important, so a box that wants another behaviour (a utility class) can still win. */
+/* Scrollbars: always shown, only the thumb (no track, no arrow buttons at the ends). A box that
+   should hide its bar while idle takes the class `scrollbar-fade`: the bar then shows only while
+   the box scrolls (.is-scrolling, set by core/scrollbar/scrollbarFade.ts). `scrollbar-none`
+   (HeroUI) hides it for good.
+   `scrollbar-width: revert` and `scrollbar-color: auto`, not `thin` or a colour: declaring either
+   makes Chrome switch to its standardised scrollbar with two arrow buttons that no pseudo-element
+   can hide, and HeroUI sets scrollbar-color on <html>. Back on the legacy branch the
+   ::-webkit-scrollbar rules below apply. Not !important, so a box that wants another behaviour
+   (a utility class) can still win. */
 * {
 	scrollbar-width: revert;
-	/* HeroUI sets scrollbar-color on <html>; any scrollbar-color other than auto brings the
-	   standardised scrollbar (wide, with arrows) back, so it is reset to auto everywhere. */
 	scrollbar-color: auto;
 }
 @supports not selector(::-webkit-scrollbar) {
 	/* Firefox has no ::-webkit-scrollbar and no arrow bug: thin and coloured here. */
 	* {
 		scrollbar-width: thin;
-		scrollbar-color: transparent transparent;
-	}
-	.is-scrolling {
 		scrollbar-color: color-mix(in oklab, var(--foreground) 35%, transparent) transparent;
+	}
+	.scrollbar-fade:not(.is-scrolling) {
+		scrollbar-color: transparent transparent;
 	}
 }
 ::-webkit-scrollbar {
@@ -56,12 +57,12 @@
 	background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-	background-color: transparent;
+	background-color: color-mix(in oklab, var(--foreground) 35%, transparent);
 	border-radius: 4px;
 	transition: background-color 0.15s ease;
 }
-.is-scrolling::-webkit-scrollbar-thumb {
-	background-color: color-mix(in oklab, var(--foreground) 35%, transparent);
+.scrollbar-fade:not(.is-scrolling)::-webkit-scrollbar-thumb {
+	background-color: transparent;
 }
 ::-webkit-scrollbar-button {
 	display: none;

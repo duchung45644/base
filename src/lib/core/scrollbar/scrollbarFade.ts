@@ -1,5 +1,6 @@
-// Scrollbars show only while something scrolls (see `.is-scrolling` in app.css): the class goes
-// on the element that is scrolling and comes off a moment after it stops.
+// Marks the element that is scrolling with `.is-scrolling`, and clears the mark a moment after it
+// stops. Only boxes with the class `scrollbar-fade` use it (app.css): their scrollbar shows while
+// they scroll and hides when idle; every other scrollbar is always shown.
 //
 // The listener sits on `document` in the capture phase: 'scroll' does not bubble, so a bubble
 // listener there would never hear a scroll box deep in the page, while capture sees them all.
