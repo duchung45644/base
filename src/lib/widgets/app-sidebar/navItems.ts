@@ -1,12 +1,13 @@
-import BotIcon from '@lucide/svelte/icons/bot';
+import Building2Icon from '@lucide/svelte/icons/building-2';
 import CalendarIcon from '@lucide/svelte/icons/calendar';
 import CircleCheckBigIcon from '@lucide/svelte/icons/circle-check-big';
-import FileTextIcon from '@lucide/svelte/icons/file-text';
+import FolderIcon from '@lucide/svelte/icons/folder';
 import HouseIcon from '@lucide/svelte/icons/house';
 import MailIcon from '@lucide/svelte/icons/mail';
 import MessageCircleIcon from '@lucide/svelte/icons/message-circle';
 import UsersIcon from '@lucide/svelte/icons/users';
 import VideoIcon from '@lucide/svelte/icons/video';
+import WalletIcon from '@lucide/svelte/icons/wallet';
 import type { Component } from 'svelte';
 import { resolve } from '$app/paths';
 import { m } from '#lib/core/i18n/locale.ts';
@@ -24,8 +25,8 @@ export interface NavItem {
 	exact?: boolean;
 }
 
-// The old app's order (owner, 09/10/2026): Home, Chat, Email, Tasks, Documents, Meetings,
-// Calendar, People, then AI employees. A row without an address is drawn but cannot be opened.
+// The old app's order: Home, Chat, Email, Tasks, Documents, Meetings, Calendar, Contacts,
+// Workspace, Credit wallet. A row without an address is drawn but cannot be opened.
 export const NAV_ITEMS: NavItem[] = [
 	{
 		key: 'home',
@@ -47,11 +48,12 @@ export const NAV_ITEMS: NavItem[] = [
 		icon: CircleCheckBigIcon,
 		route: '/(app)/[workspace]/tasks'
 	},
-	{ key: 'docs', label: () => m.shell_nav_docs(), icon: FileTextIcon, route: null },
+	{ key: 'docs', label: () => m.shell_nav_docs(), icon: FolderIcon, route: null },
 	{ key: 'meeting', label: () => m.shell_nav_meeting(), icon: VideoIcon, route: null },
 	{ key: 'calendar', label: () => m.shell_nav_calendar(), icon: CalendarIcon, route: null },
 	{ key: 'people', label: () => m.shell_nav_people(), icon: UsersIcon, route: null },
-	{ key: 'ai', label: () => m.shell_nav_ai(), icon: BotIcon, route: null }
+	{ key: 'workspace', label: () => m.shell_nav_workspace(), icon: Building2Icon, route: null },
+	{ key: 'credit', label: () => m.shell_nav_credit(), icon: WalletIcon, route: null }
 ];
 
 /** Whether the current address belongs to a row. */

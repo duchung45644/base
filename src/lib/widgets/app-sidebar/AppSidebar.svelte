@@ -3,13 +3,18 @@
 	import ChevronsRightIcon from '@lucide/svelte/icons/chevrons-right';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import logo from '#lib/assets/auth/logo-wing.png';
 	import { m } from '#lib/core/i18n/locale.ts';
 	import { session } from '#lib/core/session/session.svelte.ts';
 	import * as Sidebar from '@eiol/ui/sidebar';
 	import { isNavItemActive, NAV_ITEMS } from './navItems.ts';
 	import { sidebarMode } from './sidebarMode.svelte.ts';
+	import SidebarBrand from './SidebarBrand.svelte';
 	import SidebarWorkspaceMenu from './SidebarWorkspaceMenu.svelte';
+
+	// The old app's rows: 22 px icons, a wide pill that is a blue gradient when current (a 40 px
+	// circle in mini), and the same row height whether or not the label shows.
+	const NAV_BUTTON_CLASS =
+		'h-11 gap-3 rounded-[18px] px-3 text-[15px] font-normal [&_svg]:size-[22px] group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:rounded-full data-active:bg-linear-to-r data-active:from-accent data-active:to-[color-mix(in_oklab,var(--accent),black_35%)] data-active:text-accent-foreground data-active:shadow-lg data-active:shadow-accent/30';
 
 	const workspace = $derived(session.workspace ?? '');
 	const collapseLabel = $derived(
@@ -20,33 +25,23 @@
 <!-- Always dark, as in the old app: the picture behind it is dark in both modes. -->
 <Sidebar.Root
 	collapsible="icon"
-	class="dark text-surface-foreground **:data-[slot=sidebar-inner]:bg-(image:--sidebar-bg) **:data-[slot=sidebar-inner]:bg-cover **:data-[slot=sidebar-inner]:bg-center **:data-[slot=sidebar-inner]:bg-blend-multiply"
+	class="dark text-surface-foreground **:data-[slot=sidebar-inner]:bg-(image:--sidebar-bg) **:data-[slot=sidebar-inner]:bg-cover **:data-[slot=sidebar-inner]:bg-center"
 >
 	<Sidebar.Header>
-		<Sidebar.Menu>
-			<Sidebar.MenuItem>
-				<Sidebar.MenuButton size="lg" tooltipContent="EIOL">
-					{#snippet child({ props })}
-						<a {...props} href={resolve('/(app)/[workspace]', { workspace })}>
-							<img src={logo} alt="" class="size-8 shrink-0 rounded-md" />
-							<span class="text-base font-bold tracking-wide">EIOL</span>
-						</a>
-					{/snippet}
-				</Sidebar.MenuButton>
-			</Sidebar.MenuItem>
-		</Sidebar.Menu>
+		<SidebarBrand />
 	</Sidebar.Header>
 
 	<Sidebar.Content>
 		<Sidebar.Group>
 			<Sidebar.GroupContent>
 				<nav aria-label={m.shell_nav_label()}>
-					<Sidebar.Menu>
+					<Sidebar.Menu class="gap-1">
 						{#each NAV_ITEMS as item (item.key)}
 							<Sidebar.MenuItem>
 								{@const route = item.route}
 								{#if route}
 									<Sidebar.MenuButton
+										class={NAV_BUTTON_CLASS}
 										isActive={isNavItemActive(item, workspace, page.url.pathname)}
 										tooltipContent={item.label()}
 									>
@@ -62,7 +57,11 @@
 										{/snippet}
 									</Sidebar.MenuButton>
 								{:else}
-									<Sidebar.MenuButton aria-disabled="true" title={m.shell_nav_soon()}>
+									<Sidebar.MenuButton
+										class={NAV_BUTTON_CLASS}
+										aria-disabled="true"
+										title={m.shell_nav_soon()}
+									>
 										<item.icon aria-hidden="true" />
 										<span>{item.label()}</span>
 									</Sidebar.MenuButton>

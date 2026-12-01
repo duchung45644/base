@@ -106,13 +106,14 @@
 	"shell_nav_home": "Trang chủ",
 	"shell_nav_chat": "Chat",
 	"shell_nav_email": "Email",
-	"shell_nav_task": "Công việc",
+	"shell_nav_task": "Nhiệm vụ",
 	"shell_nav_docs": "Tài liệu",
 	"shell_nav_meeting": "Cuộc họp",
 	"shell_nav_calendar": "Lịch",
-	"shell_nav_people": "Con người",
-	"shell_nav_ai": "Nhân viên AI",
+	"shell_nav_people": "Danh bạ",
 	"shell_nav_soon": "Sắp có",
 	"shell_sidebar_collapse": "Thu gọn",
-	"shell_sidebar_expand": "Mở rộng"
+	"shell_sidebar_expand": "Mở rộng",
+	"shell_nav_workspace": "Workspace",
+	"shell_nav_credit": "Ví Credit"
 }
