@@ -44,3 +44,22 @@ test('a row without a screen yet is disabled, not a dead link', async ({ page })
 	});
 	await expect(email).toHaveAttribute('aria-disabled', 'true');
 });
+
+test('the account menu offers the language and asks before signing out', async ({ page }) => {
+	await page.getByRole('button', { name: 'Expand' }).click();
+	await page.getByRole('button', { name: /^Account/ }).click();
+	await expect(page.getByRole('menuitemradio', { name: 'English' })).toBeVisible();
+	await page.getByRole('menuitem', { name: 'Sign out' }).click();
+	await expect(page.getByText('Sign out of this account?')).toBeVisible();
+	await page.getByRole('button', { name: 'Cancel' }).click();
+	await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
+});
+
+test('the workspace menu lists the workspaces and marks the current one', async ({ page }) => {
+	await page.getByRole('button', { name: /^Workspace acme/ }).click();
+	await expect(page.getByRole('menuitemradio', { name: 'acme' })).toHaveAttribute(
+		'aria-checked',
+		'true'
+	);
+	await expect(page.getByRole('menuitemradio', { name: 'globex' })).toBeVisible();
+});

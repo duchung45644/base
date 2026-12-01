@@ -115,5 +115,11 @@
 	"shell_sidebar_collapse": "Thu gọn",
 	"shell_sidebar_expand": "Mở rộng",
 	"shell_nav_workspace": "Workspace",
-	"shell_nav_credit": "Ví Credit"
+	"shell_nav_credit": "Ví Credit",
+	"shell_profile": "Hồ sơ",
+	"shell_logout": "Đăng xuất",
+	"shell_logout_confirm": "Đăng xuất khỏi tài khoản này?",
+	"shell_account_menu": "Tài khoản {name}",
+	"shell_workspace_menu": "Workspace {name}",
+	"shell_workspace_members": "{count} thành viên"
 }

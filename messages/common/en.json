@@ -115,5 +115,11 @@
 	"shell_sidebar_collapse": "Collapse",
 	"shell_sidebar_expand": "Expand",
 	"shell_nav_workspace": "Workspace",
-	"shell_nav_credit": "Credit wallet"
+	"shell_nav_credit": "Credit wallet",
+	"shell_profile": "Profile",
+	"shell_logout": "Sign out",
+	"shell_logout_confirm": "Sign out of this account?",
+	"shell_account_menu": "Account {name}",
+	"shell_workspace_menu": "Workspace {name}",
+	"shell_workspace_members": "{count} members"
 }

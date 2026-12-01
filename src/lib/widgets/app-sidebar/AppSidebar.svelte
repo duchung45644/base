@@ -9,6 +9,7 @@
 	import { isNavItemActive, NAV_ITEMS } from './navItems.ts';
 	import { sidebarMode } from './sidebarMode.svelte.ts';
 	import SidebarBrand from './SidebarBrand.svelte';
+	import SidebarAccountMenu from './SidebarAccountMenu.svelte';
 	import SidebarWorkspaceMenu from './SidebarWorkspaceMenu.svelte';
 
 	// The old app's rows: 22 px icons, a wide pill that is a blue gradient when current (a 40 px
@@ -81,6 +82,7 @@
 
 	<Sidebar.Footer>
 		<SidebarWorkspaceMenu />
+		<SidebarAccountMenu />
 		<Sidebar.Separator />
 		<Sidebar.Menu>
 			<Sidebar.MenuItem>
