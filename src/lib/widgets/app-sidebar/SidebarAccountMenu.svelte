@@ -61,7 +61,7 @@
 						size="lg"
 						aria-label={m.shell_account_menu({ name: ACCOUNT.displayName })}
 						tooltipContent={ACCOUNT.displayName}
-						class="{FOOTER_BUTTON_CLASS} gap-3 rounded-[14px] px-1.5 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:rounded-full"
+						class="{FOOTER_BUTTON_CLASS} h-10 gap-3 rounded-[14px] px-1.5 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:rounded-full"
 					>
 						<PersonAvatar person={ACCOUNT} class="size-9 min-w-9" />
 						<span class="min-w-0 flex-1 text-start group-data-[collapsible=icon]:hidden">
