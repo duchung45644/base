@@ -91,7 +91,8 @@
 	box-shadow: none;
 	outline: 1px solid var(--accent);
 	outline-offset: -1px;
-	background-color: color-mix(in oklab, var(--default), var(--foreground) 6%);
+	--input-group-bg: color-mix(in oklab, var(--field-background), var(--foreground) 6%);
+	background-color: var(--input-group-bg);
 }
 
 [data-ui-theme='eiol']
@@ -104,6 +105,7 @@
    while autofilled: there the same box-shadow is the cover that hides the browser's light paint. */
 [data-ui-theme='eiol'] .input-group__input:focus:not(:-webkit-autofill):not(:autofill) {
 	box-shadow: none;
+	background-color: transparent;
 }
 
 /* The old app's sign-in screen had its own dark palette, darker than the app's dark mode; values
