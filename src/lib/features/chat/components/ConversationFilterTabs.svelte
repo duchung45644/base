@@ -22,8 +22,12 @@
 </script>
 
 <Tabs.Root {value} onValueChange={(next) => onChange(next as ConversationFilter)}>
-	<!-- justify-start: a centred row that overflows loses its left end, which cannot be scrolled to. -->
-	<Tabs.List aria-label={m.chat_filter_label()} class="w-full justify-start overflow-x-auto">
+	<!-- justify-start: a centred row that overflows loses its left end, which cannot be scrolled to.
+	     The row scrolls sideways without a bar (the tabs are reached by touch, wheel or Tab), and the right edge fades to show there are more. -->
+	<Tabs.List
+		aria-label={m.chat_filter_label()}
+		class="w-full scrollbar-none justify-start overflow-x-auto overflow-y-hidden"
+	>
 		{#each FILTERS as filter (filter.value)}
 			<Tabs.Trigger value={filter.value}>{filter.label()}</Tabs.Trigger>
 		{/each}

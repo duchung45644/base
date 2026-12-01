@@ -58,7 +58,7 @@
 	</div>
 	<div
 		bind:this={scroller}
-		class="flex-1 overflow-y-auto"
+		class="flex-1 scrollbar-thin overflow-y-auto"
 		aria-busy={list.conversations.isPending || list.isLoadingMore || list.isRefreshing}
 	>
 		{#if list.conversations.isPending}
