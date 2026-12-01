@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 // The filter tabs of the conversation list, through the mock's `filter`. English locale.
-const rows = (page: import('@playwright/test').Page) => page.getByRole('listitem').locator('a');
+const rows = (page: import('@playwright/test').Page) =>
+	page.getByRole('main').getByRole('listitem').locator('a');
 const tab = (page: import('@playwright/test').Page, name: string) =>
 	page.getByRole('tab', { name, exact: true });
 
@@ -9,7 +10,7 @@ test.describe('filtering conversations', () => {
 	test.beforeEach(async ({ page }) => {
 		await page.goto('/acme/chat');
 		// Cold server: the first visit compiles the chat routes (see chat-list.test.ts).
-		await expect(page.getByRole('list')).toBeVisible({ timeout: 30_000 });
+		await expect(page.getByRole('main').getByRole('list')).toBeVisible({ timeout: 30_000 });
 	});
 
 	test('All is selected at first and every tab is reachable by name', async ({ page }) => {

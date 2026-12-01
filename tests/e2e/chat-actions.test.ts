@@ -3,7 +3,10 @@ import { expect, type Page, test } from '@playwright/test';
 // Pin and read marks from the row menu of the conversation list, through the mock's PATCH.
 // The mock keeps its marks in the page, so every test starts from the seed. English locale.
 const item = (page: Page, name: string) =>
-	page.getByRole('listitem').filter({ has: page.getByRole('link', { name: new RegExp(name) }) });
+	page
+		.getByRole('main')
+		.getByRole('listitem')
+		.filter({ has: page.getByRole('link', { name: new RegExp(name) }) });
 
 async function choose(page: Page, name: string, action: string): Promise<void> {
 	const row = item(page, name);
@@ -15,7 +18,7 @@ async function choose(page: Page, name: string, action: string): Promise<void> {
 test.beforeEach(async ({ page }) => {
 	await page.goto('/acme/chat');
 	// Cold server: the first visit compiles the chat routes (see chat-list.test.ts).
-	await expect(page.getByRole('list')).toBeVisible({ timeout: 30_000 });
+	await expect(page.getByRole('main').getByRole('list')).toBeVisible({ timeout: 30_000 });
 });
 
 test('pinning a conversation shows its pin and lifts it to the top', async ({ page }) => {
@@ -24,7 +27,7 @@ test('pinning a conversation shows its pin and lifts it to the top', async ({ pa
 		timeout: 15_000
 	});
 	// Pinned conversations lead; the new pin is newer than the three AI pins.
-	await expect(page.getByRole('listitem').first()).toContainText('Nhóm sản phẩm');
+	await expect(page.getByRole('main').getByRole('listitem').first()).toContainText('Nhóm sản phẩm');
 });
 
 test('unpinning takes the pin away', async ({ page }) => {

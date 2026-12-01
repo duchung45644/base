@@ -9,7 +9,9 @@
 	import { session } from '#lib/core/session/session.svelte.ts';
 	import { registerCalendarEvents } from '#lib/features/calendar/index.ts';
 	import { registerTaskEvents } from '#lib/features/task/index.ts';
-	import { AppHeader } from '#lib/widgets/app-header/index.ts';
+	import sidebarBackground from '#lib/assets/app/sidebar-bg.webp';
+	import { AppSidebar, sidebarMode } from '#lib/widgets/app-sidebar/index.ts';
+	import * as Sidebar from '@eiol/ui/sidebar';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -29,8 +31,10 @@
 				const { startMockBackend } = await import('../../mocks/browser.ts');
 				await startMockBackend();
 			}
-			if (await bootAuth(goToLogin)) status = 'ready';
-			else goToLogin();
+			if (await bootAuth(goToLogin)) {
+				status = 'ready';
+				void sidebarMode.restore();
+			} else goToLogin();
 		})();
 		return () => unregister.forEach((stop) => stop());
 	});
@@ -40,9 +44,17 @@
 	{#if status === 'booting'}
 		<p class="p-4 text-muted">{m.app_starting()}</p>
 	{:else}
-		<AppHeader />
-		{#key session.workspace}
-			{@render children()}
-		{/key}
+		<Sidebar.Provider
+			open={sidebarMode.isExpanded}
+			onOpenChange={(open) => sidebarMode.set(open ? 'expanded' : 'mini')}
+			style="--sidebar-width: 250px; --sidebar-width-icon: 64px; --sidebar-bg: url({sidebarBackground});"
+		>
+			<AppSidebar />
+			<main class="min-w-0 flex-1">
+				{#key session.workspace}
+					{@render children()}
+				{/key}
+			</main>
+		</Sidebar.Provider>
 	{/if}
 </QueryClientProvider>

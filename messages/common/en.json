@@ -101,5 +101,18 @@
 	"common_add_tag": "Add a tag",
 	"common_remove_tag": "Remove {tag}",
 	"common_unread": "Unread",
-	"common_mark_as_read": "Mark as read"
+	"common_mark_as_read": "Mark as read",
+	"shell_nav_label": "Main navigation",
+	"shell_nav_home": "Home",
+	"shell_nav_chat": "Chat",
+	"shell_nav_email": "Email",
+	"shell_nav_task": "Tasks",
+	"shell_nav_docs": "Documents",
+	"shell_nav_meeting": "Meetings",
+	"shell_nav_calendar": "Calendar",
+	"shell_nav_people": "People",
+	"shell_nav_ai": "AI employees",
+	"shell_nav_soon": "Coming soon",
+	"shell_sidebar_collapse": "Collapse",
+	"shell_sidebar_expand": "Expand"
 }

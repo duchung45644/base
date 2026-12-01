@@ -8,6 +8,7 @@ const rowOf = (page: import('@playwright/test').Page, name: string) =>
 /** The list's scroll box is the parent of the <ul>. */
 const scrollListToEnd = (page: import('@playwright/test').Page) =>
 	page
+		.getByRole('main')
 		.getByRole('list')
 		.locator('xpath=..')
 		.evaluate((box) => box.scrollTo(0, box.scrollHeight));
@@ -17,11 +18,12 @@ test.describe('a workspace with conversations', () => {
 		await page.goto('/acme/chat');
 		// The first visit compiles the chat routes and re-optimises dependencies (up to ~20 s on a
 		// cold server), which is longer than the default 5 s expectation.
-		await expect(page.getByRole('list')).toBeVisible({ timeout: 30_000 });
+		await expect(page.getByRole('main').getByRole('list')).toBeVisible({ timeout: 30_000 });
 	});
 
 	test('pinned conversations come first, then the newest activity', async ({ page }) => {
 		const names = await page
+			.getByRole('main')
 			.getByRole('listitem')
 			.locator('a')
 			.evaluateAll((links) => links.map((link) => link.textContent ?? ''));
@@ -73,7 +75,7 @@ test.describe('a workspace with conversations', () => {
 	});
 
 	test('the next page loads when the list is scrolled to its end', async ({ page }) => {
-		const rows = page.getByRole('listitem');
+		const rows = page.getByRole('main').getByRole('listitem');
 		await expect(rows).toHaveCount(30);
 		// Page one ends at group 19; group 20 is still on the server.
 		await expect(rowOf(page, 'Nhóm dự án 20')).toHaveCount(0);
@@ -119,7 +121,7 @@ test('a failed next page keeps the rows and offers Retry, which loads it', async
 	// 'halfway' serves page one, then fails page two and the client's three retries (about 7 s).
 	test.setTimeout(60_000);
 	await page.goto('/halfway/chat');
-	const rows = page.getByRole('listitem');
+	const rows = page.getByRole('main').getByRole('listitem');
 	await expect(rows).toHaveCount(30, { timeout: 30_000 });
 	await scrollListToEnd(page);
 	await expect(page.getByText('Could not load. Open again to retry.')).toBeVisible({

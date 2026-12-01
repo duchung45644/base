@@ -8,7 +8,7 @@ test('a row opens the conversation with its header, day chip and the newest mess
 }) => {
 	await page.goto('/acme/chat');
 	// Cold server: the first visit compiles the chat routes (see chat-list.test.ts).
-	await expect(page.getByRole('list')).toBeVisible({ timeout: 30_000 });
+	await expect(page.getByRole('main').getByRole('list')).toBeVisible({ timeout: 30_000 });
 	await page.getByRole('link', { name: /Nhóm sản phẩm/ }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Nhóm sản phẩm' })).toBeVisible({
 		timeout: 15_000
