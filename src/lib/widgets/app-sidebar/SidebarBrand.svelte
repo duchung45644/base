@@ -7,10 +7,9 @@
 	// The lockup picture is 225 x 93: the wing on the left, the word EIOL beside it, the tagline
 	// laid under the word at the place measured on the picture (the old app's numbers). One layer
 	// does both states: it is scaled down with a transform (the compositor animates it, no layout
-	// per frame) while the frame around it shrinks to 40 px and cuts everything but the wing. The
-	// frame must never be narrower than the picture while the picture is still large: opening, the
-	// frame leads (200 ms, ease-out) and the picture follows; closing, the picture shrinks first
-	// (200 ms) and the frame follows (300 ms, ease-in).
+	// per frame) while the frame around it shrinks to 40 px and cuts everything but the wing. Every
+	// part ends together with the menu rows (300 ms, ease-in-out); the picture's scale starts 90 ms
+	// late when opening, so the frame is never narrower than the picture while it is still large.
 	const ART_W = 225;
 	const ART_H = 93;
 	const LOCKUP_W = 202;
@@ -31,11 +30,11 @@
 				<a
 					{...props}
 					href={resolve('/(app)/[workspace]', { workspace })}
-					class="{props.class} relative block h-(--lockup-h)! w-(--lockup-w)! overflow-hidden transition-[height,width,margin] duration-200 ease-out group-data-[collapsible=icon]:ms-[3.5px] group-data-[collapsible=icon]:h-10! group-data-[collapsible=icon]:w-10! group-data-[collapsible=icon]:duration-300 group-data-[collapsible=icon]:ease-in"
+					class="{props.class} relative block h-(--lockup-h)! w-(--lockup-w)! overflow-hidden transition-[height,width,margin] duration-300 ease-in-out group-data-[collapsible=icon]:ms-[3.5px] group-data-[collapsible=icon]:h-10! group-data-[collapsible=icon]:w-10!"
 					style="--lockup-h: {LOCKUP_H}px; --lockup-w: {LOCKUP_W}px; --mark-scale: {MARK_SCALE};"
 				>
 					<span
-						class="absolute top-0 left-0 block origin-top-left scale-100 transition-transform duration-300 ease-in-out group-data-[collapsible=icon]:scale-(--mark-scale) group-data-[collapsible=icon]:duration-200 group-data-[collapsible=icon]:ease-out"
+						class="absolute top-0 left-0 block origin-top-left scale-100 transition-transform delay-90 duration-210 ease-in-out group-data-[collapsible=icon]:scale-(--mark-scale) group-data-[collapsible=icon]:delay-0"
 						style="width: {LOCKUP_W}px; height: {LOCKUP_H}px;"
 					>
 						<img
