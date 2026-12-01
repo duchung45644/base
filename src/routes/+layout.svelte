@@ -5,6 +5,8 @@
 	import { LazyConfirmHost } from '@eiol/ui/confirm';
 	import { LazyToaster } from '@eiol/ui/sonner';
 	import { setUiText } from '@eiol/ui/text';
+	import { onMount } from 'svelte';
+	import { startScrollbarFade } from '#lib/core/scrollbar/scrollbarFade.ts';
 	import { buildUiText } from './buildUiText.ts';
 	import type { LayoutProps } from './$types';
 
@@ -13,6 +15,8 @@
 	// The design system's own words, in the user's language (buildUiText.ts).
 	// In an effect, so a language change gives the library its words again, with no reload.
 	$effect.pre(() => setUiText(buildUiText()));
+
+	onMount(() => startScrollbarFade());
 </script>
 
 <svelte:head>

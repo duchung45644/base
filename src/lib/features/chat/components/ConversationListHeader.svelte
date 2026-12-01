@@ -70,8 +70,13 @@
 	<div class="flex items-center gap-1">
 		<Tabs.Root value="chat">
 			<Tabs.List variant="line" aria-label={m.chat_sections_label()} class="p-0">
-				<Tabs.Trigger value="chat" class="px-2">{m.chat_tab_chat()}</Tabs.Trigger>
-				<Tabs.Trigger value="contacts" class="px-2" disabled title={m.shell_nav_soon()}>
+				<Tabs.Trigger
+					value="chat"
+					class="px-2 text-subtle after:bg-accent data-[state=active]:font-bold data-[state=active]:text-accent"
+				>
+					{m.chat_tab_chat()}
+				</Tabs.Trigger>
+				<Tabs.Trigger value="contacts" class="px-2 text-subtle" disabled title={m.shell_nav_soon()}>
 					{m.chat_tab_contacts()}
 				</Tabs.Trigger>
 			</Tabs.List>

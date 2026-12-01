@@ -62,8 +62,8 @@
 	const rowClass = $derived(isSelected ? 'bg-accent/10' : 'hover:bg-default');
 </script>
 
-<div class="group relative {rowClass}">
-	<a {href} aria-current={isSelected ? 'page' : undefined} class="flex gap-3 px-4 py-3">
+<div class="group relative mx-2 rounded-2xl {rowClass}">
+	<a {href} aria-current={isSelected ? 'page' : undefined} class="flex gap-3 px-2 py-3">
 		<span class="relative">
 			<PersonAvatar
 				person={{
