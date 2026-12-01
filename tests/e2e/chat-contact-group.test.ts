@@ -25,10 +25,9 @@ test('new group: asks for a name and two people, then creates', async ({ page })
 	await expect(dialog.getByText('Enter a group name')).toBeVisible();
 	await expect(dialog.getByText('Choose at least 2 people')).toBeVisible();
 	await dialog.getByLabel(/Group name/).fill('Product team');
-	await dialog.getByRole('combobox').click();
-	await page.getByRole('option').nth(0).click();
-	await page.getByRole('option').nth(1).click();
-	await page.keyboard.press('Escape');
+	await dialog.getByRole('checkbox', { name: 'Lê Hoa' }).click();
+	await dialog.getByRole('checkbox', { name: 'John Smith' }).click();
+	await expect(dialog.getByText('2 selected')).toBeVisible();
 	await dialog.getByRole('button', { name: 'Create group' }).click();
 	await expect(page.getByText('Group "Product team" was created')).toBeVisible();
 	await expect(dialog).toBeHidden();

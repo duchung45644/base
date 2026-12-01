@@ -9,8 +9,8 @@
 	import * as DropdownMenu from '@eiol/ui/dropdown-menu';
 	import { SearchField } from '@eiol/ui/input-group';
 	import * as Tabs from '@eiol/ui/tabs';
-	import AddContactDialog from './AddContactDialog.svelte';
-	import NewGroupDialog from './NewGroupDialog.svelte';
+	import AddContactDialog from './dialogs/AddContactDialog.svelte';
+	import NewGroupDialog from './dialogs/NewGroupDialog.svelte';
 	import type { ConversationFilter } from '../state/conversationListState.svelte.ts';
 
 	interface Props {

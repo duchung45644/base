@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { m } from '#lib/core/i18n/locale.ts';
-	import { PersonMultiPicker } from '#lib/entities/person/index.ts';
 	import { FormDialog } from '@eiol/ui/form-dialog';
 	import { FormField } from '@eiol/ui/form-field';
 	import { Input } from '@eiol/ui/input';
 	import { toast } from '@eiol/ui/sonner';
+	import GroupMemberPicker from './GroupMemberPicker.svelte';
 
 	// Name a group and choose its members. There is no group endpoint yet, so creating only
 	// confirms (spike); the checks are the real ones.
@@ -55,7 +55,7 @@
 		</FormField>
 		<FormField label={m.chat_group_members()} error={membersError}>
 			{#snippet children(control)}
-				<PersonMultiPicker {...control} bind:value={members} />
+				<GroupMemberPicker {...control} bind:value={members} />
 			{/snippet}
 		</FormField>
 		<p class="text-xs text-muted" aria-live="polite">
