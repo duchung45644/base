@@ -50,9 +50,20 @@ export async function deleteCurrentSession(): Promise<void> {
 	}
 }
 
-/** Sign-up. The answer is the same whether or not the email exists. Codes: WEAK_PASSWORD, RATE_LIMITED. */
-export function createUser(name: string, email: string, password: string): Promise<void> {
-	return post('/api/users', { name, email, password });
+export interface NewUser {
+	/** Family name (Vietnamese "Họ"). */
+	lastName: string;
+	/** Given name (Vietnamese "Tên"). */
+	firstName: string;
+	username: string;
+	phone?: string;
+	email: string;
+	password: string;
+}
+
+/** Sign-up. The answer is the same whether or not the email exists. Codes: WEAK_PASSWORD, USERNAME_TAKEN, RATE_LIMITED. */
+export function createUser(user: NewUser): Promise<void> {
+	return post('/api/users', user);
 }
 
 /** Same answer for any email (no account enumeration). Code: RATE_LIMITED. */

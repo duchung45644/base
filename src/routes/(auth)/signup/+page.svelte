@@ -2,10 +2,9 @@
 	import { tick } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import MailIcon from '@lucide/svelte/icons/mail';
-	import UserIcon from '@lucide/svelte/icons/user';
 	import { ApiError } from '#lib/api/transport/http.ts';
 	import { createUser } from '#lib/core/auth/authApi.ts';
+	import { isStrongPassword } from '#lib/core/auth/passwordRule.ts';
 	import { parseNextPath } from '#lib/core/auth/nextPath.ts';
 	import { formatErrorMessage } from '#lib/core/errors/errorMessage.ts';
 	import { m } from '#lib/core/i18n/locale.ts';
@@ -14,18 +13,17 @@
 	import { Button } from '@eiol/ui/button';
 	import * as Card from '@eiol/ui/card';
 	import { FormField } from '@eiol/ui/form-field';
-	import {
-		InputGroup,
-		InputGroupAddon,
-		InputGroupInput,
-		PasswordInput
-	} from '@eiol/ui/input-group';
+	import { InputGroup, InputGroupInput, PasswordInput } from '@eiol/ui/input-group';
 	import { Spinner } from '@eiol/ui/spinner';
 
 	interface SignupState {
-		name: string;
+		lastName: string;
+		firstName: string;
+		username: string;
+		phone: string;
 		email: string;
 		password: string;
+		confirmPassword: string;
 		capsLock: boolean;
 		isPending: boolean;
 		isDone: boolean;
@@ -33,9 +31,13 @@
 	}
 
 	let form = $state<SignupState>({
-		name: '',
+		lastName: '',
+		firstName: '',
+		username: '',
+		phone: '',
 		email: '',
 		password: '',
+		confirmPassword: '',
 		capsLock: false,
 		isPending: false,
 		isDone: false,
@@ -45,6 +47,17 @@
 
 	const next = $derived(parseNextPath(page.url.searchParams.get('next')));
 	const nextQuery = $derived(next === '/' ? '' : new URLSearchParams({ next }).toString());
+	const isMismatch = $derived(
+		form.confirmPassword !== '' && form.confirmPassword !== form.password
+	);
+	const isComplete = $derived(
+		form.lastName.trim() !== '' &&
+			form.firstName.trim() !== '' &&
+			form.username.trim() !== '' &&
+			form.email !== '' &&
+			form.password !== '' &&
+			form.password === form.confirmPassword
+	);
 	const loginHref = $derived(
 		nextQuery ? resolve(`/(auth)/login?${nextQuery}`) : resolve('/(auth)/login')
 	);
@@ -66,14 +79,27 @@
 	async function handleSubmit(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
 		if (form.isPending) return;
+		if (!isStrongPassword(form.password)) {
+			form.error = { message: m.auth_password_rule_strong(), code: 'WEAK_PASSWORD' };
+			return;
+		}
 		form.isPending = true;
 		form.error = null;
 		try {
-			await createUser(form.name, form.email, form.password);
+			await createUser({
+				lastName: form.lastName.trim(),
+				firstName: form.firstName.trim(),
+				username: form.username.trim(),
+				phone: form.phone.trim() || undefined,
+				email: form.email,
+				password: form.password
+			});
 			form.isDone = true;
 		} catch (error) {
 			if (error instanceof ApiError && error.code === 'WEAK_PASSWORD') {
-				form.error = { message: m.auth_password_rule(), code: error.code };
+				form.error = { message: m.auth_password_rule_strong(), code: error.code };
+			} else if (error instanceof ApiError && error.code === 'USERNAME_TAKEN') {
+				form.error = { message: m.auth_username_taken(), code: error.code };
 			} else {
 				await showError(buildErrorMessage(error), error instanceof ApiError ? error.code : null);
 			}
@@ -86,6 +112,7 @@
 <Card.Root class="w-full max-w-md rounded-xl border border-border">
 	<Card.Header class="text-center">
 		<Card.Title class="text-2xl font-bold">{m.auth_signup_title()}</Card.Title>
+		<Card.Description>{m.auth_signup_subtitle()}</Card.Description>
 	</Card.Header>
 	{#if form.isDone}
 		<Card.Content>
@@ -97,36 +124,85 @@
 	{:else}
 		<Card.Content>
 			<AuthTabs active="signup" {next} />
-			<form class="mt-6 flex flex-col gap-4" onsubmit={handleSubmit}>
-				<FormField label={m.auth_signup_name()} required hideLabel>
+			<p class="mt-4 rounded-lg border border-accent/40 bg-accent-soft p-3 text-sm text-link">
+				{m.auth_signup_banner_before()}<strong>
+					{m.auth_signup_banner_bold()}
+				</strong>{m.auth_signup_banner_after()}
+			</p>
+			<form class="mt-4 flex flex-col gap-4" onsubmit={handleSubmit}>
+				<div class="grid grid-cols-2 gap-3">
+					<FormField label={m.auth_family_name()} required>
+						{#snippet children(control)}
+							<InputGroup>
+								<InputGroupInput
+									{...control}
+									bind:value={form.lastName}
+									name="lastName"
+									placeholder={m.auth_family_name_placeholder()}
+									autocomplete="family-name"
+									required
+								/>
+							</InputGroup>
+						{/snippet}
+					</FormField>
+					<FormField label={m.auth_given_name()} required>
+						{#snippet children(control)}
+							<InputGroup>
+								<InputGroupInput
+									{...control}
+									bind:value={form.firstName}
+									name="firstName"
+									placeholder={m.auth_given_name_placeholder()}
+									autocomplete="given-name"
+									required
+								/>
+							</InputGroup>
+						{/snippet}
+					</FormField>
+				</div>
+				<div class="grid grid-cols-2 gap-3">
+					<FormField
+						label={m.auth_username()}
+						error={form.error?.code === 'USERNAME_TAKEN' ? form.error.message : undefined}
+						required
+					>
+						{#snippet children(control)}
+							<InputGroup>
+								<InputGroupInput
+									{...control}
+									bind:value={form.username}
+									name="username"
+									placeholder={m.auth_username_placeholder()}
+									autocomplete="username"
+									required
+								/>
+							</InputGroup>
+						{/snippet}
+					</FormField>
+					<FormField label={m.auth_phone()}>
+						{#snippet children(control)}
+							<InputGroup>
+								<InputGroupInput
+									{...control}
+									bind:value={form.phone}
+									type="tel"
+									name="phone"
+									placeholder={m.auth_phone_placeholder()}
+									autocomplete="tel"
+								/>
+							</InputGroup>
+						{/snippet}
+					</FormField>
+				</div>
+				<FormField label={m.auth_email()} required>
 					{#snippet children(control)}
 						<InputGroup>
-							<InputGroupAddon>
-								<UserIcon aria-hidden="true" />
-							</InputGroupAddon>
-							<InputGroupInput
-								{...control}
-								bind:value={form.name}
-								name="name"
-								placeholder={m.auth_signup_name()}
-								autocomplete="name"
-								required
-							/>
-						</InputGroup>
-					{/snippet}
-				</FormField>
-				<FormField label={m.auth_email()} required hideLabel>
-					{#snippet children(control)}
-						<InputGroup>
-							<InputGroupAddon>
-								<MailIcon aria-hidden="true" />
-							</InputGroupAddon>
 							<InputGroupInput
 								{...control}
 								bind:value={form.email}
 								type="email"
 								name="email"
-								placeholder={m.auth_email()}
+								placeholder={m.auth_email_placeholder()}
 								autocomplete="email"
 								required
 							/>
@@ -135,20 +211,17 @@
 				</FormField>
 				<FormField
 					label={m.auth_password()}
-					hideLabel
-					description={m.auth_password_rule()}
+					description={m.auth_password_rule_strong()}
 					error={form.error?.code === 'WEAK_PASSWORD' ? form.error.message : undefined}
 					required
 				>
 					{#snippet children(control)}
 						<PasswordInput
-							hasLockIcon
 							{...control}
 							bind:value={form.password}
 							name="password"
-							placeholder={m.auth_password()}
+							placeholder="••••••••"
 							autocomplete="new-password"
-							minlength={8}
 							required
 							onkeydown={(event) => (form.capsLock = isCapsLockOn(event))}
 							onkeyup={(event) => (form.capsLock = isCapsLockOn(event))}
@@ -156,16 +229,26 @@
 						/>
 					{/snippet}
 				</FormField>
-				<div class="flex items-center justify-between gap-4">
-					<span
-						aria-live="polite"
-						class="text-xs text-status-warning"
-						class:invisible={!form.capsLock}
-					>
-						{m.auth_caps_lock()}
-					</span>
-				</div>
-				{#if form.error && form.error.code !== 'WEAK_PASSWORD'}
+				<FormField
+					label={m.auth_confirm_password()}
+					error={isMismatch ? m.auth_password_mismatch() : undefined}
+					required
+				>
+					{#snippet children(control)}
+						<PasswordInput
+							{...control}
+							bind:value={form.confirmPassword}
+							name="confirmPassword"
+							placeholder="••••••••"
+							autocomplete="new-password"
+							required
+						/>
+					{/snippet}
+				</FormField>
+				<span aria-live="polite" class="text-xs text-status-warning" class:sr-only={!form.capsLock}>
+					{m.auth_caps_lock()}
+				</span>
+				{#if form.error && form.error.code !== 'WEAK_PASSWORD' && form.error.code !== 'USERNAME_TAKEN'}
 					<Alert.Root variant="destructive" bind:ref={errorAlert} tabindex={-1}>
 						<Alert.Description>{form.error.message}</Alert.Description>
 					</Alert.Root>
@@ -173,7 +256,7 @@
 				<Button
 					type="submit"
 					class="w-full rounded-md disabled:bg-default disabled:text-subtle disabled:opacity-100"
-					disabled={form.isPending || !form.name || !form.email || !form.password}
+					disabled={form.isPending || !isComplete}
 				>
 					{#if form.isPending}
 						<Spinner aria-hidden="true" />

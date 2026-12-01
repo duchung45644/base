@@ -2,11 +2,16 @@
 // machine codes to messages; these bodies only play the backend contract, so their text is not
 // shown to the user.
 import { http, HttpResponse } from 'msw';
+import { isStrongPassword } from '#lib/core/auth/passwordRule.ts';
 
 interface Credentials {
 	identifier?: string;
 	email?: string;
 	password?: string;
+}
+
+interface NewUserBody extends Credentials {
+	username?: string;
 }
 
 interface TokenConfirmation {
@@ -29,6 +34,7 @@ const DEMO_PASSWORD = 'password123';
 const UNVERIFIED_EMAIL = 'unverified@eiol.dev';
 const LIMITED_EMAIL = 'limited@eiol.dev';
 const MIN_PASSWORD_LENGTH = 8;
+const TAKEN_USERNAMES = ['demo', 'admin'];
 const TAKEN_SLUGS = ['acme', 'globex'];
 
 function errorResponse(
@@ -45,7 +51,7 @@ function emptyResponse(): Response {
 }
 
 function weakPassword(): Response {
-	return errorResponse(422, 'WEAK_PASSWORD', 'Password is too short');
+	return errorResponse(422, 'WEAK_PASSWORD', 'Password does not meet the rule');
 }
 
 async function parseBody<T>(request: Request): Promise<T> {
@@ -73,8 +79,11 @@ export function buildAuthHandlers(tokenFor: () => string) {
 		http.delete('*/api/auth/sessions/current', () => emptyResponse()),
 
 		http.post('*/api/users', async ({ request }) => {
-			const { password } = await parseBody<Credentials>(request);
-			return (password?.length ?? 0) < MIN_PASSWORD_LENGTH ? weakPassword() : emptyResponse();
+			const { username, password } = await parseBody<NewUserBody>(request);
+			if (username && TAKEN_USERNAMES.includes(username.toLowerCase())) {
+				return errorResponse(409, 'USERNAME_TAKEN', 'Username is taken');
+			}
+			return isStrongPassword(password ?? '') ? emptyResponse() : weakPassword();
 		}),
 
 		http.post('*/api/auth/password-resets', () => emptyResponse()),
