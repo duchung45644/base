@@ -1,16 +1,21 @@
 <script lang="ts">
 	import ArchiveIcon from '@lucide/svelte/icons/archive';
+	import BotIcon from '@lucide/svelte/icons/bot';
 	import ListFilterIcon from '@lucide/svelte/icons/list-filter';
+	import MailIcon from '@lucide/svelte/icons/mail';
+	import MessagesSquareIcon from '@lucide/svelte/icons/messages-square';
+	import StarIcon from '@lucide/svelte/icons/star';
 	import Trash2Icon from '@lucide/svelte/icons/trash-2';
 	import UserPlusIcon from '@lucide/svelte/icons/user-plus';
 	import UsersIcon from '@lucide/svelte/icons/users';
 	import { m } from '#lib/core/i18n/locale.ts';
 	import { Button } from '@eiol/ui/button';
+	import { MENU_POPUP, MENU_POPUP_CHECKED, MENU_POPUP_ITEM } from '@eiol/ui/cn';
 	import * as DropdownMenu from '@eiol/ui/dropdown-menu';
 	import { SearchField } from '@eiol/ui/input-group';
 	import * as Tabs from '@eiol/ui/tabs';
-	import AddContactDialog from './AddContactDialog.svelte';
-	import NewGroupDialog from './NewGroupDialog.svelte';
+	import AddContactDialog from './dialogs/AddContactDialog.svelte';
+	import NewGroupDialog from './dialogs/NewGroupDialog.svelte';
 	import type { ConversationFilter } from '../state/conversationListState.svelte.ts';
 
 	interface Props {
@@ -27,12 +32,16 @@
 	// Label functions keep the text tied to the locale, which can change while the list is open.
 	// "Archived" is not here: it has its own button, as in the old app.
 	const FILTERS = [
-		{ value: 'all', label: () => m.chat_filter_all() },
-		{ value: 'unread', label: () => m.chat_filter_unread() },
-		{ value: 'starred', label: () => m.chat_filter_starred() },
-		{ value: 'people', label: () => m.chat_filter_people() },
-		{ value: 'ai', label: () => m.chat_filter_ai() }
-	] as const satisfies ReadonlyArray<{ value: ConversationFilter; label: () => string }>;
+		{ value: 'all', label: () => m.chat_filter_all(), icon: MessagesSquareIcon },
+		{ value: 'unread', label: () => m.chat_filter_unread(), icon: MailIcon },
+		{ value: 'starred', label: () => m.chat_filter_starred(), icon: StarIcon },
+		{ value: 'people', label: () => m.chat_filter_people(), icon: UsersIcon },
+		{ value: 'ai', label: () => m.chat_filter_ai(), icon: BotIcon }
+	] as const satisfies ReadonlyArray<{
+		value: ConversationFilter;
+		label: () => string;
+		icon: typeof UsersIcon;
+	}>;
 
 	// The old list's measures: 32 px buttons, radius 6 beside the search and 9 in the tab bar.
 	const SEARCH_BUTTON_CLASS =
@@ -44,10 +53,6 @@
 	// on the bar's own line (margin-bottom -1 px), not by the library's pseudo-element.
 	const TAB_CLASS =
 		'h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-0 pt-0 pb-1.5 -mb-px text-[14.5px] font-normal text-subtle after:hidden data-[state=active]:border-accent data-[state=active]:font-bold data-[state=active]:text-accent';
-
-	// A menu row: 13 px medium, 12 / 9 px padding; the chosen one is blue and semibold, with no tick.
-	const FILTER_ITEM_CLASS =
-		'rounded-none px-3 py-[9px] text-[13px] font-medium data-[state=checked]:font-semibold data-[state=checked]:text-accent [&>span:last-child]:hidden';
 
 	const isArchivedView = $derived(filter === 'archived');
 	// The old button turns blue once a filter (other than All) is chosen.
@@ -136,16 +141,17 @@
 						</Button>
 					{/snippet}
 				</DropdownMenu.Trigger>
-				<DropdownMenu.Content
-					align="end"
-					class="min-w-[180px] rounded-[10px] border border-foreground/5 p-0 shadow-[0_4px_16px_rgb(0_0_0/0.12)]"
-				>
+				<DropdownMenu.Content align="end" class="{MENU_POPUP} min-w-52">
 					<DropdownMenu.RadioGroup
 						value={isArchivedView ? '' : filter}
 						onValueChange={(next) => onFilterChange(next as ConversationFilter)}
 					>
 						{#each FILTERS as item (item.value)}
-							<DropdownMenu.RadioItem value={item.value} class={FILTER_ITEM_CLASS}>
+							<DropdownMenu.RadioItem
+								value={item.value}
+								class="{MENU_POPUP_ITEM} {MENU_POPUP_CHECKED}"
+							>
+								<item.icon aria-hidden="true" />
 								{item.label()}
 							</DropdownMenu.RadioItem>
 						{/each}
