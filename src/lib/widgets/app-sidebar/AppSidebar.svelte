@@ -14,7 +14,12 @@
 	// The old app's rows: 22 px icons, a wide pill that is a blue gradient when current (a 40 px
 	// circle in mini), and the same row height whether or not the label shows.
 	const NAV_BUTTON_CLASS =
-		'h-11 gap-3 rounded-[18px] px-3 text-[15px] font-normal [&_svg]:size-[22px] group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:rounded-full data-active:bg-linear-to-r data-active:from-accent data-active:to-[color-mix(in_oklab,var(--accent),black_35%)] data-active:text-accent-foreground data-active:shadow-lg data-active:shadow-accent/30';
+		'transition-[width,height,margin,border-radius,box-shadow,background-color] duration-300 ease-in-out h-11 gap-3 rounded-[18px] px-3 text-[15px] font-normal [&_svg]:size-[22px] group-data-[collapsible=icon]:ms-[3.5px] group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:rounded-full data-active:bg-linear-to-r data-active:from-accent data-active:to-[color-mix(in_oklab,var(--accent),black_35%)] data-active:text-accent-foreground data-active:shadow-lg data-active:shadow-accent/30';
+
+	// The label folds away (width and opacity) instead of switching off, and stays in the page for
+	// screen readers: a link keeps its name while the sidebar is mini.
+	const NAV_LABEL_CLASS =
+		'max-w-40 overflow-hidden whitespace-nowrap opacity-100 transition-[max-width,opacity] duration-300 ease-in-out group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:opacity-0';
 
 	const workspace = $derived(session.workspace ?? '');
 	const collapseLabel = $derived(
@@ -52,7 +57,7 @@
 												aria-current={props['data-active'] ? 'page' : undefined}
 											>
 												<item.icon aria-hidden="true" />
-												<span class="group-data-[collapsible=icon]:sr-only">{item.label()}</span>
+												<span class={NAV_LABEL_CLASS}>{item.label()}</span>
 											</a>
 										{/snippet}
 									</Sidebar.MenuButton>
@@ -63,7 +68,7 @@
 										title={m.shell_nav_soon()}
 									>
 										<item.icon aria-hidden="true" />
-										<span class="group-data-[collapsible=icon]:sr-only">{item.label()}</span>
+										<span class={NAV_LABEL_CLASS}>{item.label()}</span>
 									</Sidebar.MenuButton>
 								{/if}
 							</Sidebar.MenuItem>

@@ -10,6 +10,7 @@
 	const ART_W = 225;
 	const ART_H = 93;
 	const LOCKUP_W = 202;
+	const LOCKUP_H = Math.round((LOCKUP_W * ART_H) / ART_W);
 	const MARK_W = 40;
 	const MARK_IMG_W = Math.round((MARK_W * ART_W) / 95);
 	const TAGLINE_LEFT_PERCENT = (95 / ART_W) * 100;
@@ -32,16 +33,17 @@
 					class="{props.class} justify-center overflow-hidden"
 				>
 					<span
-						class="relative block shrink-0 group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10 group-data-[collapsible=icon]:overflow-hidden"
+						class="relative block h-(--lockup-h) w-(--lockup-w) shrink-0 overflow-hidden transition-[width,height] duration-300 ease-in-out group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10"
+						style="--lockup-w: {LOCKUP_W}px; --lockup-h: {LOCKUP_H}px;"
 					>
 						<img
 							src={lockup}
 							alt="EIOL — Enterprise intelligent & Orchestration Layer"
-							class="block w-(--lockup-w) max-w-none object-contain group-data-[collapsible=icon]:w-(--mark-w)"
-							style="--lockup-w: {LOCKUP_W}px; --mark-w: {MARK_IMG_W}px;"
+							class="block w-(--lockup-w) max-w-none object-contain transition-[width] duration-300 ease-in-out group-data-[collapsible=icon]:w-(--mark-w)"
+							style="--mark-w: {MARK_IMG_W}px;"
 						/>
 						<span
-							class="absolute text-[8px] leading-[1.2] font-medium tracking-wide whitespace-nowrap opacity-75 group-data-[collapsible=icon]:hidden"
+							class="absolute text-[8px] leading-[1.2] font-medium tracking-wide whitespace-nowrap opacity-75 transition-opacity duration-300 group-data-[collapsible=icon]:opacity-0"
 							style="left: {TAGLINE_LEFT_PERCENT}%; top: calc({TAGLINE_TOP_PERCENT}% + 1px);"
 						>
 							Enterprise intelligent &amp;<br />Orchestration Layer
