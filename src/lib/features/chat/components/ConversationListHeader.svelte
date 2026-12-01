@@ -29,7 +29,15 @@
 		{ value: 'ai', label: () => m.chat_filter_ai() }
 	] as const satisfies ReadonlyArray<{ value: ConversationFilter; label: () => string }>;
 
+	// The old list's measures: 32 px buttons, radius 6 beside the search and 9 in the tab bar.
+	const SEARCH_BUTTON_CLASS =
+		'size-8 rounded-md text-foreground/75 hover:bg-default hover:text-foreground';
+	const TOOL_BUTTON_CLASS =
+		'size-8 rounded-[9px] text-muted hover:bg-default aria-pressed:bg-accent aria-pressed:text-accent-foreground';
+
 	const isArchivedView = $derived(filter === 'archived');
+	// The old button turns blue once a filter (other than All) is chosen.
+	const isFiltered = $derived(filter !== 'all' && filter !== 'archived');
 	const filterLabel = $derived(
 		isArchivedView
 			? m.chat_filter_archived()
@@ -40,7 +48,7 @@
 <div class="flex flex-col gap-1 px-4 pt-3">
 	<div class="flex items-center gap-1">
 		<SearchField
-			class="min-w-0 flex-1"
+			class="min-w-0 flex-1 [&_.search-field__group]:h-8 [&_.search-field__group]:rounded-md [&_.search-field__group]:bg-default [&_.search-field__input]:text-[13px]"
 			bind:value={query}
 			placeholder={m.chat_search_placeholder()}
 			aria-label={m.chat_search_label()}
@@ -50,6 +58,7 @@
 		<Button
 			variant="ghost"
 			size="icon-sm"
+			class={SEARCH_BUTTON_CLASS}
 			disabled
 			aria-label={m.chat_add_contact()}
 			title={m.shell_nav_soon()}
@@ -59,6 +68,7 @@
 		<Button
 			variant="ghost"
 			size="icon-sm"
+			class={SEARCH_BUTTON_CLASS}
 			disabled
 			aria-label={m.chat_new_group()}
 			title={m.shell_nav_soon()}
@@ -67,25 +77,31 @@
 		</Button>
 	</div>
 
-	<div class="flex items-center gap-1">
+	<div class="-mx-4 flex items-center border-b border-foreground/5 px-[22px] pt-0.5">
 		<Tabs.Root value="chat">
-			<Tabs.List variant="line" aria-label={m.chat_sections_label()} class="p-0">
+			<Tabs.List variant="line" aria-label={m.chat_sections_label()} class="gap-6 p-0">
 				<Tabs.Trigger
 					value="chat"
-					class="px-2 text-subtle after:bg-accent data-[state=active]:font-bold data-[state=active]:text-accent"
+					class="px-0 text-[14.5px] text-subtle after:bg-accent data-[state=active]:font-bold data-[state=active]:text-accent"
 				>
 					{m.chat_tab_chat()}
 				</Tabs.Trigger>
-				<Tabs.Trigger value="contacts" class="px-2 text-subtle" disabled title={m.shell_nav_soon()}>
+				<Tabs.Trigger
+					value="contacts"
+					class="px-0 text-[14.5px] text-subtle"
+					disabled
+					title={m.shell_nav_soon()}
+				>
 					{m.chat_tab_contacts()}
 				</Tabs.Trigger>
 			</Tabs.List>
 		</Tabs.Root>
 
-		<div class="ms-auto flex shrink-0 items-center">
+		<div class="ms-auto flex shrink-0 items-center gap-0.5 pb-1">
 			<Button
 				variant="ghost"
 				size="icon-sm"
+				class={TOOL_BUTTON_CLASS}
 				disabled
 				aria-label={m.chat_trash()}
 				title={m.shell_nav_soon()}
@@ -95,6 +111,7 @@
 			<Button
 				variant="ghost"
 				size="icon-sm"
+				class={TOOL_BUTTON_CLASS}
 				aria-label={m.chat_filter_archived()}
 				aria-pressed={isArchivedView}
 				onclick={() => onFilterChange(isArchivedView ? 'all' : 'archived')}
@@ -108,7 +125,9 @@
 							{...props}
 							variant="ghost"
 							size="sm"
-							class="px-2"
+							class="h-8 gap-1.5 rounded-[9px] px-2.5 {isFiltered
+								? 'bg-accent text-accent-foreground'
+								: 'bg-surface-secondary text-foreground/80 hover:bg-default'}"
 							aria-label={m.chat_filter_label()}
 						>
 							<ListFilterIcon aria-hidden="true" />

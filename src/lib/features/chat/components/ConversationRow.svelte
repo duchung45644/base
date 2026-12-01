@@ -59,7 +59,7 @@
 		})
 	);
 	// The background sits on the wrapper so it covers the area under the menu as well.
-	const rowClass = $derived(isSelected ? 'bg-accent/10' : 'hover:bg-default');
+	const rowClass = $derived(isSelected ? 'bg-accent/10' : 'hover:bg-default/60');
 </script>
 
 <div class="group relative mx-2 rounded-2xl {rowClass}">

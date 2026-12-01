@@ -33,6 +33,9 @@
    below. Not !important, so a box that wants another behaviour (a utility class) can still win. */
 * {
 	scrollbar-width: revert;
+	/* HeroUI sets scrollbar-color on <html>; any scrollbar-color other than auto brings the
+	   standardised scrollbar (wide, with arrows) back, so it is reset to auto everywhere. */
+	scrollbar-color: auto;
 }
 @supports not selector(::-webkit-scrollbar) {
 	/* Firefox has no ::-webkit-scrollbar and no arrow bug: thin and coloured here. */
