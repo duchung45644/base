@@ -6,7 +6,13 @@
 	import { session } from '#lib/core/session/session.svelte.ts';
 	import * as DropdownMenu from '@eiol/ui/dropdown-menu';
 	import * as Sidebar from '@eiol/ui/sidebar';
-	import { FOOTER_BUTTON_CLASS } from './sidebarClasses.ts';
+	import {
+		FOOTER_BUTTON_CLASS,
+		POPUP_CONTENT_CLASS,
+		POPUP_HEADER_CLASS,
+		POPUP_ITEM_CLASS,
+		POPUP_LABEL_CLASS
+	} from './sidebarClasses.ts';
 
 	// Spike only: the list of workspaces and their member counts would come from the backend.
 	const WORKSPACES = [
@@ -54,11 +60,11 @@
 					</Sidebar.MenuButton>
 				{/snippet}
 			</DropdownMenu.Trigger>
-			<DropdownMenu.Content side="top" align="start" class="min-w-64">
-				<div class="flex items-center gap-3 px-2.5 pt-2 pb-2">
+			<DropdownMenu.Content side="top" align="start" class={POPUP_CONTENT_CLASS}>
+				<div class={POPUP_HEADER_CLASS}>
 					<span
 						aria-hidden="true"
-						class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-sm font-bold text-accent-foreground"
+						class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-sm font-bold text-accent-foreground"
 					>
 						{initials}
 					</span>
@@ -71,11 +77,15 @@
 						{/if}
 					</span>
 				</div>
-				<DropdownMenu.Separator />
-				<DropdownMenu.Label>{m.shell_workspace()}</DropdownMenu.Label>
+				<DropdownMenu.Label class={POPUP_LABEL_CLASS}>{m.shell_workspace()}</DropdownMenu.Label>
 				<DropdownMenu.RadioGroup value={workspace} onValueChange={switchWorkspace}>
 					{#each WORKSPACES as item (item.id)}
-						<DropdownMenu.RadioItem value={item.id}>{item.id}</DropdownMenu.RadioItem>
+						<DropdownMenu.RadioItem
+							value={item.id}
+							class="{POPUP_ITEM_CLASS} data-[state=checked]:bg-accent/10 data-[state=checked]:text-accent"
+						>
+							{item.id}
+						</DropdownMenu.RadioItem>
 					{/each}
 				</DropdownMenu.RadioGroup>
 			</DropdownMenu.Content>
