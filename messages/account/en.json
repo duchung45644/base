@@ -18,6 +18,10 @@
 	"account_profile_email_hint": "Used to sign in; it cannot be changed here",
 	"account_profile_preferences": "Preferences",
 	"account_profile_language": "Language",
+	"account_profile_theme": "Theme",
+	"account_profile_theme_light": "Light",
+	"account_profile_theme_dark": "Dark",
+	"account_profile_theme_system": "System",
 	"account_profile_cancel": "Cancel",
 	"account_profile_save": "Save changes",
 	"account_profile_required": "This field is required"

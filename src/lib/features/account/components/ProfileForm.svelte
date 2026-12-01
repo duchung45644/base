@@ -2,9 +2,13 @@
 	import { m } from '#lib/core/i18n/locale.ts';
 	import { PersonAvatar, type Person } from '#lib/entities/person/index.ts';
 	import { LocaleSelect } from '#lib/widgets/locale-select/index.ts';
+	import Monitor from '@lucide/svelte/icons/monitor';
+	import Moon from '@lucide/svelte/icons/moon';
+	import Sun from '@lucide/svelte/icons/sun';
 	import { Button } from '@eiol/ui/button';
 	import { FormField } from '@eiol/ui/form-field';
 	import { Input } from '@eiol/ui/input';
+	import { setMode, userPrefersMode } from '@eiol/ui/theme';
 
 	// Placeholder until the backend has a "who am I" endpoint (same as the sidebar account menu).
 	const PERSON: Person = {
@@ -14,6 +18,12 @@
 		familyName: 'User',
 		email: 'demo@eiol.dev'
 	};
+
+	const MODES = $derived([
+		{ value: 'light', label: m.account_profile_theme_light(), Icon: Sun },
+		{ value: 'dark', label: m.account_profile_theme_dark(), Icon: Moon },
+		{ value: 'system', label: m.account_profile_theme_system(), Icon: Monitor }
+	] as const);
 
 	let familyName = $state(PERSON.familyName ?? '');
 	let givenName = $state(PERSON.givenName ?? '');
@@ -95,6 +105,21 @@
 		<h2 class="text-base font-semibold">{m.account_profile_preferences()}</h2>
 		<FormField label={m.account_profile_language()} group>
 			<LocaleSelect class="w-48" />
+		</FormField>
+		<FormField label={m.account_profile_theme()} group>
+			<div class="flex gap-2" role="group" aria-label={m.account_profile_theme()}>
+				{#each MODES as { value, label, Icon } (value)}
+					<Button
+						type="button"
+						variant={userPrefersMode.current === value ? 'secondary' : 'outline'}
+						aria-pressed={userPrefersMode.current === value}
+						onclick={() => setMode(value)}
+					>
+						<Icon />
+						{label}
+					</Button>
+				{/each}
+			</div>
 		</FormField>
 	</section>
 
