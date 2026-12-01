@@ -6,6 +6,7 @@
 	import { session } from '#lib/core/session/session.svelte.ts';
 	import * as DropdownMenu from '@eiol/ui/dropdown-menu';
 	import * as Sidebar from '@eiol/ui/sidebar';
+	import { FOOTER_BUTTON_CLASS } from './sidebarClasses.ts';
 
 	// Spike only: the list of workspaces and their member counts would come from the backend.
 	const WORKSPACES = [
@@ -33,7 +34,7 @@
 						{...props}
 						aria-label={m.shell_workspace_menu({ name: workspace })}
 						tooltipContent={workspace}
-						class="h-10 gap-2 rounded-xl border border-solid border-border bg-background/55 px-2.5 backdrop-blur-sm transition-none group-data-[collapsible=icon]:ms-[3.5px] group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0! hover:border-foreground/30 hover:bg-background/75"
+						class="{FOOTER_BUTTON_CLASS} h-10 gap-2 rounded-xl border border-solid border-border bg-background/55 px-2.5 backdrop-blur-sm group-data-[collapsible=icon]:size-10! hover:border-foreground/30 hover:bg-background/75"
 					>
 						<span
 							class="min-w-0 flex-1 truncate text-start text-[12.5px] font-semibold group-data-[collapsible=icon]:hidden"

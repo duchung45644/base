@@ -1,11 +1,15 @@
 <script lang="ts">
-	import { getLocale, locales, m, setLocale, type Locale } from '#lib/core/i18n/locale.ts';
+	import {
+		getLocale,
+		LOCALE_NAMES,
+		locales,
+		m,
+		setLocale,
+		type Locale
+	} from '#lib/core/i18n/locale.ts';
 	import * as Select from '@eiol/ui/select';
 
-	// The language switch, shared by the app header and the sign-in screens: a language is named
-	// in its own words, whatever the current language is.
-	const LOCALE_NAMES: Record<Locale, string> = { vi: 'Tiếng Việt', en: 'English' };
-
+	// The language switch of the sign-in screens.
 	interface Props {
 		class?: string;
 	}

@@ -2,16 +2,22 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { deleteCurrentSession } from '#lib/core/auth/authApi.ts';
-	import { getLocale, locales, m, setLocale, type Locale } from '#lib/core/i18n/locale.ts';
+	import {
+		getLocale,
+		LOCALE_NAMES,
+		locales,
+		m,
+		setLocale,
+		type Locale
+	} from '#lib/core/i18n/locale.ts';
 	import * as Avatar from '@eiol/ui/avatar';
 	import { Button } from '@eiol/ui/button';
 	import * as DropdownMenu from '@eiol/ui/dropdown-menu';
 	import * as Sidebar from '@eiol/ui/sidebar';
+	import { FOOTER_BUTTON_CLASS } from './sidebarClasses.ts';
 
 	// Placeholder until the backend has a "who am I" endpoint (name, email, picture).
 	const ACCOUNT = { name: 'Demo User', email: 'demo@eiol.dev' };
-	// A language is named in its own words, whatever the current language is.
-	const LOCALE_NAMES: Record<Locale, string> = { vi: 'Tiếng Việt', en: 'English' };
 
 	const locale = $derived(getLocale());
 	const initials = ACCOUNT.name
@@ -35,6 +41,12 @@
 	}
 </script>
 
+{#snippet avatar()}
+	<Avatar.Root class="size-9 min-w-9 shrink-0">
+		<Avatar.Fallback class="text-[13px] font-semibold">{initials}</Avatar.Fallback>
+	</Avatar.Root>
+{/snippet}
+
 <Sidebar.Menu>
 	<Sidebar.MenuItem>
 		<DropdownMenu.Root onOpenChange={(open) => open && (isConfirmingSignOut = false)}>
@@ -45,11 +57,9 @@
 						size="lg"
 						aria-label={m.shell_account_menu({ name: ACCOUNT.name })}
 						tooltipContent={ACCOUNT.name}
-						class="gap-3 rounded-[14px] px-1.5 transition-none group-data-[collapsible=icon]:ms-[3.5px] group-data-[collapsible=icon]:h-12! group-data-[collapsible=icon]:w-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+						class="{FOOTER_BUTTON_CLASS} gap-3 rounded-[14px] px-1.5 group-data-[collapsible=icon]:h-12! group-data-[collapsible=icon]:w-10!"
 					>
-						<Avatar.Root class="size-9 min-w-9 shrink-0">
-							<Avatar.Fallback class="text-[13px] font-semibold">{initials}</Avatar.Fallback>
-						</Avatar.Root>
+						{@render avatar()}
 						<span class="min-w-0 flex-1 text-start group-data-[collapsible=icon]:hidden">
 							<span class="block truncate text-[13px] font-semibold">{ACCOUNT.name}</span>
 							<span class="block truncate text-[11px] opacity-60">{ACCOUNT.email}</span>
@@ -84,9 +94,7 @@
 					</div>
 				{:else}
 					<div class="flex items-center gap-3 px-2.5 pt-2 pb-2">
-						<Avatar.Root class="size-9 shrink-0">
-							<Avatar.Fallback class="text-[13px] font-semibold">{initials}</Avatar.Fallback>
-						</Avatar.Root>
+						{@render avatar()}
 						<span class="min-w-0">
 							<span class="block truncate text-sm font-bold">{ACCOUNT.name}</span>
 							<span class="block truncate text-xs text-muted">{ACCOUNT.email}</span>

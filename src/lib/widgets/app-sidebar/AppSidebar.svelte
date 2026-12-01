@@ -6,27 +6,23 @@
 	import { m } from '#lib/core/i18n/locale.ts';
 	import { session } from '#lib/core/session/session.svelte.ts';
 	import * as Sidebar from '@eiol/ui/sidebar';
-	import { isNavItemActive, NAV_ITEMS } from './navItems.ts';
+	import { isNavItemActive, NAV_ITEMS, type NavItem } from './navItems.ts';
+	import { FOOTER_BUTTON_CLASS, NAV_BUTTON_CLASS, NAV_LABEL_CLASS } from './sidebarClasses.ts';
 	import { sidebarMode } from './sidebarMode.svelte.ts';
 	import SidebarBrand from './SidebarBrand.svelte';
 	import SidebarAccountMenu from './SidebarAccountMenu.svelte';
 	import SidebarWorkspaceMenu from './SidebarWorkspaceMenu.svelte';
-
-	// The old app's rows: 22 px icons, a wide pill that is a blue gradient when current (a 40 px
-	// circle in mini), and the same row height whether or not the label shows.
-	const NAV_BUTTON_CLASS =
-		'transition-[width,height,margin,padding,gap,border-radius,box-shadow,background-color] duration-300 ease-in-out h-11 gap-3 rounded-[18px] px-3 text-[15px] font-normal [&_svg]:size-[22px] group-data-[collapsible=icon]:ms-[3.5px] group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-[9px]! group-data-[collapsible=icon]:rounded-full data-active:bg-linear-to-r data-active:from-accent data-active:to-[color-mix(in_oklab,var(--accent),black_35%)] data-active:text-accent-foreground data-active:shadow-lg data-active:shadow-accent/30';
-
-	// The label folds away (width and opacity) instead of switching off, and stays in the page for
-	// screen readers: a link keeps its name while the sidebar is mini.
-	const NAV_LABEL_CLASS =
-		'max-w-40 overflow-hidden whitespace-nowrap opacity-100 transition-[max-width,opacity] duration-300 ease-in-out group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:opacity-0';
 
 	const workspace = $derived(session.workspace ?? '');
 	const collapseLabel = $derived(
 		sidebarMode.isExpanded ? m.shell_sidebar_collapse() : m.shell_sidebar_expand()
 	);
 </script>
+
+{#snippet rowContent(item: NavItem)}
+	<item.icon aria-hidden="true" />
+	<span class={NAV_LABEL_CLASS}>{item.label()}</span>
+{/snippet}
 
 <!-- Always dark, as in the old app: the picture behind it is dark in both modes. -->
 <Sidebar.Root
@@ -57,8 +53,7 @@
 												href={resolve(route, { workspace })}
 												aria-current={props['data-active'] ? 'page' : undefined}
 											>
-												<item.icon aria-hidden="true" />
-												<span class={NAV_LABEL_CLASS}>{item.label()}</span>
+												{@render rowContent(item)}
 											</a>
 										{/snippet}
 									</Sidebar.MenuButton>
@@ -68,8 +63,7 @@
 										aria-disabled="true"
 										title={m.shell_nav_soon()}
 									>
-										<item.icon aria-hidden="true" />
-										<span class={NAV_LABEL_CLASS}>{item.label()}</span>
+										{@render rowContent(item)}
 									</Sidebar.MenuButton>
 								{/if}
 							</Sidebar.MenuItem>
@@ -88,7 +82,7 @@
 			<Sidebar.MenuItem>
 				<Sidebar.MenuButton
 					tooltipContent={collapseLabel}
-					class="h-10 transition-none group-data-[collapsible=icon]:ms-[3.5px] group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+					class="{FOOTER_BUTTON_CLASS} h-10 group-data-[collapsible=icon]:size-10!"
 					onclick={() => sidebarMode.toggle()}
 				>
 					{#if sidebarMode.isExpanded}
