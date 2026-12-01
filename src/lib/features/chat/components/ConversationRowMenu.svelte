@@ -37,7 +37,13 @@
 <DropdownMenu>
 	<DropdownMenuTrigger>
 		{#snippet child({ props })}
-			<Button {...props} variant="ghost" size="icon-sm" aria-label={m.chat_row_menu()}>
+			<Button
+				{...props}
+				variant="ghost"
+				size="icon-sm"
+				class="h-5 w-6 rounded text-subtle"
+				aria-label={m.chat_row_menu()}
+			>
 				<Ellipsis class="size-4" aria-hidden="true" />
 			</Button>
 		{/snippet}
