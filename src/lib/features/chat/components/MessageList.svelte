@@ -24,7 +24,9 @@
 
 	let scroller = $state<HTMLElement | null>(null);
 	let older = $state<HTMLElement | null>(null);
-	let jumped = false; // the first page has been scrolled to the newest message
+	let rows = $state<HTMLElement | null>(null);
+	// The first page has been scrolled to the newest message: only now may the top sentinel ask for older pages.
+	let isAtNewest = $state(false);
 	let heightBefore = 0; // scrollHeight when an older page was asked for, 0 when none is pending
 
 	const listHref = $derived(resolve('/(app)/[workspace]/chat', { workspace: getWorkspace() }));
@@ -43,11 +45,20 @@
 		lastWaiting = count;
 	});
 
-	// First page: show the newest message.
+	// First page: show the newest message. The rows' height is only final once they are laid out
+	// (a page that was already cached renders in the same pass as the scroller), so the jump waits
+	// for the list to take a size, and only then may the top sentinel ask for older pages.
 	$effect(() => {
-		if (!scroller || jumped || list.timeline.length === 0) return;
-		scroller.scrollTop = scroller.scrollHeight;
-		jumped = true;
+		if (!scroller || !rows || isAtNewest) return;
+		const box = scroller;
+		const rowsBox = rows;
+		const observer = new ResizeObserver(() => {
+			if (rowsBox.offsetHeight === 0) return;
+			box.scrollTop = box.scrollHeight;
+			isAtNewest = true;
+		});
+		observer.observe(rowsBox);
+		return () => observer.disconnect();
 	});
 
 	// Ask for older messages when the top scrolls near; re-observes after every page.
@@ -55,7 +66,7 @@
 		if (
 			!scroller ||
 			!older ||
-			!jumped ||
+			!isAtNewest ||
 			!list.hasOlder ||
 			list.loadOlderFailed ||
 			list.isLoadingOlder
@@ -135,7 +146,7 @@
 				</div>
 			{/if}
 		</div>
-		<ul class="flex flex-col gap-3">
+		<ul bind:this={rows} class="flex flex-col gap-3">
 			{#each list.timeline as entry (entry.key)}
 				<li>
 					{#if entry.kind === 'day'}

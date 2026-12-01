@@ -6,13 +6,19 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './activeCall.ts';
+export * from './activeCallKind.ts';
 export * from './apiError.ts';
 export * from './apiErrorError.ts';
 export * from './conversation.ts';
 export * from './conversationKind.ts';
 export * from './conversationPage.ts';
 export * from './conversationPreview.ts';
+export * from './conversationPreviewCall.ts';
+export * from './conversationPreviewCallKind.ts';
 export * from './conversationPreviewKind.ts';
+export * from './conversationPreviewSystemEvent.ts';
+export * from './conversationPreviewSystemEventType.ts';
 export * from './createMessageRequest.ts';
 export * from './errorResponse.ts';
 export * from './listConversationsFilter.ts';

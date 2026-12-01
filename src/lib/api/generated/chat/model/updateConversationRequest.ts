@@ -16,4 +16,6 @@ export interface UpdateConversationRequest {
   isUnread?: boolean;
   /** true archives the conversation for the caller, false brings it back. Archiving does not delete anything and does not change the pin or read marks. */
   isArchived?: boolean;
+  /** true mutes notifications for the caller, false turns them back on. */
+  isMuted?: boolean;
 }

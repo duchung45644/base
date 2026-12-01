@@ -11,8 +11,10 @@ const DEFAULT_LIMIT = 30;
 // Per-caller marks and archive flag survive refetches, as they would on the server.
 const overrides = new Map<
 	string,
-	{ isPinned?: boolean; isUnread?: boolean; isArchived?: boolean }
+	{ isPinned?: boolean; isUnread?: boolean; isArchived?: boolean; isMuted?: boolean }
 >();
+// Conversations the caller removed from their own list.
+const removed = new Set<string>();
 
 /** Mock-only workspace whose list fails: the first request and the client's 3 retries. */
 export const OFFLINE_CHAT_WORKSPACE = 'offline';
@@ -74,6 +76,7 @@ function withOverrides(workspace: string, conversation: Conversation): Conversat
 		...conversation,
 		isPinned: change.isPinned ?? conversation.isPinned,
 		isArchived: change.isArchived ?? conversation.isArchived,
+		isMuted: change.isMuted ?? conversation.isMuted,
 		unreadCount
 	};
 }
@@ -84,6 +87,7 @@ function withOverrides(workspace: string, conversation: Conversation): Conversat
  */
 function listConversationsFor(workspace: string): Conversation[] {
 	return buildConversations(Date.now())
+		.filter((conversation) => !removed.has(`${workspace}:${conversation.id}`))
 		.map((conversation) => withOverrides(workspace, conversation))
 		.sort(
 			(a, b) => Number(b.isPinned) - Number(a.isPinned) || b.updatedAt.localeCompare(a.updatedAt)
@@ -230,10 +234,28 @@ export function buildChatHandlers(guard: Guard) {
 					isPinned?: boolean;
 					isUnread?: boolean;
 					isArchived?: boolean;
+					isMuted?: boolean;
 				};
 				const key = `${workspace}:${conversationId}`;
 				overrides.set(key, { ...overrides.get(key), ...change });
 				return HttpResponse.json(withOverrides(workspace, conversation));
+			}
+		),
+		http.delete(
+			'*/api/workspaces/:workspace/conversations/:conversationId',
+			({ request, params }) => {
+				const denied = guard(request, String(params.workspace));
+				if (denied) return denied;
+				const workspace = String(params.workspace);
+				const conversationId = String(params.conversationId);
+				if (!listConversationsFor(workspace).some((item) => item.id === conversationId)) {
+					return HttpResponse.json(
+						{ error: 'NOT_FOUND', message: 'No such conversation' },
+						{ status: 404 }
+					);
+				}
+				removed.add(`${workspace}:${conversationId}`);
+				return new HttpResponse(null, { status: 204 });
 			}
 		)
 	];

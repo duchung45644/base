@@ -70,6 +70,16 @@ export const getGetConversationMockHandler = (overrideResponse?: Conversation | 
   }, options)
 }
 
+export const getDeleteConversationMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspace: string; conversationId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.delete<{ workspace: string; conversationId: string }>('*/api/workspaces/:workspace/conversations/:conversationId', async (info: Parameters<HttpResponseResolver<{ workspace: string; conversationId: string }>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
+      })
+  }, options)
+}
+
 export const getListMessagesMockHandler = (overrideResponse?: MessagePage | ((info: Parameters<HttpResponseResolver<{ workspace: string; conversationId: string }>>[0]) => Promise<MessagePage> | MessagePage), options?: RequestHandlerOptions) => {
   return http.get<{ workspace: string; conversationId: string }>('*/api/workspaces/:workspace/conversations/:conversationId/messages', async (info: Parameters<HttpResponseResolver<{ workspace: string; conversationId: string }>>[0]) => {
 
@@ -97,5 +107,6 @@ export const getChatAPIMock = () => [
   getListConversationsMockHandler(),
   getUpdateConversationMockHandler(),
   getGetConversationMockHandler(),
+  getDeleteConversationMockHandler(),
   getListMessagesMockHandler(),
   getCreateMessageMockHandler()]

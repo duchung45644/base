@@ -37,3 +37,35 @@ export function describePreviewPrefix(
 	if (sender.id === currentUserId) return { kind: 'you' };
 	return conversation.kind === 'group' ? { kind: 'sender', name: sender.displayName } : null;
 }
+
+/** What the preview line shows besides text: a small icon for the kind of message. */
+export type PreviewIcon = 'image' | 'file' | 'voice' | 'call-audio' | 'call-video' | null;
+
+/** The icon of the last message, and whether it is a call the caller missed (drawn red). */
+export function describePreviewIcon(lastMessage: Conversation['lastMessage']): {
+	icon: PreviewIcon;
+	isMissedCall: boolean;
+} {
+	if (!lastMessage) return { icon: null, isMissedCall: false };
+	switch (lastMessage.kind) {
+		case 'image':
+			return { icon: 'image', isMissedCall: false };
+		case 'file':
+			return { icon: 'file', isMissedCall: false };
+		case 'voice':
+			return { icon: 'voice', isMissedCall: false };
+		case 'call':
+			return {
+				icon: lastMessage.call?.kind === 'video' ? 'call-video' : 'call-audio',
+				isMissedCall: lastMessage.call?.isMissed ?? false
+			};
+		default:
+			return { icon: null, isMissedCall: false };
+	}
+}
+
+/** The "5+" of the old badge: counts above the cap are not worth the digits. */
+export const UNREAD_BADGE_CAP = 5;
+export function describeUnreadBadge(count: number): string {
+	return count > UNREAD_BADGE_CAP ? `${UNREAD_BADGE_CAP}+` : String(count);
+}

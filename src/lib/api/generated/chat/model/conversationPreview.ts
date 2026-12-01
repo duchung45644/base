@@ -5,7 +5,9 @@
  * Conversations of one workspace. Slice by slice: the list first; messages, search, filters, pins come with their own slices.
  * OpenAPI spec version: 0.1.0
  */
+import type { ConversationPreviewCall } from './conversationPreviewCall.ts';
 import type { ConversationPreviewKind } from './conversationPreviewKind.ts';
+import type { ConversationPreviewSystemEvent } from './conversationPreviewSystemEvent.ts';
 import type { MessageSender } from './messageSender.ts';
 
 /**
@@ -17,4 +19,8 @@ export interface ConversationPreview {
   text?: string;
   sender: MessageSender;
   sentAt: string;
+  /** Present for kind call. */
+  call?: ConversationPreviewCall;
+  /** Present for kind system: what happened, as data. The app words it. */
+  systemEvent?: ConversationPreviewSystemEvent;
 }

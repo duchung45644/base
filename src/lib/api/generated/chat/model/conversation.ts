@@ -5,6 +5,7 @@
  * Conversations of one workspace. Slice by slice: the list first; messages, search, filters, pins come with their own slices.
  * OpenAPI spec version: 0.1.0
  */
+import type { ActiveCall } from './activeCall.ts';
 import type { ConversationKind } from './conversationKind.ts';
 import type { ConversationPreview } from './conversationPreview.ts';
 
@@ -30,4 +31,21 @@ export interface Conversation {
      * @minimum 1
      */
   memberCount?: number;
+  /** Direct chat only: the other person is outside the workspace. */
+  isExternal?: boolean;
+  /** Direct chat only: the other person is online now. */
+  isOnline?: boolean;
+  /** The caller muted notifications for this conversation. */
+  isMuted?: boolean;
+  /**
+     * Unread messages that name the caller.
+     * @minimum 0
+     */
+  unreadMentionCount?: number;
+  activeCall?: ActiveCall;
+  /**
+     * Group only: pictures of up to four members, for the mosaic avatar. Absent when none has a picture.
+     * @maxItems 4
+     */
+  memberAvatarUrls?: string[];
 }

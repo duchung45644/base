@@ -34,6 +34,6 @@
 			conversationName={list.conversation.data?.name ?? ''}
 			onRetry={(id) => list.retrySend(id)}
 		/>
-		<MessageComposer onSend={(text) => list.send(text)} />
+		<MessageComposer {conversationId} onSend={(text) => list.send(text)} />
 	{/if}
 </section>

@@ -10,7 +10,7 @@
 		type ConversationChange
 	} from '../state/conversationListState.svelte.ts';
 	import ConversationListHeader from './ConversationListHeader.svelte';
-	import ConversationRow from './ConversationRow.svelte';
+	import ConversationRow from './row/ConversationRow.svelte';
 
 	const list = new ConversationListState();
 	const SKELETON_ROWS = [0, 1, 2, 3, 4, 5];
@@ -20,6 +20,10 @@
 
 	async function applyChange(id: string, change: ConversationChange): Promise<void> {
 		if (!(await list.change(id, change))) toast.error(m.chat_action_failed());
+	}
+
+	async function deleteConversation(id: string): Promise<void> {
+		if (!(await list.delete(id))) toast.error(m.chat_action_failed());
 	}
 
 	$effect(() => list.startClock());
@@ -88,6 +92,8 @@
 							isSelected={conversation.id === page.params.conversationId}
 							now={new Date(list.clockMs)}
 							onChange={(change) => void applyChange(conversation.id, change)}
+							onDelete={() => void deleteConversation(conversation.id)}
+							onPrefetch={() => list.prefetch(conversation.id)}
 						/>
 					</li>
 				{/each}

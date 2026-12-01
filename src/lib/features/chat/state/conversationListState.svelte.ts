@@ -1,6 +1,14 @@
 import { formatErrorMessage } from '../../../core/errors/errorMessage.ts';
-import { type ConversationChange, createUpdateConversationMutation } from '../api/mutations.ts';
-import { type ConversationFilter, createConversationListQuery } from '../api/queries.ts';
+import {
+	type ConversationChange,
+	createDeleteConversationMutation,
+	createUpdateConversationMutation
+} from '../api/mutations.ts';
+import {
+	type ConversationFilter,
+	createConversationListQuery,
+	prefetchMessages
+} from '../api/queries.ts';
 
 export type { ConversationChange, ConversationFilter };
 
@@ -75,6 +83,23 @@ export class ConversationListState {
 		} catch {
 			return false;
 		}
+	}
+
+	private readonly remove = createDeleteConversationMutation();
+
+	/** Removes the conversation from the caller's list. Resolves false when the server refused. */
+	async delete(id: string): Promise<boolean> {
+		try {
+			await this.remove.mutateAsync(id);
+			return true;
+		} catch {
+			return false;
+		}
+	}
+
+	/** The pointer is on a row: warm that conversation's messages. */
+	prefetch(id: string): void {
+		prefetchMessages(id);
 	}
 
 	retry(): void {

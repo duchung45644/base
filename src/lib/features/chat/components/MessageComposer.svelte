@@ -3,14 +3,28 @@
 	import { m } from '#lib/core/i18n/locale.ts';
 	import { Button } from '@eiol/ui/button';
 	import { Textarea } from '@eiol/ui/textarea';
+	import { drafts } from '../state/drafts.svelte.ts';
 
 	interface Props {
+		conversationId: string;
 		onSend: (text: string) => void;
 	}
 
-	let { onSend }: Props = $props();
+	let { conversationId, onSend }: Props = $props();
 
 	let value = $state('');
+	let loadedFor = '';
+
+	// Switching chats loads that chat's draft; after that every keystroke is saved as its draft.
+	$effect(() => {
+		const current = value;
+		if (loadedFor !== conversationId) {
+			loadedFor = conversationId;
+			value = drafts.get(conversationId);
+		} else {
+			drafts.set(conversationId, current);
+		}
+	});
 
 	// An IME is still building a Vietnamese word: Enter commits the candidate, not the message.
 	function onKeydown(event: KeyboardEvent) {

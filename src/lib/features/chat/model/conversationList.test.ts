@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { describeActivityTime, describePreviewPrefix } from './conversationList.ts';
+import {
+	describeActivityTime,
+	describePreviewIcon,
+	describePreviewPrefix,
+	describeUnreadBadge
+} from './conversationList.ts';
 
 const NOW = new Date('2026-11-30T12:00:00Z');
 const minutesAgo = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000);
@@ -63,5 +68,37 @@ describe('describePreviewPrefix', () => {
 			kind: 'sender',
 			name: 'Name lan'
 		});
+	});
+});
+
+describe('describePreviewIcon', () => {
+	const sender = { id: 'u', displayName: 'U' };
+	const at = '2026-01-01T00:00:00Z';
+
+	it('gives media kinds their icon and text none', () => {
+		expect(describePreviewIcon({ kind: 'image', sender, sentAt: at }).icon).toBe('image');
+		expect(describePreviewIcon({ kind: 'voice', sender, sentAt: at }).icon).toBe('voice');
+		expect(describePreviewIcon({ kind: 'text', sender, sentAt: at }).icon).toBeNull();
+		expect(describePreviewIcon(undefined).icon).toBeNull();
+	});
+
+	it('marks a missed call, by kind of call', () => {
+		const call = { kind: 'call', sender, sentAt: at } as const;
+		expect(describePreviewIcon({ ...call, call: { kind: 'video', isMissed: true } })).toEqual({
+			icon: 'call-video',
+			isMissedCall: true
+		});
+		expect(describePreviewIcon({ ...call, call: { kind: 'audio', isMissed: false } })).toEqual({
+			icon: 'call-audio',
+			isMissedCall: false
+		});
+	});
+});
+
+describe('describeUnreadBadge', () => {
+	it('shows the number up to five and "5+" above', () => {
+		expect(describeUnreadBadge(2)).toBe('2');
+		expect(describeUnreadBadge(5)).toBe('5');
+		expect(describeUnreadBadge(6)).toBe('5+');
 	});
 });

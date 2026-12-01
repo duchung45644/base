@@ -13,4 +13,7 @@ export const ConversationPreviewKind = {
   text: 'text',
   image: 'image',
   file: 'file',
+  voice: 'voice',
+  call: 'call',
+  system: 'system',
 } as const;
