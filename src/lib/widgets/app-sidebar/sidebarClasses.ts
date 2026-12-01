@@ -14,13 +14,3 @@ export const NAV_LABEL_CLASS =
 // the axis of the menu circles above (the column is 64 px, the circles 40 px at a 3.5 px offset).
 export const FOOTER_BUTTON_CLASS =
 	'transition-none group-data-[collapsible=icon]:ms-[3.5px] group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!';
-
-// The menus that open from the foot of the sidebar: roomy rows, a soft card for who or where you
-// are, a clear shadow so the panel lifts off the photo behind it.
-export const POPUP_CONTENT_CLASS =
-	'w-72 min-w-72 rounded-2xl p-2 shadow-2xl ring-1 ring-foreground/10';
-export const POPUP_HEADER_CLASS = 'mb-1.5 flex items-center gap-3 rounded-xl bg-default/70 p-3';
-export const POPUP_ITEM_CLASS =
-	'h-10 gap-3 rounded-xl px-3 text-[13px] font-medium [&_svg]:text-muted data-[variant=destructive]:[&_svg]:text-danger data-[variant=destructive]:data-highlighted:bg-danger/10';
-export const POPUP_LABEL_CLASS =
-	'px-3 pt-2 pb-1 text-[11px] font-semibold tracking-wider text-muted uppercase';

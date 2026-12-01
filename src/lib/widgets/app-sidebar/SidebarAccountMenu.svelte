@@ -15,15 +15,16 @@
 	import UserIcon from '@lucide/svelte/icons/user';
 	import { confirm } from '@eiol/ui/confirm';
 	import * as DropdownMenu from '@eiol/ui/dropdown-menu';
+	import {
+		MENU_POPUP,
+		MENU_POPUP_CHECKED,
+		MENU_POPUP_HEADER,
+		MENU_POPUP_ITEM,
+		MENU_POPUP_LABEL
+	} from '@eiol/ui/cn';
 	import * as Sidebar from '@eiol/ui/sidebar';
 	import { PersonAvatar, type Person } from '#lib/entities/person/index.ts';
-	import {
-		FOOTER_BUTTON_CLASS,
-		POPUP_CONTENT_CLASS,
-		POPUP_HEADER_CLASS,
-		POPUP_ITEM_CLASS,
-		POPUP_LABEL_CLASS
-	} from './sidebarClasses.ts';
+	import { FOOTER_BUTTON_CLASS } from './sidebarClasses.ts';
 
 	// Placeholder until the backend has a "who am I" endpoint (name, email, picture).
 	const ACCOUNT: Person = { id: 'me', displayName: 'Demo User', email: 'demo@eiol.dev' };
@@ -71,38 +72,32 @@
 					</Sidebar.MenuButton>
 				{/snippet}
 			</DropdownMenu.Trigger>
-			<DropdownMenu.Content side="top" align="start" class={POPUP_CONTENT_CLASS}>
-				<div class={POPUP_HEADER_CLASS}>
+			<DropdownMenu.Content side="top" align="start" class="{MENU_POPUP} w-72">
+				<div class={MENU_POPUP_HEADER}>
 					<PersonAvatar person={ACCOUNT} class="size-11 min-w-11" />
 					<span class="min-w-0">
 						<span class="block truncate text-sm font-bold">{ACCOUNT.displayName}</span>
 						<span class="block truncate text-xs text-muted">{ACCOUNT.email}</span>
 					</span>
 				</div>
-				<DropdownMenu.Item
-					class={POPUP_ITEM_CLASS}
-					onSelect={() => goto(resolve('/(app)/account'))}
-				>
+				<DropdownMenu.Item class={MENU_POPUP_ITEM} onSelect={() => goto(resolve('/(app)/account'))}>
 					<UserIcon aria-hidden="true" />
 					{m.shell_profile()}
 				</DropdownMenu.Item>
 				<DropdownMenu.Separator class="mx-2 my-1.5" />
-				<DropdownMenu.Label class={POPUP_LABEL_CLASS}>
+				<DropdownMenu.Label class={MENU_POPUP_LABEL}>
 					<LanguagesIcon aria-hidden="true" class="me-1.5 inline size-3.5 align-[-2px]" />
 					{m.shell_language()}
 				</DropdownMenu.Label>
 				<DropdownMenu.RadioGroup value={locale} onValueChange={(next) => setLocale(next as Locale)}>
 					{#each locales as id (id)}
-						<DropdownMenu.RadioItem
-							value={id}
-							class="{POPUP_ITEM_CLASS} data-[state=checked]:bg-accent/10 data-[state=checked]:text-accent"
-						>
+						<DropdownMenu.RadioItem value={id} class="{MENU_POPUP_ITEM} {MENU_POPUP_CHECKED}">
 							{LOCALE_NAMES[id]}
 						</DropdownMenu.RadioItem>
 					{/each}
 				</DropdownMenu.RadioGroup>
 				<DropdownMenu.Separator class="mx-2 my-1.5" />
-				<DropdownMenu.Item variant="destructive" class={POPUP_ITEM_CLASS} onSelect={signOut}>
+				<DropdownMenu.Item variant="destructive" class={MENU_POPUP_ITEM} onSelect={signOut}>
 					<LogOutIcon aria-hidden="true" />
 					{m.shell_logout()}
 				</DropdownMenu.Item>
