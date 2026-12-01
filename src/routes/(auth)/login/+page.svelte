@@ -134,6 +134,7 @@
 			<FormField label={m.auth_password()} required hideLabel>
 				{#snippet children(control)}
 					<PasswordInput
+						hasLockIcon
 						{...control}
 						bind:value={form.password}
 						name="password"

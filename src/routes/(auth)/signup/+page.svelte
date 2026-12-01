@@ -142,6 +142,7 @@
 				>
 					{#snippet children(control)}
 						<PasswordInput
+							hasLockIcon
 							{...control}
 							bind:value={form.password}
 							name="password"

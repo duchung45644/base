@@ -1,19 +1,24 @@
 <script lang="ts">
 	import EyeIcon from '@lucide/svelte/icons/eye';
 	import EyeOffIcon from '@lucide/svelte/icons/eye-off';
+	import LockIcon from '@lucide/svelte/icons/lock';
 	import { cn, type WithElementRef } from '../cn/index.ts';
 	import { uiText } from '../text/uiText.svelte.ts';
 	import type { HTMLInputAttributes } from 'svelte/elements';
+	import InputGroupAddon from './input-group-addon.svelte';
 	import InputGroupButton from './input-group-button.svelte';
 	import Root from './input-group.svelte';
 
 	type Props = WithElementRef<Omit<HTMLInputAttributes, 'value'>, HTMLInputElement> & {
 		value?: string;
+		/** A lock icon before the field, as the other leading-icon fields (email, name) have. */
+		hasLockIcon?: boolean;
 	};
 
 	let {
 		ref = $bindable(null),
 		value = $bindable(''),
+		hasLockIcon = false,
 		class: className,
 		...restProps
 	}: Props = $props();
@@ -29,6 +34,11 @@
      toggle buttons do — a name that also flips would announce the state twice. HeroUI's
      input-group CSS handles the fill and focus ring through :focus-within. -->
 <Root class={cn('input-group--full-width', className)}>
+	{#if hasLockIcon}
+		<InputGroupAddon>
+			<LockIcon aria-hidden="true" />
+		</InputGroupAddon>
+	{/if}
 	<input
 		{...restProps}
 		bind:this={ref}
