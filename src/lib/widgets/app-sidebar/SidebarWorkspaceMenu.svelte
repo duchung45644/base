@@ -40,7 +40,7 @@
 						{...props}
 						aria-label={m.shell_workspace_menu({ name: workspace })}
 						tooltipContent={workspace}
-						class="{FOOTER_BUTTON_CLASS} h-10 gap-2 rounded-xl border border-solid border-border bg-background/55 px-2.5 backdrop-blur-sm group-data-[collapsible=icon]:size-10! hover:border-foreground/30 hover:bg-background/75"
+						class="{FOOTER_BUTTON_CLASS} h-10 gap-2 rounded-xl border border-solid border-border bg-background/55 px-2.5 backdrop-blur-sm group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:rounded-full hover:border-foreground/30 hover:bg-background/75"
 					>
 						<span
 							class="min-w-0 flex-1 truncate text-start text-[12.5px] font-semibold group-data-[collapsible=icon]:hidden"
