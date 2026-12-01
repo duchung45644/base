@@ -86,13 +86,17 @@
 		<Sidebar.Separator />
 		<Sidebar.Menu>
 			<Sidebar.MenuItem>
-				<Sidebar.MenuButton tooltipContent={collapseLabel} onclick={() => sidebarMode.toggle()}>
+				<Sidebar.MenuButton
+					tooltipContent={collapseLabel}
+					class="transition-none group-data-[collapsible=icon]:ms-[3.5px] group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!"
+					onclick={() => sidebarMode.toggle()}
+				>
 					{#if sidebarMode.isExpanded}
 						<ChevronsLeftIcon aria-hidden="true" />
 					{:else}
 						<ChevronsRightIcon aria-hidden="true" />
 					{/if}
-					<span>{collapseLabel}</span>
+					<span class="group-data-[collapsible=icon]:sr-only">{collapseLabel}</span>
 				</Sidebar.MenuButton>
 			</Sidebar.MenuItem>
 		</Sidebar.Menu>
