@@ -75,7 +75,7 @@
 		{#if isGoogleEnabled}
 			<Button
 				variant="outline"
-				class="w-full"
+				class="w-full bg-(--auth-provider-bg)"
 				disabled={isPending}
 				aria-label={buttonStyle === 'icon_only' ? 'Google' : undefined}
 				onclick={() => void signInWith('google')}
@@ -90,7 +90,7 @@
 			{@const name = PROVIDER_NAMES[provider]}
 			<Button
 				variant="outline"
-				class="w-full"
+				class="w-full bg-(--auth-provider-bg)"
 				disabled={isPending}
 				aria-label={buttonStyle === 'icon_only' ? name : undefined}
 				onclick={() => void signInWith(provider)}

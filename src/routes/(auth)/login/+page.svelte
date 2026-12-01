@@ -174,7 +174,7 @@
 			{/if}
 			<Button
 				type="submit"
-				class="w-full rounded-md disabled:bg-default disabled:text-muted disabled:opacity-100"
+				class="w-full rounded-md disabled:bg-default disabled:text-subtle disabled:opacity-100"
 				disabled={form.isPending || !form.identifier || !form.password}
 			>
 				{#if form.isPending}

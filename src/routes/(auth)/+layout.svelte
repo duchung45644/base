@@ -23,7 +23,7 @@
 	});
 </script>
 
-<div class="dark relative flex min-h-dvh flex-col bg-background text-foreground">
+<div data-auth-surface class="dark relative flex min-h-dvh flex-col bg-background text-foreground">
 	<div
 		aria-hidden="true"
 		class="pointer-events-none absolute inset-0 bg-(image:--auth-backdrop) bg-cover bg-center"
