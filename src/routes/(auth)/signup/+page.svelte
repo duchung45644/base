@@ -28,7 +28,8 @@
 		capsLock: boolean;
 		isPending: boolean;
 		isDone: boolean;
-		error: { message: string; code: string | null } | null;
+		/** `field` is the form field the backend named (camelCase), null for a message about the whole form. */
+		error: { message: string; field: string | null } | null;
 	}
 
 	let form = $state<SignupState>({
@@ -70,8 +71,26 @@
 		return formatErrorMessage(error);
 	}
 
-	async function showError(message: string, code: string | null = null): Promise<void> {
-		form.error = { message, code };
+	/** The backend says which field a VALIDATION_FAILED or CONFLICT is about; the message goes under it. */
+	function buildFieldError(error: unknown): NonNullable<SignupState['error']> | null {
+		if (!(error instanceof ApiError) || error.field === null) return null;
+		if (error.code === 'VALIDATION_FAILED') {
+			if (error.field === 'password')
+				return { message: m.auth_password_rule_strong(), field: 'password' };
+			if (error.field === 'phone') return { message: m.auth_phone_invalid(), field: 'phone' };
+			if (error.field === 'username')
+				return { message: m.auth_username_invalid(), field: 'username' };
+		}
+		if (error.code === 'CONFLICT') {
+			if (error.field === 'username')
+				return { message: m.auth_username_taken(), field: 'username' };
+			if (error.field === 'phone') return { message: m.auth_phone_taken(), field: 'phone' };
+		}
+		return null;
+	}
+
+	async function showError(message: string): Promise<void> {
+		form.error = { message, field: null };
 		// The alert is rendered by this state change, so its ref exists only after the tick.
 		await tick();
 		errorAlert?.focus();
@@ -81,7 +100,7 @@
 		event.preventDefault();
 		if (form.isPending) return;
 		if (!isStrongPassword(form.password)) {
-			form.error = { message: m.auth_password_rule_strong(), code: 'WEAK_PASSWORD' };
+			form.error = { message: m.auth_password_rule_strong(), field: 'password' };
 			return;
 		}
 		form.isPending = true;
@@ -97,12 +116,11 @@
 			});
 			form.isDone = true;
 		} catch (error) {
-			if (error instanceof ApiError && error.code === 'WEAK_PASSWORD') {
-				form.error = { message: m.auth_password_rule_strong(), code: error.code };
-			} else if (error instanceof ApiError && error.code === 'USERNAME_TAKEN') {
-				form.error = { message: m.auth_username_taken(), code: error.code };
+			const fieldError = buildFieldError(error);
+			if (fieldError) {
+				form.error = fieldError;
 			} else {
-				await showError(buildErrorMessage(error), error instanceof ApiError ? error.code : null);
+				await showError(buildErrorMessage(error));
 			}
 		} finally {
 			form.isPending = false;
@@ -171,7 +189,7 @@
 				<div class="grid grid-cols-2 gap-3">
 					<FormField
 						label={m.auth_username()}
-						error={form.error?.code === 'USERNAME_TAKEN' ? form.error.message : undefined}
+						error={form.error?.field === 'username' ? form.error.message : undefined}
 						required
 					>
 						{#snippet children(control)}
@@ -187,7 +205,10 @@
 							</InputGroup>
 						{/snippet}
 					</FormField>
-					<FormField label={m.auth_phone()}>
+					<FormField
+						label={m.auth_phone()}
+						error={form.error?.field === 'phone' ? form.error.message : undefined}
+					>
 						{#snippet children(control)}
 							<InputGroup>
 								<InputGroupInput
@@ -220,7 +241,7 @@
 				<div class="grid grid-cols-2 items-start gap-3">
 					<FormField
 						label={m.auth_password()}
-						error={form.error?.code === 'WEAK_PASSWORD' ? form.error.message : undefined}
+						error={form.error?.field === 'password' ? form.error.message : undefined}
 						required
 					>
 						{#snippet children(control)}
@@ -263,7 +284,7 @@
 				<span aria-live="polite" class="text-xs text-status-warning" class:sr-only={!form.capsLock}>
 					{m.auth_caps_lock()}
 				</span>
-				{#if form.error && form.error.code !== 'WEAK_PASSWORD' && form.error.code !== 'USERNAME_TAKEN'}
+				{#if form.error && form.error.field === null}
 					<Alert.Root variant="destructive" bind:ref={errorAlert} tabindex={-1}>
 						<Alert.Description>{form.error.message}</Alert.Description>
 					</Alert.Root>

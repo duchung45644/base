@@ -1,4 +1,5 @@
-import { configureHttp, httpRequestWithCookie } from '../../api/transport/http.ts';
+import { refreshSession } from '../../api/generated/auth/client.ts';
+import { configureHttp } from '../../api/transport/http.ts';
 import {
 	connectRealtime,
 	disconnectRealtime,
@@ -9,20 +10,15 @@ import { queryClient } from '../query/queryClient.ts';
 import { onScopeChange, setAccessToken } from '../session/scope.ts';
 import { session } from '../session/session.svelte.ts';
 
-// Backend contract endpoints. Auth belongs to core, not to a feature, so it uses the
-// transport directly rather than a generated client.
-const REFRESH_URL = '/api/auth/refresh';
+// Auth belongs to core, not to a feature: it uses the generated sign-in client and the transport
+// directly. The realtime path is not part of any spec.
 const REALTIME_PATH = '/api/realtime';
-
-interface TokenResponse {
-	accessToken: string;
-}
 
 // One refresh at a time: parallel 401s share the same in-flight request.
 let refreshing: Promise<string | null> | null = null;
 
 export function refreshAccessToken(): Promise<string | null> {
-	refreshing ??= httpRequestWithCookie<TokenResponse>(REFRESH_URL, { method: 'POST' })
+	refreshing ??= refreshSession()
 		.then(({ accessToken }) => {
 			setAccessToken(accessToken);
 			return accessToken;

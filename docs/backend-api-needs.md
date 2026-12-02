@@ -72,7 +72,7 @@ in `camelCase`. The web app sends no `X-Client-Type` header (or `web`): the refr
 
 ## Errors
 
-`{ error: CODE, message }`. `error` is a code listed in the spec and is what the app translates.
+`{ error: CODE, message, field? }`; `field` names the form field a `VALIDATION_FAILED` or `CONFLICT` is about. `error` is a code listed in the spec and is what the app translates.
 `message` is English, for logs only (item 2).
 
 ## Security every endpoint needs

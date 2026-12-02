@@ -4,7 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { bootAuth } from '#lib/core/auth/auth.ts';
-	import { listMyWorkspaces } from '#lib/core/auth/authApi.ts';
+	import { listMyWorkspaces, setLastUsedWorkspace } from '#lib/core/auth/authApi.ts';
 	import { page } from '$app/state';
 	import { m } from '#lib/core/i18n/locale.ts';
 	import { queryClient } from '#lib/core/query/queryClient.ts';
@@ -47,6 +47,17 @@
 			return false;
 		}
 	}
+
+	// The server keeps the last used workspace (ADR 0020), so it has to be told each time one is
+	// opened. A failure is not shown: the screens of that workspace show their own, and the worst
+	// case is that the next sign-in lands somewhere else.
+	let lastRecordedWorkspace: string | null = null;
+	$effect(() => {
+		const workspace = session.workspace;
+		if (status !== 'ready' || !workspace || workspace === lastRecordedWorkspace) return;
+		lastRecordedWorkspace = workspace;
+		void setLastUsedWorkspace(workspace).catch(() => {});
+	});
 
 	onMount(() => {
 		const unregister = [registerTaskEvents(), registerCalendarEvents()];

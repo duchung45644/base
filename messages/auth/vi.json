@@ -25,7 +25,7 @@
 	"auth_reset_done": "Đã đổi mật khẩu. Các phiên đăng nhập khác đã bị đăng xuất",
 	"auth_link_invalid": "Liên kết không hợp lệ hoặc đã hết hạn",
 	"auth_verify_title": "Xác nhận email",
-	"auth_verify_done": "Email đã được xác nhận",
+	"auth_verify_done": "Email đã được xác nhận. Hãy đăng nhập để tiếp tục.",
 	"auth_verify_pending": "Đang xác nhận…",
 	"auth_verify_resend": "Gửi lại email xác nhận",
 	"auth_oauth_pending": "Đang đăng nhập…",
@@ -67,12 +67,16 @@
 	"auth_given_name": "Tên",
 	"auth_given_name_placeholder": "Văn A",
 	"auth_username": "Username",
-	"auth_username_placeholder": "vd: vana.nguyen",
+	"auth_username_placeholder": "vd: alex-smith",
 	"auth_username_taken": "Username này đã được dùng",
 	"auth_phone": "Số điện thoại",
-	"auth_phone_placeholder": "0912345678",
+	"auth_phone_placeholder": "+84912345678",
 	"auth_email_placeholder": "you@example.com",
 	"auth_confirm_password": "Nhập lại mật khẩu",
 	"auth_password_mismatch": "Mật khẩu nhập lại không khớp",
-	"auth_password_rule_strong": "Mật khẩu 8-64 ký tự, phải có chữ hoa, chữ thường, chữ số và ký tự đặc biệt."
+	"auth_password_rule_strong": "Mật khẩu 8-64 ký tự, phải có chữ hoa, chữ thường, chữ số và ký tự đặc biệt.",
+	"auth_phone_invalid": "Số điện thoại phải có mã quốc gia, ví dụ +84912345678",
+	"auth_phone_taken": "Số điện thoại này đã được dùng",
+	"auth_username_invalid": "Username chỉ gồm chữ thường, chữ số và dấu gạch ngang, ví dụ alex-smith",
+	"auth_verify_sign_in": "Đăng nhập"
 }

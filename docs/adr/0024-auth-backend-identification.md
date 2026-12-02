@@ -28,6 +28,26 @@ The app connects its auth screens only after the matching backend step is done: 
 from the backend's finished `openapi.yaml`, run `npm run gen:api`, replace `authApi.ts` and the auth part of
 `src/mocks/auth.ts`.
 
+## Connected (2026-12-02)
+
+The backend steps are done (identification `dev`). `openapi/auth.json` is the app's view of that contract;
+`npm run gen:api` makes `src/lib/api/generated/auth/`, and `authApi.ts` and the refresh in `auth.ts` call it.
+What changed on the way, so the next reader does not rediscover it:
+
+- **Error codes are SCREAMING_SNAKE** (the backend moved; it had lower case). Conditions that belong to a
+  field arrive as a generic code plus `field`: `VALIDATION_FAILED` + `password`, `CONFLICT` + `username` /
+  `phone` / `slug`. `ApiError` carries `field`; screens read both. There is no `WEAK_PASSWORD`,
+  `USERNAME_TAKEN` or `SLUG_TAKEN` any more.
+- **Confirming an email address does not sign the person in** (204): the page ends on a Sign in button.
+- **"Send a link" calls answer 202 with no body**; the transport accepts a success without a body.
+- **The app calls `PUT /api/me/workspaces/last-used`** each time a workspace is opened (layout `(app)`).
+- **Phone numbers are E.164** (`+84912345678`) and usernames are slugs (`alex-smith`): the placeholders and
+  field errors say so. Local numbers (`09...`) are refused by the backend.
+- `POST /api/workspaces` takes `{ name, slug }` (`type` optional); the backend reserves the same addresses as
+  `slug.ts` (keep the two lists equal).
+- Not covered by the spec: `GET /api/auth/oauth/...` redirect URIs are chosen by the server from its own
+  configuration, so the app sends none.
+
 ## Consequences
 
 - No client-side adapter for casing, paths or token placement. If the backend lacks something, ask for it.

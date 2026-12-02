@@ -40,10 +40,17 @@
 			await confirmPasswordReset(token, password);
 			isDone = true;
 		} catch (error) {
-			if (error instanceof ApiError && error.code === 'TOKEN_INVALID') {
+			if (
+				error instanceof ApiError &&
+				(error.code === 'TOKEN_INVALID' || error.code === 'TOKEN_EXPIRED')
+			) {
 				isLinkInvalid = true;
 				await focusAlert(() => invalidAlert);
-			} else if (error instanceof ApiError && error.code === 'WEAK_PASSWORD') {
+			} else if (
+				error instanceof ApiError &&
+				error.code === 'VALIDATION_FAILED' &&
+				error.field === 'password'
+			) {
 				passwordError = m.auth_password_rule();
 			} else {
 				errorMessage = formatErrorMessage(error);

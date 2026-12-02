@@ -41,17 +41,29 @@ function errorResponse(
 	status: number,
 	code: string,
 	message: string,
-	headers?: Record<string, string>
+	headers?: Record<string, string>,
+	field?: string
 ): Response {
-	return HttpResponse.json({ error: code, message }, { status, headers });
+	return HttpResponse.json({ error: code, message, ...(field && { field }) }, { status, headers });
 }
 
 function emptyResponse(): Response {
 	return new HttpResponse(null, { status: 204 });
 }
 
+/** What the server says to "send a link" calls, whatever the address: 202 and no body. */
+function acceptedResponse(): Response {
+	return new HttpResponse(null, { status: 202 });
+}
+
 function weakPassword(): Response {
-	return errorResponse(422, 'WEAK_PASSWORD', 'Password does not meet the rule');
+	return errorResponse(
+		422,
+		'VALIDATION_FAILED',
+		'Password does not meet the rule',
+		undefined,
+		'password'
+	);
 }
 
 async function parseBody<T>(request: Request): Promise<T> {
@@ -81,12 +93,12 @@ export function buildAuthHandlers(tokenFor: () => string) {
 		http.post('*/api/users', async ({ request }) => {
 			const { username, password } = await parseBody<NewUserBody>(request);
 			if (username && TAKEN_USERNAMES.includes(username.toLowerCase())) {
-				return errorResponse(409, 'USERNAME_TAKEN', 'Username is taken');
+				return errorResponse(409, 'CONFLICT', 'Username is taken', undefined, 'username');
 			}
-			return isStrongPassword(password ?? '') ? emptyResponse() : weakPassword();
+			return isStrongPassword(password ?? '') ? acceptedResponse() : weakPassword();
 		}),
 
-		http.post('*/api/auth/password-resets', () => emptyResponse()),
+		http.post('*/api/auth/password-resets', () => acceptedResponse()),
 
 		http.post('*/api/auth/password-resets/confirm', async ({ request }) => {
 			const { token, password } = await parseBody<ResetConfirmation>(request);
@@ -97,14 +109,15 @@ export function buildAuthHandlers(tokenFor: () => string) {
 
 		http.post('*/api/auth/email-verifications/confirm', async ({ request }) => {
 			const { token } = await parseBody<TokenConfirmation>(request);
-			if (token === 'valid') return HttpResponse.json({ accessToken: tokenFor() });
+			// Confirming does not sign anyone in: the server does not know the password.
+			if (token === 'valid') return emptyResponse();
 			if (token === 'expired') {
 				return errorResponse(400, 'TOKEN_EXPIRED', 'Verification token has expired');
 			}
 			return errorResponse(400, 'TOKEN_INVALID', 'Verification token is invalid');
 		}),
 
-		http.post('*/api/auth/email-verifications', () => emptyResponse()),
+		http.post('*/api/auth/email-verifications', () => acceptedResponse()),
 
 		// What the CMS turned on; Facebook is off so the screen is seen hiding one.
 		http.get('*/api/auth/providers', () =>
@@ -123,7 +136,7 @@ export function buildAuthHandlers(tokenFor: () => string) {
 			if (code === 'mock') {
 				return HttpResponse.json({ accessToken: tokenFor(), next: '/' });
 			}
-			return errorResponse(400, 'OAUTH_FAILED', 'Google sign-in failed');
+			return errorResponse(401, 'INVALID_OR_EXPIRED_STATE', 'State is unknown or used');
 		}),
 
 		http.get('*/api/me/workspaces', () =>
@@ -141,10 +154,12 @@ export function buildAuthHandlers(tokenFor: () => string) {
 			return HttpResponse.json({ available: !TAKEN_SLUGS.includes(slug) });
 		}),
 
+		http.put('*/api/me/workspaces/last-used', () => emptyResponse()),
+
 		http.post('*/api/workspaces', async ({ request }) => {
 			const { name, slug } = await parseBody<WorkspaceDraft>(request);
 			if (!slug || TAKEN_SLUGS.includes(slug)) {
-				return errorResponse(409, 'SLUG_TAKEN', 'Address is taken');
+				return errorResponse(409, 'CONFLICT', 'Address is taken', undefined, 'slug');
 			}
 			return HttpResponse.json({ slug, name: name ?? '' }, { status: 201 });
 		})

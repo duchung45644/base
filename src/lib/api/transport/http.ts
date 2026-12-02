@@ -14,7 +14,9 @@ export class ApiError extends Error {
 		readonly status: number,
 		readonly code: string,
 		/** From the Retry-After header (RATE_LIMITED); null when the server sent none. */
-		readonly retryAfterSeconds: number | null = null
+		readonly retryAfterSeconds: number | null = null,
+		/** The field a VALIDATION_FAILED or CONFLICT is about (camelCase); null for every other code. */
+		readonly field: string | null = null
 	) {
 		super(`${status} ${code}`);
 		this.name = 'ApiError';
@@ -41,7 +43,17 @@ async function parseError(response: Response): Promise<ApiError> {
 			: 'UNKNOWN';
 	// Retry-After is delta-seconds here; the HTTP-date form is not used by our backend.
 	const retryAfter = Number.parseInt(response.headers.get('Retry-After') ?? '', 10);
-	return new ApiError(response.status, code, Number.isNaN(retryAfter) ? null : retryAfter);
+	const field =
+		typeof body === 'object' && body !== null && 'field' in body && typeof body.field === 'string'
+			? body.field
+			: null;
+	return new ApiError(response.status, code, Number.isNaN(retryAfter) ? null : retryAfter, field);
+}
+
+/** A success may carry no body (204, or 202 for "we will email it"); only a body is parsed. */
+async function parseSuccess<T>(response: Response): Promise<T> {
+	const text = response.status === 204 ? '' : await response.text();
+	return (text === '' ? undefined : JSON.parse(text)) as T;
 }
 
 /** Orval mutator: generated functions call this with the spec's url and request init. */
@@ -60,7 +72,7 @@ export async function httpRequest<T>(url: string, init: RequestInit = {}): Promi
 	if (!response.ok) throw await parseError(response);
 
 	// The generic is the spec's success body; the spec is the contract, so it is trusted here.
-	return (response.status === 204 ? undefined : await response.json()) as T;
+	return parseSuccess<T>(response);
 }
 
 /**
@@ -70,5 +82,5 @@ export async function httpRequest<T>(url: string, init: RequestInit = {}): Promi
 export async function httpRequestWithCookie<T>(url: string, init: RequestInit = {}): Promise<T> {
 	const response = await send(url, init, null);
 	if (!response.ok) throw await parseError(response);
-	return (response.status === 204 ? undefined : await response.json()) as T;
+	return parseSuccess<T>(response);
 }

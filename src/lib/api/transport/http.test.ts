@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { ApiError, configureHttp, httpRequest } from './http.ts';
+import { ApiError, configureHttp, httpRequest, httpRequestWithCookie } from './http.ts';
 
 const BASE = 'http://api.test';
 const server = setupServer();
@@ -84,5 +84,43 @@ describe('httpRequest', () => {
 			code: 'RATE_LIMITED',
 			retryAfterSeconds: 30
 		});
+	});
+
+	it('reads the field a VALIDATION_FAILED is about into the error', async () => {
+		server.use(
+			http.post(`${BASE}/thing`, () =>
+				HttpResponse.json(
+					{ error: 'VALIDATION_FAILED', message: 'x', field: 'password' },
+					{ status: 422 }
+				)
+			)
+		);
+		configureHttp({ getToken: () => 't', refresh: vi.fn(), onAuthFail: vi.fn() });
+
+		await expect(httpRequest(`${BASE}/thing`, { method: 'POST' })).rejects.toMatchObject({
+			code: 'VALIDATION_FAILED',
+			field: 'password'
+		});
+	});
+
+	it('has no field for an error that is not about one', async () => {
+		server.use(
+			http.get(`${BASE}/thing`, () =>
+				HttpResponse.json({ error: 'RATE_LIMITED', message: 'x' }, { status: 429 })
+			)
+		);
+		configureHttp({ getToken: () => 't', refresh: vi.fn(), onAuthFail: vi.fn() });
+
+		await expect(httpRequest(`${BASE}/thing`)).rejects.toMatchObject({ field: null });
+	});
+
+	it.each([202, 204])('treats an empty %i answer as success with no body', async (status) => {
+		server.use(http.post(`${BASE}/thing`, () => new HttpResponse(null, { status })));
+		configureHttp({ getToken: () => 't', refresh: vi.fn(), onAuthFail: vi.fn() });
+
+		await expect(httpRequest(`${BASE}/thing`, { method: 'POST' })).resolves.toBeUndefined();
+		await expect(
+			httpRequestWithCookie(`${BASE}/thing`, { method: 'POST' })
+		).resolves.toBeUndefined();
 	});
 });

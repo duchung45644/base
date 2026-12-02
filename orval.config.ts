@@ -17,7 +17,34 @@ const SHARED_OUTPUT = {
 	}
 } as const;
 
+// The auth endpoints carry no bearer token and never retry through refresh (a wrong password is a
+// 401 that must reach the screen), so the default mutator is httpRequestWithCookie. The few that
+// do need the access token name httpRequest below.
+const BEARER_MUTATOR = { path: './src/lib/api/transport/http.ts', name: 'httpRequest' };
+const AUTH_OUTPUT = {
+	...SHARED_OUTPUT,
+	override: {
+		...SHARED_OUTPUT.override,
+		mutator: { path: './src/lib/api/transport/http.ts', name: 'httpRequestWithCookie' },
+		operations: {
+			deleteCurrentSession: { mutator: BEARER_MUTATOR },
+			listMyWorkspaces: { mutator: BEARER_MUTATOR },
+			setLastUsedWorkspace: { mutator: BEARER_MUTATOR },
+			createWorkspace: { mutator: BEARER_MUTATOR },
+			getSlugAvailability: { mutator: BEARER_MUTATOR }
+		}
+	}
+} as const;
+
 export default defineConfig({
+	auth: {
+		input: { target: './openapi/auth.json' },
+		output: {
+			...AUTH_OUTPUT,
+			target: './src/lib/api/generated/auth/client.ts',
+			schemas: './src/lib/api/generated/auth/model'
+		}
+	},
 	task: {
 		input: { target: './openapi/task.json' },
 		output: {
