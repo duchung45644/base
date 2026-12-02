@@ -93,8 +93,8 @@
 		</Button>
 	</div>
 
-	<div class="flex items-center gap-6 border-b border-foreground/5 px-[22px] pt-0.5">
-		<Tabs.Root value="chat" class="self-stretch">
+	<div class="flex items-center gap-4 border-b border-foreground/5 px-[22px] pt-0.5">
+		<Tabs.Root value="chat" class="shrink-0 self-stretch">
 			<Tabs.List variant="line" aria-label={m.chat_sections_label()} class="h-full! gap-6 p-0">
 				<Tabs.Trigger value="chat" class={TAB_CLASS}>{m.chat_tab_chat()}</Tabs.Trigger>
 				<Tabs.Trigger value="contacts" class={TAB_CLASS} disabled title={m.shell_nav_soon()}>
@@ -103,11 +103,12 @@
 			</Tabs.List>
 		</Tabs.Root>
 
-		<div class="ms-auto flex shrink-0 items-center gap-1.5 pb-1">
+		<!-- min-w-0 lets the filter label shrink instead of pushing the button past the panel edge. -->
+		<div class="ms-auto flex min-w-0 items-center gap-1.5 pb-1">
 			<Button
 				variant="ghost"
 				size="icon-sm"
-				class={TOOL_BUTTON_CLASS}
+				class="{TOOL_BUTTON_CLASS} shrink-0"
 				disabled
 				aria-label={m.chat_trash()}
 				title={m.shell_nav_soon()}
@@ -117,7 +118,7 @@
 			<Button
 				variant="ghost"
 				size="icon-sm"
-				class={TOOL_BUTTON_CLASS}
+				class="{TOOL_BUTTON_CLASS} shrink-0"
 				aria-label={m.chat_filter_archived()}
 				aria-pressed={isArchivedView}
 				onclick={() => onFilterChange(isArchivedView ? 'all' : 'archived')}
@@ -131,13 +132,14 @@
 							{...props}
 							variant="ghost"
 							size="sm"
-							class="h-8 gap-1.5 rounded-[9px] px-2.5 [&_svg]:size-3.5 {isFiltered
+							class="h-8 min-w-0 shrink gap-1.5 rounded-[9px] px-2.5 [&_svg]:size-3.5 {isFiltered
 								? 'bg-accent text-accent-foreground hover:bg-accent'
 								: 'bg-surface-secondary text-foreground/80 hover:bg-default'}"
 							aria-label={m.chat_filter_label()}
+							title={filterLabel}
 						>
 							<ListFilterIcon aria-hidden="true" />
-							<span class="max-w-[100px] truncate text-xs font-normal">{filterLabel}</span>
+							<span class="min-w-0 truncate text-xs font-normal">{filterLabel}</span>
 						</Button>
 					{/snippet}
 				</DropdownMenu.Trigger>
