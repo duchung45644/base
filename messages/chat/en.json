@@ -91,5 +91,12 @@
 	"chat_action_delete": "Delete conversation",
 	"chat_delete_title": "Delete this conversation?",
 	"chat_delete_description": "It disappears from your list. Other people keep it.",
-	"chat_delete_confirm": "Delete"
+	"chat_delete_confirm": "Delete",
+	"chat_header_search": "Search in conversation",
+	"chat_header_ai": "AI assistant",
+	"chat_header_translate": "Translate",
+	"chat_header_call": "Voice call",
+	"chat_header_video": "Video call",
+	"chat_header_tasks": "Tasks",
+	"chat_header_info": "Info"
 }

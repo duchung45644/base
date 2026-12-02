@@ -6,7 +6,10 @@
 	// The picture of a conversation, with what is worth knowing before opening it: who it is (AI,
 	// outside the workspace) and whether the person is online. The tag sits on the avatar's corner so
 	// the title row keeps its width.
-	let { conversation }: { conversation: Conversation } = $props();
+	let {
+		conversation,
+		sizeClass = 'size-[38px]'
+	}: { conversation: Conversation; sizeClass?: string } = $props();
 
 	const TAG_CLASS =
 		'pointer-events-none absolute -top-1 -right-1.5 rounded-md bg-accent-soft px-1.5 py-px text-[10.5px] leading-tight font-bold text-accent ring-2 ring-surface';
@@ -18,7 +21,7 @@
 	{#if conversation.kind === 'group' && pictures.length > 1}
 		<!-- A group with pictures: up to four of its members, tiled. -->
 		<span
-			class="grid size-[38px] grid-cols-2 grid-rows-2 overflow-hidden rounded-full bg-default"
+			class="grid {sizeClass} grid-cols-2 grid-rows-2 overflow-hidden rounded-full bg-default"
 			aria-hidden="true"
 		>
 			{#each pictures.slice(0, 4) as url, index (index)}
@@ -32,7 +35,7 @@
 				displayName: conversation.name,
 				avatarUrl: conversation.avatarUrl
 			}}
-			class="size-[38px]"
+			class={sizeClass}
 		/>
 	{/if}
 	{#if conversation.isAi}
