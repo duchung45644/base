@@ -21,7 +21,7 @@
 		{ id: 'globex', members: 5 }
 	];
 
-	const workspace = $derived(session.workspace ?? '');
+	const workspace = $derived(session.navWorkspace ?? '');
 	const current = $derived(WORKSPACES.find((item) => item.id === workspace));
 	const initials = $derived(workspace.slice(0, 2).toUpperCase());
 

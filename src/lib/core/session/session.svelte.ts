@@ -23,6 +23,13 @@ class Session {
 	claims = $derived(this.accessToken ? parseClaims(this.accessToken) : null);
 	/** The workspace from the current route; null when outside a workspace route. */
 	workspace = $state<string | null>(null);
+	/**
+	 * The workspace the shell's own links point to on a route with none (the /account pages belong
+	 * to the person, not a workspace). Chosen at boot from the server's last-used workspace.
+	 */
+	shellWorkspace = $state<string | null>(null);
+	/** What the sidebar links to: the route's workspace, else the shell's. */
+	navWorkspace = $derived(this.workspace ?? this.shellWorkspace);
 }
 
 export const session = new Session();

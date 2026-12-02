@@ -23,7 +23,7 @@
 	const TAGLINE_LEFT_PERCENT = (95 / ART_W) * 100;
 	const TAGLINE_TOP_PERCENT = (69 / ART_H) * 100;
 
-	const workspace = $derived(session.workspace ?? '');
+	const workspace = $derived(session.navWorkspace ?? '');
 </script>
 
 <Sidebar.Menu>

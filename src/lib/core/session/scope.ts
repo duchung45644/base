@@ -29,3 +29,8 @@ export function setWorkspace(workspace: string | null): void {
 	session.workspace = workspace;
 	notifyScopeChange(session.claims);
 }
+
+/** Sets the workspace the shell links to when the route has none. Not a query scope: no notification. */
+export function setShellWorkspace(workspace: string | null): void {
+	session.shellWorkspace = workspace;
+}
