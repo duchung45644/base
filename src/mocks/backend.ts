@@ -97,9 +97,17 @@ function pushTaskUpdated(workspaceId: string, id: string): void {
 	realtime.broadcast(JSON.stringify({ type: 'task.updated', entity: 'task', id, workspaceId }));
 }
 
+// With VITE_API_PROXY set, the sign-in endpoints are served by a real identification service
+// (vite.config.ts); faking them here would answer before the request ever reaches it.
+const useRealAuth = Boolean(import.meta.env.VITE_API_PROXY);
+
 export const handlers = [
-	http.post('*/api/auth/refresh', () => HttpResponse.json({ accessToken: tokenFor() })),
-	...buildAuthHandlers(tokenFor),
+	...(useRealAuth
+		? []
+		: [
+				http.post('*/api/auth/refresh', () => HttpResponse.json({ accessToken: tokenFor() })),
+				...buildAuthHandlers(tokenFor)
+			]),
 
 	...buildChatHandlers((request, workspace) => guardWorkspace(request, { workspace })),
 

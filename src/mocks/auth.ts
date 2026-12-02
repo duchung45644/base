@@ -29,9 +29,11 @@ interface WorkspaceDraft {
 
 const DEMO_EMAIL = 'demo@eiol.dev';
 /** The same demo account by each identifier the sign-in field accepts. */
-const DEMO_IDENTIFIERS = [DEMO_EMAIL, 'demo', '0900000000'];
+const DEMO_IDENTIFIERS = [DEMO_EMAIL, 'demo', '+84900000000'];
 const DEMO_PASSWORD = 'password123';
 const UNVERIFIED_EMAIL = 'unverified@eiol.dev';
+/** The same unconfirmed account by its username, which has no email address to resend to. */
+const UNVERIFIED_USERNAME = 'unverified';
 const LIMITED_EMAIL = 'limited@eiol.dev';
 const MIN_PASSWORD_LENGTH = 8;
 const TAKEN_USERNAMES = ['demo', 'admin'];
@@ -74,7 +76,7 @@ export function buildAuthHandlers(tokenFor: () => string) {
 	return [
 		http.post('*/api/auth/sessions', async ({ request }) => {
 			const { identifier, password } = await parseBody<Credentials>(request);
-			if (identifier === UNVERIFIED_EMAIL) {
+			if (identifier === UNVERIFIED_EMAIL || identifier === UNVERIFIED_USERNAME) {
 				return errorResponse(403, 'EMAIL_NOT_VERIFIED', 'Email is not verified');
 			}
 			if (identifier === LIMITED_EMAIL) {
