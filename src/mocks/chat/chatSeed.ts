@@ -27,6 +27,19 @@ const media = (kind: 'image' | 'file', from: SeedSender, agoMs: number, now: num
 	sentAt: new Date(now - agoMs).toISOString()
 });
 
+const special = (
+	kind: 'voice' | 'call' | 'system',
+	from: SeedSender,
+	agoMs: number,
+	now: number,
+	extra: Partial<NonNullable<Last>> = {}
+): Last => ({ kind, sender: from, sentAt: new Date(now - agoMs).toISOString(), ...extra });
+
+// Tiny inline pictures so the group mosaic has something to draw without any file.
+const swatch = (colour: string): string =>
+	`data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="${colour}"/></svg>`)}`;
+const MOSAIC = ['royalblue', 'seagreen', 'goldenrod', 'firebrick'].map(swatch);
+
 interface Seed {
 	id: string;
 	name: string;
@@ -37,6 +50,7 @@ interface Seed {
 	isPinned?: boolean;
 	isArchived?: boolean;
 	unreadCount?: number;
+	extra?: Partial<Conversation>;
 }
 
 const SEEDS: Seed[] = [
@@ -88,7 +102,8 @@ const SEEDS: Seed[] = [
 		kind: 'group',
 		unreadCount: 2,
 		agoMs: 9 * MINUTE,
-		last: (n) => media('image', sender('u-phong', 'Phong'), 9 * MINUTE, n)
+		last: (n) => media('image', sender('u-phong', 'Phong'), 9 * MINUTE, n),
+		extra: { unreadMentionCount: 1, activeCall: { kind: 'video', participantCount: 3 } }
 	},
 	{
 		id: 'c-feedback',
@@ -96,14 +111,16 @@ const SEEDS: Seed[] = [
 		kind: 'group',
 		agoMs: 19 * MINUTE,
 		last: (n) =>
-			text(sender('u-minh', 'Minh'), 'Mọi người xem giúp mình mục góp ý số 12', 19 * MINUTE, n)
+			text(sender('u-minh', 'Minh'), 'Mọi người xem giúp mình mục góp ý số 12', 19 * MINUTE, n),
+		extra: { isMuted: true, memberAvatarUrls: MOSAIC }
 	},
 	{
 		id: 'c-docs',
 		name: 'Tài liệu',
 		kind: 'direct',
 		agoMs: 2 * HOUR,
-		last: (n) => text(ME, 'Mình đã tải bản mới lên rồi nhé', 2 * HOUR, n)
+		last: (n) => text(ME, 'Mình đã tải bản mới lên rồi nhé', 2 * HOUR, n),
+		extra: { isExternal: true, isOnline: true }
 	},
 	{
 		id: 'c-abc',
@@ -124,7 +141,8 @@ const SEEDS: Seed[] = [
 		kind: 'group',
 		unreadCount: 5,
 		agoMs: 5 * HOUR,
-		last: (n) => media('file', sender('u-phong', 'Phong'), 5 * HOUR, n)
+		last: (n) => media('file', sender('u-phong', 'Phong'), 5 * HOUR, n),
+		extra: { unreadMentionCount: 2 }
 	},
 	{
 		id: 'c-report',
@@ -132,14 +150,19 @@ const SEEDS: Seed[] = [
 		kind: 'group',
 		agoMs: 5 * HOUR + 10 * MINUTE,
 		last: (n) =>
-			text(sender('u-phuong', 'Phương'), '⏰ Nộp muộn (muộn 6 ngày)', 5 * HOUR + 10 * MINUTE, n)
+			special('system', sender('u-phuong', 'Phương'), 5 * HOUR + 10 * MINUTE, n, {
+				systemEvent: { type: 'memberAdded', target: sender('u-nien', 'Niên') }
+			})
 	},
 	{
 		id: 'c-test',
 		name: 'Nhóm kiểm thử',
 		kind: 'group',
 		agoMs: 14 * HOUR,
-		last: (n) => text(sender('u-nien', 'Niên'), 'Mai em xin nghỉ nửa buổi', 14 * HOUR, n)
+		last: (n) =>
+			special('call', sender('u-nien', 'Niên'), 14 * HOUR, n, {
+				call: { kind: 'video', isMissed: true }
+			})
 	},
 	{
 		id: 'c-archived',
@@ -161,7 +184,10 @@ const OLDER_SEEDS: Seed[] = Array.from({ length: OLDER_GROUPS }, (_, index): See
 		name: `Nhóm dự án ${String(number).padStart(2, '0')}`,
 		kind: 'group',
 		agoMs,
-		last: (n) => text(sender('u-older', 'Hà'), `Cập nhật số ${number}`, agoMs, n)
+		last: (n) =>
+			number === 1
+				? special('voice', sender('u-older', 'Hà'), agoMs, n)
+				: text(sender('u-older', 'Hà'), `Cập nhật số ${number}`, agoMs, n)
 	};
 });
 
@@ -177,6 +203,7 @@ export function buildConversations(now: number): Conversation[] {
 		unreadCount: seed.unreadCount ?? 0,
 		lastMessage: seed.last(now),
 		updatedAt: new Date(now - seed.agoMs).toISOString(),
-		memberCount: seed.kind === 'group' ? 8 : undefined
+		memberCount: seed.kind === 'group' ? 8 : undefined,
+		...seed.extra
 	}));
 }

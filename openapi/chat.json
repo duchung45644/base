@@ -181,6 +181,40 @@
 						"$ref": "#/components/responses/Error"
 					}
 				}
+			},
+			"delete": {
+				"operationId": "deleteConversation",
+				"summary": "Removes the conversation from the caller's list. Other members keep it.",
+				"parameters": [
+					{
+						"name": "workspace",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string"
+						},
+						"description": "Workspace slug (ADR 0019)."
+					},
+					{
+						"name": "conversationId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "Removed"
+					},
+					"401": {
+						"$ref": "#/components/responses/Error"
+					},
+					"404": {
+						"$ref": "#/components/responses/Error"
+					}
+				}
 			}
 		},
 		"/api/workspaces/{workspace}/conversations/{conversationId}/messages": {
@@ -317,7 +351,7 @@
 				"properties": {
 					"kind": {
 						"type": "string",
-						"enum": ["text", "image", "file"]
+						"enum": ["text", "image", "file", "voice", "call", "system"]
 					},
 					"text": {
 						"type": "string",
@@ -329,6 +363,35 @@
 					"sentAt": {
 						"type": "string",
 						"format": "date-time"
+					},
+					"call": {
+						"type": "object",
+						"description": "Present for kind call.",
+						"required": ["kind", "isMissed"],
+						"properties": {
+							"kind": {
+								"type": "string",
+								"enum": ["audio", "video"]
+							},
+							"isMissed": {
+								"type": "boolean",
+								"description": "The caller did not answer."
+							}
+						}
+					},
+					"systemEvent": {
+						"type": "object",
+						"description": "Present for kind system: what happened, as data. The app words it.",
+						"required": ["type"],
+						"properties": {
+							"type": {
+								"type": "string",
+								"enum": ["created", "renamed", "memberAdded", "memberRemoved", "memberLeft"]
+							},
+							"target": {
+								"$ref": "#/components/schemas/MessageSender"
+							}
+						}
 					}
 				}
 			},
@@ -390,6 +453,35 @@
 						"type": "integer",
 						"minimum": 1,
 						"description": "People in a group conversation, the caller included; absent for a direct one."
+					},
+					"isExternal": {
+						"type": "boolean",
+						"description": "Direct chat only: the other person is outside the workspace."
+					},
+					"isOnline": {
+						"type": "boolean",
+						"description": "Direct chat only: the other person is online now."
+					},
+					"isMuted": {
+						"type": "boolean",
+						"description": "The caller muted notifications for this conversation."
+					},
+					"unreadMentionCount": {
+						"type": "integer",
+						"minimum": 0,
+						"description": "Unread messages that name the caller."
+					},
+					"activeCall": {
+						"$ref": "#/components/schemas/ActiveCall"
+					},
+					"memberAvatarUrls": {
+						"type": "array",
+						"maxItems": 4,
+						"items": {
+							"type": "string",
+							"format": "uri"
+						},
+						"description": "Group only: pictures of up to four members, for the mosaic avatar. Absent when none has a picture."
 					}
 				}
 			},
@@ -437,6 +529,10 @@
 					"isArchived": {
 						"type": "boolean",
 						"description": "true archives the conversation for the caller, false brings it back. Archiving does not delete anything and does not change the pin or read marks."
+					},
+					"isMuted": {
+						"type": "boolean",
+						"description": "true mutes notifications for the caller, false turns them back on."
 					}
 				}
 			},
@@ -490,6 +586,21 @@
 						"minLength": 1,
 						"maxLength": 4000,
 						"description": "Plain text, already trimmed by the client."
+					}
+				}
+			},
+			"ActiveCall": {
+				"type": "object",
+				"description": "A call going on in this conversation now.",
+				"required": ["kind", "participantCount"],
+				"properties": {
+					"kind": {
+						"type": "string",
+						"enum": ["audio", "video"]
+					},
+					"participantCount": {
+						"type": "integer",
+						"minimum": 1
 					}
 				}
 			}

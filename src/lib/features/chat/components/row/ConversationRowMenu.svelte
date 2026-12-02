@@ -1,29 +1,46 @@
 <script lang="ts">
 	import ArchiveIcon from '@lucide/svelte/icons/archive';
 	import ArchiveRestoreIcon from '@lucide/svelte/icons/archive-restore';
+	import BellIcon from '@lucide/svelte/icons/bell';
+	import BellOffIcon from '@lucide/svelte/icons/bell-off';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import MailIcon from '@lucide/svelte/icons/mail';
 	import MailOpenIcon from '@lucide/svelte/icons/mail-open';
 	import PinIcon from '@lucide/svelte/icons/pin';
 	import PinOffIcon from '@lucide/svelte/icons/pin-off';
+	import Trash2Icon from '@lucide/svelte/icons/trash-2';
 	import type { Conversation } from '#lib/api/generated/chat/model/index.ts';
 	import { m } from '#lib/core/i18n/locale.ts';
 	import { Button } from '@eiol/ui/button';
 	import { MENU_POPUP, MENU_POPUP_ITEM } from '@eiol/ui/cn';
+	import { confirm } from '@eiol/ui/confirm';
 	import {
 		DropdownMenu,
 		DropdownMenuContent,
 		DropdownMenuItem,
+		DropdownMenuSeparator,
 		DropdownMenuTrigger
 	} from '@eiol/ui/dropdown-menu';
-	import type { ConversationChange } from '../state/conversationListState.svelte.ts';
+	import type { ConversationChange } from '../../state/conversationListState.svelte.ts';
 
 	interface Props {
 		conversation: Conversation;
 		onChange: (change: ConversationChange) => void;
+		onDelete: () => void;
 	}
 
-	let { conversation, onChange }: Props = $props();
+	let { conversation, onChange, onDelete }: Props = $props();
+
+	async function askDelete(): Promise<void> {
+		const isConfirmed = await confirm({
+			title: m.chat_delete_title(),
+			description: m.chat_delete_description(),
+			confirmLabel: m.chat_delete_confirm(),
+			cancelLabel: m.common_cancel(),
+			tone: 'danger'
+		});
+		if (isConfirmed) onDelete();
+	}
 
 	const pinLabel = $derived(conversation.isPinned ? m.chat_action_unpin() : m.chat_action_pin());
 	const readLabel = $derived(
@@ -75,6 +92,20 @@
 					aria-hidden="true"
 				/>{/if}
 			{archiveLabel}
+		</DropdownMenuItem>
+		<DropdownMenuItem
+			class={MENU_POPUP_ITEM}
+			onSelect={() => onChange({ isMuted: !conversation.isMuted })}
+		>
+			{#if conversation.isMuted}<BellIcon aria-hidden="true" />{:else}<BellOffIcon
+					aria-hidden="true"
+				/>{/if}
+			{conversation.isMuted ? m.chat_action_unmute() : m.chat_action_mute()}
+		</DropdownMenuItem>
+		<DropdownMenuSeparator class="mx-2 my-1.5" />
+		<DropdownMenuItem class={MENU_POPUP_ITEM} variant="destructive" onSelect={askDelete}>
+			<Trash2Icon aria-hidden="true" />
+			{m.chat_action_delete()}
 		</DropdownMenuItem>
 	</DropdownMenuContent>
 </DropdownMenu>

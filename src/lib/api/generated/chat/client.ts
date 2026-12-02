@@ -124,6 +124,32 @@ export const getConversation = async (workspace: string,
 
 
 
+export const getDeleteConversationUrl = (workspace: string,
+    conversationId: string,) => {
+
+
+
+
+  return `/api/workspaces/${workspace}/conversations/${conversationId}`
+}
+
+/**
+ * @summary Removes the conversation from the caller's list. Other members keep it.
+ */
+export const deleteConversation = async (workspace: string,
+    conversationId: string, options?: Parameters<typeof httpRequest>[1]): Promise<void> => {
+
+  return httpRequest<void>(getDeleteConversationUrl(workspace,conversationId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
 export const getListMessagesUrl = (workspace: string,
     conversationId: string,
     params?: ListMessagesParams,) => {
