@@ -7,6 +7,7 @@
 	import { m } from '#lib/core/i18n/locale.ts';
 	import { queryClient } from '#lib/core/query/queryClient.ts';
 	import { session } from '#lib/core/session/session.svelte.ts';
+	import { uiTheme } from '#lib/core/theme/uiTheme.svelte.ts';
 	import { registerCalendarEvents } from '#lib/features/calendar/index.ts';
 	import { registerTaskEvents } from '#lib/features/task/index.ts';
 	import sidebarBackground from '#lib/assets/app/sidebar-bg.webp';
@@ -34,6 +35,7 @@
 			if (await bootAuth(goToLogin)) {
 				status = 'ready';
 				void sidebarMode.restore();
+				void uiTheme.restore();
 			} else goToLogin();
 		})();
 		return () => unregister.forEach((stop) => stop());

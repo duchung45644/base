@@ -18,6 +18,12 @@
 	"account_profile_email_hint": "Email dùng để đăng nhập, không đổi được ở đây",
 	"account_profile_preferences": "Tuỳ chọn",
 	"account_profile_language": "Ngôn ngữ",
+	"account_profile_theme": "Chế độ hiển thị",
+	"account_profile_color_theme": "Chủ đề màu",
+	"account_profile_color_theme_default": "mặc định",
+	"account_profile_theme_light": "Sáng",
+	"account_profile_theme_dark": "Tối",
+	"account_profile_theme_system": "Theo hệ thống",
 	"account_profile_cancel": "Huỷ",
 	"account_profile_save": "Lưu thay đổi",
 	"account_profile_required": "Không được để trống"
