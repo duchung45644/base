@@ -68,17 +68,20 @@ API: `POST /api/users` (sign up), `POST /api/auth/email-verifications` (resend),
 ```mermaid
 flowchart TD
   SU["/signup"] --> U["POST /api/users"]
-  U -- "WEAK_PASSWORD" --> SU2["Field error"]
-  U -- "ok or email already taken" --> M["Check your email screen (same answer)"]
+  U -- "VALIDATION_FAILED + field" --> SU2["Field error"]
+  U -- "202, whether or not the email is taken" --> M["Check your email screen (same answer)"]
   U -. "email already taken" .-> EX1["Email the owner: you already have an account"]
   M --> VE["/verify-email?token"] --> VC["POST .../email-verifications/confirm"]
   VC -- "TOKEN_EXPIRED" --> RS["Resend button"]
-  VC -- "ok" --> F1["Flow 1 landing"]
+  VC -- "204, not signed in" --> F1["Confirmed: Sign in button, /login keeps next"]
   FP["/forgot-password"] --> PR["POST /api/auth/password-resets"] --> SAME["Same message for any email"]
   SAME --> RP["/reset-password?token"] --> PC["POST .../password-resets/confirm"]
-  PC -- "TOKEN_INVALID" --> FP
+  PC -- "TOKEN_INVALID or TOKEN_EXPIRED" --> FP
   PC -- "ok" --> LO["All sessions revoked, go to /login"]
 ```
+
+Confirming an address answers 204 and does not sign anyone in: the server does not know their password, so
+the page ends on a Sign in button (a later sign-in is the proof of the password).
 
 Sign-up never says an email is taken: the response and screen are the same "check your email",
 and the existing owner gets an email "you already have an account" (OWASP Authentication cheat
@@ -98,7 +101,7 @@ Permission: inviting members = `me.workspace.can.manage_members` (owner, admin);
 ```mermaid
 flowchart TD
   NEW["/new"] --> CW["POST /api/workspaces"]
-  CW -- "SLUG_TAKEN or SLUG_RESERVED" --> NEW
+  CW -- "CONFLICT or VALIDATION_FAILED, field slug" --> NEW
   CW -- "ok" --> INV["/:workspace/settings/invitations"]
   INV --> CI["POST .../invitations"]
   CI -- "403" --> NOPE["Action hidden for non-admins; 403 shows not allowed"]

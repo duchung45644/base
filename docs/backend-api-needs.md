@@ -53,6 +53,11 @@ including the `can` object (`docs/permission-matrix.md`).
 
 ## Sign-in: identifier, providers, one OAuth callback
 
+**Who builds it:** the `identification` service (ADR 0024); its plan and status are in
+`identification/docs/decisions/2026-12-02-web-and-mobile-contract.md`. Everything below is under `/api`,
+in `camelCase`. The web app sends no `X-Client-Type` header (or `web`): the refresh token travels only in the
+`HttpOnly` cookie. Mobile sends `X-Client-Type: mobile` and gets the refresh token in the body.
+
 - `POST /api/auth/sessions { identifier, password }` — `identifier` is an email, a username or a
   phone number (as the old app accepts); the server resolves which. Same `INVALID_CREDENTIALS`
   for every miss, so it does not tell which identifiers exist.
@@ -67,7 +72,7 @@ including the `can` object (`docs/permission-matrix.md`).
 
 ## Errors
 
-`{ error: CODE, message }`. `error` is a code listed in the spec and is what the app translates.
+`{ error: CODE, message, field? }`; `field` names the form field a `VALIDATION_FAILED` or `CONFLICT` is about. `error` is a code listed in the spec and is what the app translates.
 `message` is English, for logs only (item 2).
 
 ## Security every endpoint needs

@@ -1,15 +1,9 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { ApiError } from '#lib/api/transport/http.ts';
-	import {
-		confirmEmailVerification,
-		createEmailVerification,
-		listMyWorkspaces
-	} from '#lib/core/auth/authApi.ts';
-	import { buildLandingPath } from '#lib/core/auth/landing.ts';
+	import { confirmEmailVerification, createEmailVerification } from '#lib/core/auth/authApi.ts';
 	import { parseNextPath } from '#lib/core/auth/nextPath.ts';
 	import { formatErrorMessage } from '#lib/core/errors/errorMessage.ts';
 	import { m } from '#lib/core/i18n/locale.ts';
@@ -20,7 +14,7 @@
 	import { Input } from '@eiol/ui/input';
 	import { Spinner } from '@eiol/ui/spinner';
 
-	type VerificationState = 'pending' | 'expired' | 'invalid';
+	type VerificationState = 'pending' | 'done' | 'expired' | 'invalid';
 
 	let verificationState = $state<VerificationState>('pending');
 	let email = $state('');
@@ -30,6 +24,14 @@
 	let errorAlert = $state<HTMLDivElement | null>(null);
 
 	const token = $derived(page.url.searchParams.get('token'));
+	// Confirming does not sign anyone in (the server does not know their password), so the person
+	// goes on to the sign-in screen, which then carries them to where they were headed.
+	const next = $derived(parseNextPath(page.url.searchParams.get('next')));
+	const loginHref = $derived(
+		next === '/'
+			? resolve('/(auth)/login')
+			: resolve(`/(auth)/login?${new URLSearchParams({ next })}`)
+	);
 
 	async function showError(message: string): Promise<void> {
 		errorMessage = message;
@@ -65,19 +67,11 @@
 		void (async () => {
 			try {
 				await confirmEmailVerification(tokenToConfirm);
+				verificationState = 'done';
 			} catch (error) {
 				verificationState =
 					error instanceof ApiError && error.code === 'TOKEN_EXPIRED' ? 'expired' : 'invalid';
-				return;
 			}
-			// Verified and signed in: a failure from here on is not a bad link, so the (app)
-			// screens take over and show it.
-			const next = parseNextPath(page.url.searchParams.get('next'));
-			const landingPath = await listMyWorkspaces()
-				.then((workspaces) => buildLandingPath(next, workspaces))
-				.catch(() => next);
-			// landingPath is same-origin: parseNextPath / buildLandingPath only return paths.
-			await goto(resolve(landingPath));
 		})();
 	});
 </script>
@@ -90,6 +84,13 @@
 		<Card.Content class="items-center">
 			<Spinner aria-hidden="true" />
 			<p>{m.auth_verify_pending()}</p>
+		</Card.Content>
+	{:else if verificationState === 'done'}
+		<Card.Content>
+			<Alert.Root>
+				<Alert.Description>{m.auth_verify_done()}</Alert.Description>
+			</Alert.Root>
+			<Button href={loginHref}>{m.auth_verify_sign_in()}</Button>
 		</Card.Content>
 	{:else if verificationState === 'invalid'}
 		<Card.Content>

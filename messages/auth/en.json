@@ -25,7 +25,7 @@
 	"auth_reset_done": "Password changed. Other sessions were signed out",
 	"auth_link_invalid": "This link is invalid or has expired",
 	"auth_verify_title": "Verify email",
-	"auth_verify_done": "Email verified",
+	"auth_verify_done": "Your email is confirmed. Sign in to continue.",
 	"auth_verify_pending": "Verifying…",
 	"auth_verify_resend": "Resend verification email",
 	"auth_oauth_pending": "Signing in…",
@@ -67,12 +67,16 @@
 	"auth_given_name": "First name",
 	"auth_given_name_placeholder": "Alex",
 	"auth_username": "Username",
-	"auth_username_placeholder": "e.g. alex.smith",
+	"auth_username_placeholder": "e.g. alex-smith",
 	"auth_username_taken": "This username is taken",
 	"auth_phone": "Phone number",
-	"auth_phone_placeholder": "0912345678",
+	"auth_phone_placeholder": "+84912345678",
 	"auth_email_placeholder": "you@example.com",
 	"auth_confirm_password": "Confirm password",
 	"auth_password_mismatch": "The passwords do not match",
-	"auth_password_rule_strong": "8-64 characters with an uppercase letter, a lowercase letter, a digit and a special character."
+	"auth_password_rule_strong": "8-64 characters with an uppercase letter, a lowercase letter, a digit and a special character.",
+	"auth_phone_invalid": "Enter the phone number with its country code, e.g. +84912345678",
+	"auth_phone_taken": "This phone number is already in use",
+	"auth_username_invalid": "Use lowercase letters, digits and hyphens only, e.g. alex-smith",
+	"auth_verify_sign_in": "Sign in"
 }

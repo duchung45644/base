@@ -45,6 +45,12 @@ const PROBES = [
 		code: "export { listTasks } from '../../api/generated/spike/client.ts';\n"
 	},
 	{
+		name: "core/auth imports a value from another service's generated code",
+		rule: 'boundaries/dependencies',
+		file: 'src/lib/core/auth/probe.ts',
+		code: "export { listTasks } from '../../api/generated/spike/client.ts';\n"
+	},
+	{
 		name: 'component reaches core beyond i18n',
 		rule: 'boundaries/dependencies',
 		file: 'src/lib/features/task/components/Probe.svelte',

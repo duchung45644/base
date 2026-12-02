@@ -83,7 +83,8 @@
 		} catch (error) {
 			if (
 				error instanceof ApiError &&
-				(error.code === 'SLUG_TAKEN' || error.code === 'SLUG_RESERVED')
+				error.field === 'slug' &&
+				(error.code === 'CONFLICT' || error.code === 'VALIDATION_FAILED')
 			) {
 				form.hasTakenSlug = true;
 				slugInput?.focus();
