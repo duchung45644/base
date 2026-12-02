@@ -8,6 +8,8 @@ through the API contract below and knows nothing of how the backend is built.
 npm install
 git config core.hooksPath .githooks   # once per clone: pre-push runs the same gate as CI
 npm run dev                           # dev server with HMR and the fake backend (src/mocks)
+                                      # VITE_API_PROXY=<url> in .env.local sends the sign-in API to a
+                                      # running identification service (see "Real sign-in backend")
 ```
 
 | Script                            | What it does                                                         |
@@ -24,6 +26,22 @@ npm run dev                           # dev server with HMR and the fake backend
 | `npm run i18n`                    | Compile `messages/` into `src/lib/core/i18n/paraglide` (git-ignored) |
 | `npm run check:messages`          | Every locale file has exactly the keys of `vi`                       |
 | `npm run verify`                  | All of the above except e2e — the CI gate                            |
+
+## Real sign-in backend (dev)
+
+The sign-in API (`/api/auth/*`, `/api/users`, `/api/me/workspaces`, `/api/workspaces`) can come from a
+running `identification` service instead of `src/mocks/auth.ts`. Put its address in `.env.local` (not
+committed):
+
+```
+VITE_API_PROXY=http://<host>:<port>
+```
+
+Vite then proxies `/api` there and the fake sign-in handlers switch off; chat and tasks stay fake. The
+service must allow this app's origin and use it in its links: `WEB_ALLOWED_ORIGINS=http://localhost:5173`,
+`WEB_BASE_URL=http://localhost:5173`, `LOGIN_WEB_REDIRECT_URI=http://localhost:5173/oauth/callback`
+(identification README, "Configuration"). A workspace made on the real service does not exist in the fake
+chat and task backend, so those screens answer "workspace not found" until they are real too.
 
 ## Rules are code
 

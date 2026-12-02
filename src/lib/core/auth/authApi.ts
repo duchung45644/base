@@ -4,8 +4,9 @@
 // with the backend's machine code and, for VALIDATION_FAILED and CONFLICT, the `field` they are
 // about; screens turn them into words.
 import * as api from '../../api/generated/auth/client.ts';
-import type { OAuthProvider } from '../../api/generated/auth/model/index.ts';
+import type { NewUser, OAuthProvider } from '../../api/generated/auth/model/index.ts';
 import { setAccessToken } from '../session/scope.ts';
+import { looksLikePhone, normalizePhone } from './phone.ts';
 
 export type {
 	AuthProviders,
@@ -28,7 +29,9 @@ export const OAUTH_PROVIDERS = [
  * the server tells which. Codes: INVALID_CREDENTIALS, EMAIL_NOT_VERIFIED, RATE_LIMITED.
  */
 export async function createSession(identifier: string, password: string): Promise<void> {
-	const { accessToken } = await api.createSession({ identifier, password });
+	// A phone number is looked up as E.164, so "0901…" is sent as "+84901…".
+	const sent = looksLikePhone(identifier) ? normalizePhone(identifier) : identifier.trim();
+	const { accessToken } = await api.createSession({ identifier: sent, password });
 	setAccessToken(accessToken);
 }
 
@@ -45,7 +48,12 @@ export async function deleteCurrentSession(): Promise<void> {
  * Sign-up. The answer is the same whether or not the email exists. Codes: RATE_LIMITED;
  * VALIDATION_FAILED with field `password` (too weak) and CONFLICT with field `username` (taken).
  */
-export const createUser = api.createUser;
+export function createUser(user: NewUser): Promise<void> {
+	return api.createUser({
+		...user,
+		phone: user.phone === undefined ? undefined : normalizePhone(user.phone)
+	});
+}
 
 /** Same answer for any email (no account enumeration). Code: RATE_LIMITED. */
 export function createPasswordReset(email: string): Promise<void> {

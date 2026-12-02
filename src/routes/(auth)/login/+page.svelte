@@ -163,9 +163,17 @@
 				<Alert.Root variant="destructive" bind:ref={errorAlert} tabindex={-1}>
 					<Alert.Description>{form.error.message}</Alert.Description>
 					{#if form.error.code === 'EMAIL_NOT_VERIFIED'}
-						<Button variant="link" disabled={form.isPending} onclick={() => void handleResend()}>
-							{m.auth_verify_resend()}
-						</Button>
+						<!-- The server resends by email address; a username or phone number has none to send to,
+						     so that person types the address on the verification page. -->
+						{#if form.identifier.includes('@')}
+							<Button variant="link" disabled={form.isPending} onclick={() => void handleResend()}>
+								{m.auth_verify_resend()}
+							</Button>
+						{:else}
+							<Button variant="link" href={resolve('/(auth)/verify-email')}>
+								{m.auth_verify_resend()}
+							</Button>
+						{/if}
 					{/if}
 				</Alert.Root>
 			{:else if form.isVerificationSent}
