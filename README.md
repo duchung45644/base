@@ -40,7 +40,7 @@ VITE_API_PROXY=http://<host>:<port>
 Vite then proxies `/api` there and the fake sign-in handlers switch off; chat and tasks stay fake. The
 service must allow this app's origin and use it in its links: `WEB_ALLOWED_ORIGINS=http://localhost:5173`,
 `WEB_BASE_URL=http://localhost:5173`, `LOGIN_WEB_REDIRECT_URI=http://localhost:5173/oauth/callback`
-(identification README, "Configuration"). 
+(identification README, "Configuration").
 **The shared dev instance** (office LAN, on the staging machine; set up 2026-12-02): `http://192.168.1.125:18990`.
 It is the `identification` service built from its `dev` branch (`identification:web-dev` on that machine) with
 a Postgres of its own, mail into the preview stack's Mailpit, and its own Keycloak client
