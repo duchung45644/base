@@ -6,7 +6,12 @@ export const ELEMENTS = [
 	{ type: 'route', pattern: 'src/routes/**', partialMatch: false },
 	{ type: 'mocks', pattern: 'src/mocks/**', partialMatch: false },
 	{ type: 'assets', pattern: 'src/lib/assets/**', partialMatch: false },
-	{ type: 'generated', pattern: 'src/lib/api/generated/**', partialMatch: false },
+	{
+		type: 'generated',
+		pattern: 'src/lib/api/generated/*/**',
+		partialMatch: false,
+		capture: ['service']
+	},
 	{ type: 'transport', pattern: 'src/lib/api/transport/**', partialMatch: false },
 	{ type: 'core', pattern: 'src/lib/core/*', partialMatch: false, capture: ['module'] },
 	// The design system, a library of its own (@eiol/ui): it never imports the app.
@@ -100,6 +105,12 @@ export const POLICIES = [
 		// core/errors needs the spec's error-code union to type its message table; types only.
 		from: { element: { type: 'core' } },
 		allow: { to: { element: { type: 'generated' } }, dependency: { kind: 'type' } }
+	},
+	{
+		// Sign-in is the one part of core that is itself a client of the backend (openapi/auth.json):
+		// it calls the generated auth client, and no other service's.
+		from: { element: { type: 'core', captured: { module: 'auth' } } },
+		allow: { to: { element: { type: 'generated', captured: { service: 'auth' } } } }
 	},
 	{ from: { element: { type: 'transport' } }, allow: to('transport', 'shared') },
 	{ from: { element: { type: 'generated' } }, allow: to('generated', 'transport') },
