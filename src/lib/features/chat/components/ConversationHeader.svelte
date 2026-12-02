@@ -1,23 +1,19 @@
 <script lang="ts">
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import UsersIcon from '@lucide/svelte/icons/users';
 	import { resolve } from '$app/paths';
+	import type { Conversation } from '#lib/api/generated/chat/model/index.ts';
 	import { m } from '#lib/core/i18n/locale.ts';
 	import { getWorkspace } from '#lib/core/session/session.svelte.ts';
-	import { PersonAvatar } from '#lib/entities/person/index.ts';
-	import { Badge } from '@eiol/ui/badge';
+	import ConversationHeaderActions from './ConversationHeaderActions.svelte';
+	import RowAvatar from './row/RowAvatar.svelte';
 
-	interface Props {
-		name: string;
-		memberCount?: number;
-		isAi: boolean;
-	}
-
-	let { name, memberCount, isAi }: Props = $props();
+	let { conversation }: { conversation: Conversation } = $props();
 
 	const listHref = $derived(resolve('/(app)/[workspace]/chat', { workspace: getWorkspace() }));
 </script>
 
-<div class="flex h-15 items-center gap-2 border-b border-border px-2">
+<div class="flex h-[68px] shrink-0 items-center gap-3 border-b border-border px-2 md:px-5">
 	<a
 		href={listHref}
 		aria-label={m.chat_back_to_list()}
@@ -25,16 +21,18 @@
 	>
 		<ChevronLeft class="size-5" aria-hidden="true" />
 	</a>
-	<PersonAvatar person={{ id: name, displayName: name }} size="default" />
+	<RowAvatar {conversation} sizeClass="size-11" />
 	<div class="min-w-0">
-		<div class="flex items-center gap-2">
-			<h1 class="truncate font-semibold">{name}</h1>
-			{#if isAi}
-				<Badge variant="secondary">{m.chat_ai_badge()}</Badge>
-			{/if}
-		</div>
-		{#if memberCount !== undefined}
-			<p class="text-xs text-muted">{m.chat_members_count({ count: memberCount })}</p>
+		<h1 class="truncate text-base leading-5 font-bold">{conversation.name}</h1>
+		<!-- A person's role says more than a head count, so it wins in a one-to-one chat. -->
+		{#if conversation.roleLabel}
+			<p class="truncate text-xs text-muted">{conversation.roleLabel}</p>
+		{:else if conversation.memberCount !== undefined}
+			<p class="flex items-center gap-1 text-xs text-muted">
+				<UsersIcon class="size-3.5" aria-hidden="true" />
+				{m.chat_members_count({ count: conversation.memberCount })}
+			</p>
 		{/if}
 	</div>
+	<ConversationHeaderActions />
 </div>

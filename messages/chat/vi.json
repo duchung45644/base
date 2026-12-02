@@ -91,5 +91,12 @@
 	"chat_action_delete": "Xóa cuộc trò chuyện",
 	"chat_delete_title": "Xóa cuộc trò chuyện này?",
 	"chat_delete_description": "Nó biến mất khỏi danh sách của bạn. Những người khác vẫn giữ nguyên.",
-	"chat_delete_confirm": "Xóa"
+	"chat_delete_confirm": "Xóa",
+	"chat_header_search": "Tìm trong cuộc trò chuyện",
+	"chat_header_ai": "Trợ lý AI",
+	"chat_header_translate": "Dịch",
+	"chat_header_call": "Gọi thoại",
+	"chat_header_video": "Gọi video",
+	"chat_header_tasks": "Công việc",
+	"chat_header_info": "Thông tin"
 }

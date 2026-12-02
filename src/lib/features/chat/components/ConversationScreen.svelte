@@ -19,13 +19,9 @@
 		<MessageList {list} conversationName="" onRetry={(id) => list.retrySend(id)} />
 	{:else}
 		{#if list.conversation.data}
-			<ConversationHeader
-				name={list.conversation.data.name}
-				memberCount={list.conversation.data.memberCount}
-				isAi={list.conversation.data.isAi}
-			/>
+			<ConversationHeader conversation={list.conversation.data} />
 		{:else}
-			<div class="flex h-15 items-center border-b border-border px-2">
+			<div class="flex h-[68px] items-center border-b border-border px-2">
 				<Skeleton class="h-5 w-32" />
 			</div>
 		{/if}
