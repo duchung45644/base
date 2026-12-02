@@ -13,7 +13,7 @@
 	import SidebarAccountMenu from './SidebarAccountMenu.svelte';
 	import SidebarWorkspaceMenu from './SidebarWorkspaceMenu.svelte';
 
-	const workspace = $derived(session.workspace ?? '');
+	const workspace = $derived(session.navWorkspace ?? '');
 	const collapseLabel = $derived(
 		sidebarMode.isExpanded ? m.shell_sidebar_collapse() : m.shell_sidebar_expand()
 	);

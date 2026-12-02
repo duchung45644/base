@@ -4,8 +4,11 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { bootAuth } from '#lib/core/auth/auth.ts';
+	import { listMyWorkspaces } from '#lib/core/auth/authApi.ts';
+	import { page } from '$app/state';
 	import { m } from '#lib/core/i18n/locale.ts';
 	import { queryClient } from '#lib/core/query/queryClient.ts';
+	import { setShellWorkspace } from '#lib/core/session/scope.ts';
 	import { session } from '#lib/core/session/session.svelte.ts';
 	import { uiTheme } from '#lib/core/theme/uiTheme.svelte.ts';
 	import { registerCalendarEvents } from '#lib/features/calendar/index.ts';
@@ -25,6 +28,26 @@
 		void goto(resolve(`/(auth)/login?${next}`), { replaceState: true });
 	}
 
+	// A route outside any workspace (/account) still shows the sidebar, whose links need one: the
+	// server's last-used workspace, else the first. No workspace at all → create one; the list
+	// failing → the workspace chooser, which shows the error. Returns false when it navigated away.
+	async function chooseShellWorkspace(): Promise<boolean> {
+		if (page.params.workspace) return true;
+		try {
+			const { items, lastUsed } = await listMyWorkspaces();
+			const slug = items.find((item) => item.slug === lastUsed)?.slug ?? items[0]?.slug;
+			if (!slug) {
+				await goto(resolve('/(auth)/new'), { replaceState: true });
+				return false;
+			}
+			setShellWorkspace(slug);
+			return true;
+		} catch {
+			await goto(resolve('/(auth)/workspaces'), { replaceState: true });
+			return false;
+		}
+	}
+
 	onMount(() => {
 		const unregister = [registerTaskEvents(), registerCalendarEvents()];
 		void (async () => {
@@ -33,6 +56,7 @@
 				await startMockBackend();
 			}
 			if (await bootAuth(goToLogin)) {
+				if (!(await chooseShellWorkspace())) return;
 				status = 'ready';
 				void sidebarMode.restore();
 				void uiTheme.restore();
