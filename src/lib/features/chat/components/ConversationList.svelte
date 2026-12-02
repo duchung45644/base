@@ -84,7 +84,7 @@
 				{/if}
 			</p>
 		{:else}
-			<ul>
+			<ul class="flex flex-col gap-1">
 				{#each list.items as conversation (conversation.id)}
 					<li>
 						<ConversationRow
