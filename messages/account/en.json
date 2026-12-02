@@ -24,6 +24,8 @@
 	"account_profile_theme_light": "Light",
 	"account_profile_theme_dark": "Dark",
 	"account_profile_theme_system": "System",
+	"account_profile_personal_hint": "Your name and email in EIOL.",
+	"account_profile_preferences_hint": "Language and look, just for you.",
 	"account_profile_cancel": "Cancel",
 	"account_profile_save": "Save changes",
 	"account_profile_required": "This field is required"
