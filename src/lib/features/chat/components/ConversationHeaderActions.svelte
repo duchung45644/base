@@ -23,12 +23,12 @@
 	] as const;
 </script>
 
-<div class="ms-auto flex shrink-0 items-center gap-1 max-md:hidden">
+<div class="ms-auto flex shrink-0 items-center gap-1.5 max-md:hidden">
 	{#each ACTIONS as action (action.key)}
 		<Button
 			variant="ghost"
 			size="icon-sm"
-			class="size-8 rounded-[9px] text-muted hover:bg-default hover:text-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+			class="size-9 rounded-[10px] text-muted hover:bg-default hover:text-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground [&_svg]:size-[18px]"
 			disabled
 			aria-label={action.label()}
 			title="{action.label()} · {m.shell_nav_soon()}"

@@ -21,7 +21,7 @@
 		{#if list.conversation.data}
 			<ConversationHeader conversation={list.conversation.data} />
 		{:else}
-			<div class="flex h-[68px] items-center border-b border-border px-2">
+			<div class="flex h-[68px] items-center border-b border-border bg-surface px-2">
 				<Skeleton class="h-5 w-32" />
 			</div>
 		{/if}
