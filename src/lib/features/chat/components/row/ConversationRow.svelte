@@ -55,11 +55,15 @@
 </script>
 
 <div
-	class="group relative mx-2 min-h-[70px] rounded-md transition-colors duration-150 {rowClass}"
+	class="group relative mx-2 h-[70px] rounded-md transition-colors duration-150 {rowClass}"
 	onpointerenter={onPrefetch}
 	role="presentation"
 >
-	<a {href} aria-current={isSelected ? 'page' : undefined} class="flex min-h-[70px] gap-3 p-3">
+	<a
+		{href}
+		aria-current={isSelected ? 'page' : undefined}
+		class="flex h-full items-center gap-3 px-3 py-1.5"
+	>
 		<RowAvatar {conversation} />
 		<span class="min-w-0 flex-1">
 			<span class="flex h-5 items-center gap-2">
