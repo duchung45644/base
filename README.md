@@ -40,7 +40,18 @@ VITE_API_PROXY=http://<host>:<port>
 Vite then proxies `/api` there and the fake sign-in handlers switch off; chat and tasks stay fake. The
 service must allow this app's origin and use it in its links: `WEB_ALLOWED_ORIGINS=http://localhost:5173`,
 `WEB_BASE_URL=http://localhost:5173`, `LOGIN_WEB_REDIRECT_URI=http://localhost:5173/oauth/callback`
-(identification README, "Configuration"). A workspace made on the real service does not exist in the fake
+(identification README, "Configuration"). 
+**The shared dev instance** (office LAN, on the staging machine; set up 2026-12-02): `http://192.168.1.125:18990`.
+It is the `identification` service built from its `dev` branch (`identification:web-dev` on that machine) with
+a Postgres of its own, mail into the preview stack's Mailpit, and its own Keycloak client
+(`identification-admin-web-dev`) and signing key in `D:\Backend version 1\idn-web-dev\idn-web.env`: nothing is
+shared with the preview stack's service except the Keycloak realm `eiol`. It allows the origins
+`http://localhost:5173` and `:5199`, so run `npm run dev` on 5173; another port gets `ORIGIN_NOT_ALLOWED` until
+the service's `WEB_ALLOWED_ORIGINS` lists it. Its cookie is not `Secure` (plain http), and phone OTPs are written
+to its log (`docker logs idn-web`). Providers are empty until the CMS is configured. Rebuild it after the
+backend changes: build the image from `identification`'s `dev`, then recreate `idn-web` with that env file.
+
+A workspace made on the real service does not exist in the fake
 chat and task backend, so those screens answer "workspace not found" until they are real too.
 
 ## Rules are code
