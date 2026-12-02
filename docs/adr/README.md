@@ -27,6 +27,7 @@ supersedes the old one (the old one's Status becomes `Superseded by NNNN`), not 
 | [0020](0020-user-preferences-on-server.md)      | Per-user UI preferences are stored on the server                                        | Accepted                           | 2026-11-27 |
 | [0021](0021-public-site-sveltekit-prerender.md) | Public pages are built with SvelteKit prerendering, not a second framework              | Accepted                           | 2026-11-27 |
 | [0022](0022-browser-security-headers.md)        | Browser security: CSP in the page, other headers on the web server, tokens per ADR 0004 | Proposed                           | 2026-11-28 |
+| [0024](0024-auth-backend-identification.md)     | Sign-in is served by `identification`; web and mobile share one contract                | Accepted                           | 2026-12-02 |
 
 ## Template
 
