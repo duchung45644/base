@@ -13,14 +13,15 @@
 	]);
 </script>
 
-<main class="mx-auto grid max-w-4xl gap-6 p-6 md:grid-cols-[12rem_1fr]">
+<main class="mx-auto grid max-w-4xl gap-x-8 gap-y-4 p-6 md:grid-cols-[13rem_1fr]">
+	<h1 class="text-2xl font-semibold md:col-span-2">{m.account_nav_label()}</h1>
 	<nav aria-label={m.account_nav_label()}>
 		<ul class="flex gap-1 overflow-x-auto md:flex-col">
 			<li>
 				<a
 					href={resolve('/(app)/account')}
 					aria-current="page"
-					class="block rounded-lg bg-default px-3 py-2 text-sm font-medium whitespace-nowrap"
+					class="block rounded-xl bg-surface px-3 py-2 text-sm font-semibold whitespace-nowrap shadow-sm"
 				>
 					{m.account_nav_profile()}
 				</a>
@@ -29,7 +30,7 @@
 				<li>
 					<span
 						aria-disabled="true"
-						class="block cursor-not-allowed rounded-lg px-3 py-2 text-sm whitespace-nowrap text-muted"
+						class="block cursor-not-allowed rounded-xl px-3 py-2 text-sm whitespace-nowrap text-muted"
 					>
 						{label}
 					</span>

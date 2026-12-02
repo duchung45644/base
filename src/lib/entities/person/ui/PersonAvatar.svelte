@@ -9,12 +9,16 @@
 		person: Person;
 		size?: 'sm' | 'default' | 'lg';
 		class?: string;
+		/** Size of the initials, for a large avatar (the default suits the small ones). */
+		fallbackClass?: string;
 	}
 
-	let { person, size = 'default', class: className }: Props = $props();
+	let { person, size = 'default', class: className, fallbackClass }: Props = $props();
 </script>
 
 <Avatar.Root {size} class={className} aria-hidden="true">
 	{#if person.avatarUrl}<Avatar.Image src={person.avatarUrl} alt="" />{/if}
-	<Avatar.Fallback class="text-[0.625rem]">{buildInitials(person)}</Avatar.Fallback>
+	<Avatar.Fallback class={fallbackClass ?? 'text-[0.625rem]'}>
+		{buildInitials(person)}
+	</Avatar.Fallback>
 </Avatar.Root>

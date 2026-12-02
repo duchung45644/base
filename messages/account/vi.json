@@ -24,6 +24,8 @@
 	"account_profile_theme_light": "Sáng",
 	"account_profile_theme_dark": "Tối",
 	"account_profile_theme_system": "Theo hệ thống",
+	"account_profile_personal_hint": "Tên và email của bạn trong EIOL.",
+	"account_profile_preferences_hint": "Ngôn ngữ và giao diện áp dụng cho riêng bạn.",
 	"account_profile_cancel": "Huỷ",
 	"account_profile_save": "Lưu thay đổi",
 	"account_profile_required": "Không được để trống"
