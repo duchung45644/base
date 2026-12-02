@@ -9,6 +9,9 @@
 	import { FormField } from '@eiol/ui/form-field';
 	import { Input } from '@eiol/ui/input';
 	import { setMode, userPrefersMode } from '@eiol/ui/theme';
+	import * as Select from '@eiol/ui/select';
+	import { uiTheme } from '#lib/core/theme/uiTheme.svelte.ts';
+	import { DEFAULT_UI_THEME, formatThemeName, UI_THEMES } from '#lib/core/theme/uiThemes.ts';
 
 	// Placeholder until the backend has a "who am I" endpoint (same as the sidebar account menu).
 	const PERSON: Person = {
@@ -24,6 +27,13 @@
 		{ value: 'dark', label: m.account_profile_theme_dark(), Icon: Moon },
 		{ value: 'system', label: m.account_profile_theme_system(), Icon: Monitor }
 	] as const);
+
+	function themeLabel(name: string): string {
+		const label = formatThemeName(name);
+		return name === DEFAULT_UI_THEME
+			? `${label} (${m.account_profile_color_theme_default()})`
+			: label;
+	}
 
 	let familyName = $state(PERSON.familyName ?? '');
 	let givenName = $state(PERSON.givenName ?? '');
@@ -105,6 +115,22 @@
 		<h2 class="text-base font-semibold">{m.account_profile_preferences()}</h2>
 		<FormField label={m.account_profile_language()} group>
 			<LocaleSelect class="w-48" />
+		</FormField>
+		<FormField label={m.account_profile_color_theme()} group>
+			<Select.Root
+				type="single"
+				value={uiTheme.theme}
+				onValueChange={(next) => void uiTheme.set(next)}
+			>
+				<Select.Trigger class="w-56" aria-label={m.account_profile_color_theme()}>
+					{themeLabel(uiTheme.theme)}
+				</Select.Trigger>
+				<Select.Content>
+					{#each UI_THEMES as theme (theme)}
+						<Select.Item value={theme} label={themeLabel(theme)} />
+					{/each}
+				</Select.Content>
+			</Select.Root>
 		</FormField>
 		<FormField label={m.account_profile_theme()} group>
 			<div class="flex gap-2" role="group" aria-label={m.account_profile_theme()}>

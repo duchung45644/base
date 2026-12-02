@@ -12,8 +12,8 @@ test.beforeEach(async ({ page }) => {
 	});
 });
 
-test('choosing Dark then Light switches the page theme', async ({ page }) => {
-	const theme = page.getByRole('group', { name: 'Theme' });
+test('choosing Dark then Light switches the display mode', async ({ page }) => {
+	const theme = page.getByRole('group', { name: 'Display mode' });
 	await theme.getByRole('button', { name: 'Dark' }).click();
 	await expect(page.locator('html')).toHaveClass(/dark/);
 	await expect(theme.getByRole('button', { name: 'Dark' })).toHaveAttribute('aria-pressed', 'true');
@@ -24,4 +24,14 @@ test('choosing Dark then Light switches the page theme', async ({ page }) => {
 		'aria-pressed',
 		'true'
 	);
+});
+
+test('choosing a colour theme sets data-ui-theme and the choice shows in the picker', async ({
+	page
+}) => {
+	await expect(page.locator('html')).toHaveAttribute('data-ui-theme', 'eiol');
+	await page.getByRole('combobox', { name: 'Colour theme' }).click();
+	await page.getByRole('option', { name: 'Vercel' }).click();
+	await expect(page.locator('html')).toHaveAttribute('data-ui-theme', 'vercel');
+	await expect(page.getByRole('combobox', { name: 'Colour theme' })).toHaveText('Vercel');
 });
