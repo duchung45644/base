@@ -121,6 +121,5 @@
 	"shell_logout_confirm": "Sign out of this account?",
 	"shell_logout_confirm_description": "You will need to sign in again to continue.",
 	"shell_account_menu": "Account {name}",
-	"shell_workspace_menu": "Workspace {name}",
-	"shell_workspace_members": "{count} members"
+	"shell_workspace_menu": "Workspace {name}"
 }
