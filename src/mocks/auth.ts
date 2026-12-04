@@ -2,7 +2,6 @@
 // machine codes to messages; these bodies only play the backend contract, so their text is not
 // shown to the user.
 import { http, HttpResponse } from 'msw';
-import { isStrongPassword } from '#lib/core/auth/passwordRule.ts';
 
 interface Credentials {
 	identifier?: string;
@@ -58,14 +57,16 @@ function acceptedResponse(): Response {
 	return new HttpResponse(null, { status: 202 });
 }
 
-function weakPassword(): Response {
-	return errorResponse(
-		422,
-		'VALIDATION_FAILED',
-		'Password does not meet the rule',
-		undefined,
-		'password'
-	);
+/** The server's rules the mock imitates: length, and a short blocklist of common words. */
+function passwordRefusal(password: string | undefined): Response | null {
+	const value = password ?? '';
+	if (value.length < MIN_PASSWORD_LENGTH) return passwordError('PASSWORD_BAD_LENGTH');
+	if (/password|eios/i.test(value)) return passwordError('PASSWORD_TOO_COMMON');
+	return null;
+}
+
+function passwordError(code: string): Response {
+	return errorResponse(422, code, 'Password refused', undefined, 'password');
 }
 
 async function parseBody<T>(request: Request): Promise<T> {
@@ -97,14 +98,15 @@ export function buildAuthHandlers(tokenFor: () => string) {
 			if (username && TAKEN_USERNAMES.includes(username.toLowerCase())) {
 				return errorResponse(409, 'CONFLICT', 'Username is taken', undefined, 'username');
 			}
-			return isStrongPassword(password ?? '') ? acceptedResponse() : weakPassword();
+			return passwordRefusal(password) ?? acceptedResponse();
 		}),
 
 		http.post('*/api/auth/password-resets', () => acceptedResponse()),
 
 		http.post('*/api/auth/password-resets/confirm', async ({ request }) => {
 			const { token, password } = await parseBody<ResetConfirmation>(request);
-			if ((password?.length ?? 0) < MIN_PASSWORD_LENGTH) return weakPassword();
+			const refusal = passwordRefusal(password);
+			if (refusal) return refusal;
 			if (token === 'valid') return emptyResponse();
 			return errorResponse(400, 'TOKEN_INVALID', 'Reset token is invalid');
 		}),

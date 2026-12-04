@@ -318,7 +318,7 @@ export const getConfirmPasswordResetUrl = () => {
 }
 
 /**
- * 204 and every session of the account ends. The password is checked before the link is used up, so a weak one (422 `VALIDATION_FAILED`, `field: password`) leaves the link usable.
+ * 204 and every session of the account ends. The password is checked before the link is used up, so a weak one (422, a `PASSWORD_*` code with `field: password`) leaves the link usable.
  * @summary Set a new password with the token from the link.
  */
 export const confirmPasswordReset = async (confirmPasswordResetBody: ConfirmPasswordResetBody, options?: Parameters<typeof httpRequestWithCookie>[1]): Promise<void> => {

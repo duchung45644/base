@@ -1,28 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { isStrongPassword } from './passwordRule.ts';
+import { hasAcceptablePasswordLength } from './passwordRule.ts';
 
-describe('isStrongPassword', () => {
-	it('accepts a password with every required kind of character', () => {
-		expect(isStrongPassword('Password1!')).toBe(true);
+describe('hasAcceptablePasswordLength', () => {
+	it('accepts 8 to 128 characters', () => {
+		expect(hasAcceptablePasswordLength('a'.repeat(8))).toBe(true);
+		expect(hasAcceptablePasswordLength('a'.repeat(128))).toBe(true);
 	});
 
-	it.each([
-		['too short', 'Pa1!'],
-		['no uppercase letter', 'password1!'],
-		['no lowercase letter', 'PASSWORD1!'],
-		['no digit', 'Password!!'],
-		['no special character', 'Password12']
-	])('rejects a password with %s', (_name, password) => {
-		expect(isStrongPassword(password)).toBe(false);
+	it('rejects fewer than 8 and more than 128 characters', () => {
+		expect(hasAcceptablePasswordLength('a'.repeat(7))).toBe(false);
+		expect(hasAcceptablePasswordLength('a'.repeat(129))).toBe(false);
 	});
 
-	it('rejects a password longer than 64 characters', () => {
-		expect(isStrongPassword(`Aa1!${'x'.repeat(61)}`)).toBe(false);
-		expect(isStrongPassword(`Aa1!${'x'.repeat(60)}`)).toBe(true);
+	it('counts an accented letter as one character', () => {
+		expect(hasAcceptablePasswordLength('Mậtkhẩu')).toBe(false);
+		expect(hasAcceptablePasswordLength('Mậtkhẩu1')).toBe(true);
 	});
 
-	it('counts accented letters as letters, not as special characters', () => {
-		expect(isStrongPassword('Mậtkhẩu123')).toBe(false);
-		expect(isStrongPassword('Mậtkhẩu123!')).toBe(true);
+	it('does not demand any kind of character, only length', () => {
+		expect(hasAcceptablePasswordLength('con-meo-ngoi-tren-mai-nha')).toBe(true);
 	});
 });

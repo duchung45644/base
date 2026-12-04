@@ -1,12 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // The sign-up form in the old app's shape, against the mock backend. English locale.
-// Mock rules (src/mocks/auth.ts): usernames "demo" and "admin" are taken; a strong password has
-// 8-64 characters with upper case, lower case, a digit and a special character.
+// Mock rules (src/mocks/auth.ts): usernames "demo" and "admin" are taken; a password under 8
+// characters or containing "password" / "eios" is refused with PASSWORD_BAD_LENGTH / PASSWORD_TOO_COMMON.
 const submit = (page: Page) => page.getByRole('button', { name: 'Sign up free' });
 
 async function fillForm(page: Page, overrides: { username?: string; password?: string } = {}) {
-	const password = overrides.password ?? 'Password1!';
+	const password = overrides.password ?? 'Tr0ng-rung-co-cay';
 	await page.getByLabel('Last name').fill('Smith');
 	await page.getByLabel('First name').fill('Alex');
 	await page.getByLabel('Username').fill(overrides.username ?? 'alex.smith');
@@ -38,15 +38,22 @@ test('the button wakes up once every required field is filled and the passwords 
 
 test('a confirmation that differs is called out and keeps the button off', async ({ page }) => {
 	await fillForm(page);
-	await page.getByLabel('Confirm password').fill('Password1?');
+	await page.getByLabel('Confirm password').fill('Tr0ng-rung-co-cay?');
 	await expect(page.getByText('The passwords do not match')).toBeVisible();
 	await expect(submit(page)).toBeDisabled();
 });
 
-test('a weak password is refused with the rule', async ({ page }) => {
-	await fillForm(page, { password: 'password' });
+test('a short password is refused before the server is asked', async ({ page }) => {
+	await fillForm(page, { password: 'Ab1!' });
 	await submit(page).click();
-	await expect(page.getByText(/8-64 characters with an uppercase letter/).last()).toBeVisible();
+	await expect(page.getByText('The password must be 8 to 128 characters.')).toBeVisible();
+	await expect(page).toHaveURL(/\/signup/);
+});
+
+test('a common password is refused with the reason the server gave', async ({ page }) => {
+	await fillForm(page, { password: 'Eios!12345' });
+	await submit(page).click();
+	await expect(page.getByText(/too common or easy to guess/)).toBeVisible();
 	await expect(page).toHaveURL(/\/signup/);
 });
 

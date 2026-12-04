@@ -5,7 +5,8 @@
 	import { page } from '$app/state';
 	import { ApiError } from '#lib/api/transport/http.ts';
 	import { createUser } from '#lib/core/auth/authApi.ts';
-	import { isStrongPassword } from '#lib/core/auth/passwordRule.ts';
+	import { hasAcceptablePasswordLength } from '#lib/core/auth/passwordRule.ts';
+	import { passwordRejectionMessage } from '#lib/core/auth/passwordRejection.ts';
 	import { parseNextPath } from '#lib/core/auth/nextPath.ts';
 	import { formatErrorMessage } from '#lib/core/errors/errorMessage.ts';
 	import { m } from '#lib/core/i18n/locale.ts';
@@ -74,9 +75,10 @@
 	/** The backend says which field a VALIDATION_FAILED or CONFLICT is about; the message goes under it. */
 	function buildFieldError(error: unknown): NonNullable<SignupState['error']> | null {
 		if (!(error instanceof ApiError) || error.field === null) return null;
+		const passwordMessage = passwordRejectionMessage(error);
+		if (passwordMessage !== null && error.field === 'password')
+			return { message: passwordMessage, field: 'password' };
 		if (error.code === 'VALIDATION_FAILED') {
-			if (error.field === 'password')
-				return { message: m.auth_password_rule_strong(), field: 'password' };
 			if (error.field === 'phone') return { message: m.auth_phone_invalid(), field: 'phone' };
 			if (error.field === 'username')
 				return { message: m.auth_username_invalid(), field: 'username' };
@@ -99,8 +101,8 @@
 	async function handleSubmit(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
 		if (form.isPending) return;
-		if (!isStrongPassword(form.password)) {
-			form.error = { message: m.auth_password_rule_strong(), field: 'password' };
+		if (!hasAcceptablePasswordLength(form.password)) {
+			form.error = { message: m.auth_password_bad_length(), field: 'password' };
 			return;
 		}
 		form.isPending = true;
@@ -279,7 +281,7 @@
 					</FormField>
 				</div>
 				<p id="password-rule" class="-mt-0.5 text-xs leading-5 text-pretty text-muted">
-					{m.auth_password_rule_strong()}
+					{m.auth_password_rule_hint()}
 				</p>
 				<span aria-live="polite" class="text-xs text-status-warning" class:sr-only={!form.capsLock}>
 					{m.auth_caps_lock()}
