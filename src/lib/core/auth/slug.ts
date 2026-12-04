@@ -17,6 +17,7 @@ export const RESERVED_SLUGS = [
 	'new',
 	'workspaces',
 	'settings',
+	'admin',
 	'api',
 	'dev',
 	'pricing',

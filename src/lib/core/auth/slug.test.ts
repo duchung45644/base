@@ -25,6 +25,7 @@ describe('isReservedSlug', () => {
 	it('rejects the first segments reserved by the sitemap', () => {
 		expect(isReservedSlug('login')).toBe(true);
 		expect(isReservedSlug('workspaces')).toBe(true);
+		expect(isReservedSlug('admin')).toBe(true);
 		expect(isReservedSlug('LOGIN')).toBe(true);
 	});
 
