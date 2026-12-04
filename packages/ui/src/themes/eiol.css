@@ -121,4 +121,12 @@
 	--subtle: oklch(0.4973 0.0213 272.03);
 	--link: oklch(0.688 0.1607 261.29);
 	--auth-provider-bg: oklch(0.2544 0.0301 281.25);
+
+	/* HeroUI derives these once, at the theme root, from the app's field colours. This surface has its
+	   own, darker fill, so they are derived again here: the cover that hides a browser's light
+	   autofill paint is --input-group-bg, and from the root it was the app's light field colour (white
+	   boxes with unreadable text on this dark card). */
+	--color-field: var(--field-background);
+	--color-field-hover: var(--field-hover);
+	--input-group-bg-hover: var(--color-field-hover);
 }
