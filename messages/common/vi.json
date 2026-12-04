@@ -121,6 +121,5 @@
 	"shell_logout_confirm": "Đăng xuất khỏi tài khoản này?",
 	"shell_logout_confirm_description": "Bạn sẽ cần đăng nhập lại để tiếp tục.",
 	"shell_account_menu": "Tài khoản {name}",
-	"shell_workspace_menu": "Workspace {name}",
-	"shell_workspace_members": "{count} thành viên"
+	"shell_workspace_menu": "Workspace {name}"
 }

@@ -57,10 +57,11 @@ test('the account menu offers the language and asks before signing out', async (
 });
 
 test('the workspace menu lists the workspaces and marks the current one', async ({ page }) => {
-	await page.getByRole('button', { name: /^Workspace acme/ }).click();
-	await expect(page.getByRole('menuitemradio', { name: 'acme' })).toHaveAttribute(
+	await page.getByRole('button', { name: /^Workspace Acme/ }).click();
+	// Name and address are both shown: two workspaces may share a name, never an address.
+	await expect(page.getByRole('menuitemradio', { name: 'Acme acme' })).toHaveAttribute(
 		'aria-checked',
 		'true'
 	);
-	await expect(page.getByRole('menuitemradio', { name: 'globex' })).toBeVisible();
+	await expect(page.getByRole('menuitemradio', { name: 'Globex globex' })).toBeVisible();
 });

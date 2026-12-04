@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { m } from '#lib/core/i18n/locale.ts';
+	import { createMyWorkspacesQuery } from '#lib/entities/workspace/index.ts';
 	import { session } from '#lib/core/session/session.svelte.ts';
 	import * as DropdownMenu from '@eiol/ui/dropdown-menu';
 	import {
@@ -15,14 +16,13 @@
 	import * as Sidebar from '@eiol/ui/sidebar';
 	import { FOOTER_BUTTON_CLASS } from './sidebarClasses.ts';
 
-	// Spike only: the list of workspaces and their member counts would come from the backend.
-	const WORKSPACES = [
-		{ id: 'acme', members: 12 },
-		{ id: 'globex', members: 5 }
-	];
+	const myWorkspaces = createMyWorkspacesQuery();
+	const workspaces = $derived(myWorkspaces.data?.items ?? []);
 
 	const workspace = $derived(session.navWorkspace ?? '');
-	const current = $derived(WORKSPACES.find((item) => item.id === workspace));
+	const current = $derived(workspaces.find((item) => item.slug === workspace));
+	// The name is not unique, only the address is, so the menu shows both.
+	const label = $derived(current?.name ?? workspace);
 	const initials = $derived(workspace.slice(0, 2).toUpperCase());
 
 	function switchWorkspace(id: string): void {
@@ -39,14 +39,14 @@
 				{#snippet child({ props })}
 					<Sidebar.MenuButton
 						{...props}
-						aria-label={m.shell_workspace_menu({ name: workspace })}
-						tooltipContent={workspace}
+						aria-label={m.shell_workspace_menu({ name: label })}
+						tooltipContent={label}
 						class="{FOOTER_BUTTON_CLASS} h-10 gap-2 rounded-xl border border-solid border-border bg-background/55 px-2.5 backdrop-blur-sm group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:rounded-full hover:border-foreground/30 hover:bg-background/75"
 					>
 						<span
 							class="min-w-0 flex-1 truncate text-start text-[12.5px] font-semibold group-data-[collapsible=icon]:hidden"
 						>
-							{workspace}
+							{label}
 						</span>
 						<span
 							aria-hidden="true"
@@ -70,19 +70,21 @@
 						{initials}
 					</span>
 					<span class="min-w-0">
-						<span class="block truncate text-sm font-bold">{workspace}</span>
-						{#if current}
-							<span class="block truncate text-xs text-muted">
-								{m.shell_workspace_members({ count: current.members })}
-							</span>
-						{/if}
+						<span class="block truncate text-sm font-bold">{label}</span>
+						<span class="block truncate text-xs text-muted">{workspace}</span>
 					</span>
 				</div>
 				<DropdownMenu.Label class={MENU_POPUP_LABEL}>{m.shell_workspace()}</DropdownMenu.Label>
 				<DropdownMenu.RadioGroup value={workspace} onValueChange={switchWorkspace}>
-					{#each WORKSPACES as item (item.id)}
-						<DropdownMenu.RadioItem value={item.id} class="{MENU_POPUP_ITEM} {MENU_POPUP_CHECKED}">
-							{item.id}
+					{#each workspaces as item (item.slug)}
+						<DropdownMenu.RadioItem
+							value={item.slug}
+							class="{MENU_POPUP_ITEM} {MENU_POPUP_CHECKED}"
+						>
+							<span class="min-w-0">
+								<span class="block truncate">{item.name}</span>
+								<span class="block truncate text-xs text-muted">{item.slug}</span>
+							</span>
 						</DropdownMenu.RadioItem>
 					{/each}
 				</DropdownMenu.RadioGroup>
