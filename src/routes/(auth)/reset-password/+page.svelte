@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { ApiError } from '#lib/api/transport/http.ts';
 	import { confirmPasswordReset } from '#lib/core/auth/authApi.ts';
+	import { passwordRejectionMessage } from '#lib/core/auth/passwordRejection.ts';
 	import { formatErrorMessage } from '#lib/core/errors/errorMessage.ts';
 	import { m } from '#lib/core/i18n/locale.ts';
 	import * as Alert from '@eiol/ui/alert';
@@ -46,12 +47,8 @@
 			) {
 				isLinkInvalid = true;
 				await focusAlert(() => invalidAlert);
-			} else if (
-				error instanceof ApiError &&
-				error.code === 'VALIDATION_FAILED' &&
-				error.field === 'password'
-			) {
-				passwordError = m.auth_password_rule();
+			} else if (passwordRejectionMessage(error) !== null) {
+				passwordError = passwordRejectionMessage(error);
 			} else {
 				errorMessage = formatErrorMessage(error);
 				await focusAlert(() => formErrorAlert);
@@ -92,7 +89,7 @@
 				{/if}
 				<FormField
 					label={m.auth_password()}
-					description={m.auth_password_rule()}
+					description={m.auth_password_rule_hint()}
 					error={passwordError ?? undefined}
 					required
 				>
