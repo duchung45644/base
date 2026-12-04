@@ -14,17 +14,25 @@ import { session } from '../session/session.svelte.ts';
 // directly. The realtime path is not part of any spec.
 const REALTIME_PATH = '/api/realtime';
 
+// The refresh runs before any screen can render, so an unreachable backend must not hold the app on
+// its start-up screen: after this long the person is treated as signed out and the sign-in form shows.
+export const REFRESH_TIMEOUT_MS = 8000;
+
 // One refresh at a time: parallel 401s share the same in-flight request.
 let refreshing: Promise<string | null> | null = null;
 
 export function refreshAccessToken(): Promise<string | null> {
-	refreshing ??= refreshSession()
+	if (refreshing) return refreshing;
+	const abort = new AbortController();
+	const timer = setTimeout(() => abort.abort(), REFRESH_TIMEOUT_MS);
+	refreshing = refreshSession({ signal: abort.signal })
 		.then(({ accessToken }) => {
 			setAccessToken(accessToken);
 			return accessToken;
 		})
 		.catch(() => null)
 		.finally(() => {
+			clearTimeout(timer);
 			refreshing = null;
 		});
 	return refreshing;
